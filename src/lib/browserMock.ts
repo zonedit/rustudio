@@ -223,6 +223,21 @@ function rerankModel(providerId: string, modelId: string, name: string, enabled 
 
 const BUILT_IN_PROVIDERS = [
   {
+    id: 'builtin-openapi',
+    builtin_id: 'openapi',
+    name: 'OpenAPI',
+    provider_type: 'openai',
+    api_host: 'https://openapi.run/v1',
+    api_path: null,
+    enabled: false,
+    models: [],
+    keys: [],
+    proxy_config: null,
+    sort_order: -1,
+    created_at: 1700000000000,
+    updated_at: 1700000000000,
+  },
+  {
     id: 'builtin-openai',
     name: 'OpenAI',
     provider_type: 'openai',

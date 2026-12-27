@@ -183,6 +183,13 @@ pub fn get_builtin_providers() -> Vec<BuiltinProvider> {
 
     vec![
         BuiltinProvider {
+            builtin_id: "openapi",
+            name: "OpenAPI",
+            provider_type: ProviderType::OpenAI,
+            api_host: "https://openapi.run/v1",
+            models: vec![],
+        },
+        BuiltinProvider {
             builtin_id: "openai",
             name: "OpenAI",
             provider_type: ProviderType::OpenAI,
@@ -591,6 +598,17 @@ pub fn get_builtin_providers() -> Vec<BuiltinProvider> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn openapi_is_the_first_openai_completions_builtin() {
+        let providers = get_builtin_providers();
+        let provider = &providers[0];
+        assert_eq!(provider.builtin_id, "openapi");
+        assert_eq!(provider.name, "OpenAPI");
+        assert_eq!(provider.provider_type, ProviderType::OpenAI);
+        assert_eq!(provider.api_host, "https://openapi.run/v1");
+        assert!(provider.models.is_empty());
+    }
 
     #[test]
     fn builtin_rerank_providers_are_registered_with_rerank_models() {

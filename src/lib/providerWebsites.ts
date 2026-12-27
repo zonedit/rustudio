@@ -3,6 +3,7 @@
  * Used in provider detail to open the vendor homepage in the system browser.
  */
 const BUILTIN_PROVIDER_WEBSITES: Record<string, string> = {
+  openapi: 'https://openapi.run',
   openai: 'https://openai.com',
   openai_responses: 'https://openai.com',
   gemini: 'https://ai.google.dev',

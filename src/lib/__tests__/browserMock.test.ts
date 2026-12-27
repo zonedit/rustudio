@@ -74,6 +74,18 @@ describe('browserMock built-in providers', () => {
     localStorage.clear();
   });
 
+  it('places OpenAPI first with the Chat Completions endpoint', async () => {
+    const providers = await handleCommand<any[]>('list_providers');
+    expect(providers[0]).toMatchObject({
+      id: 'builtin-openapi',
+      builtin_id: 'openapi',
+      name: 'OpenAPI',
+      provider_type: 'openai',
+      api_host: 'https://openapi.run/v1',
+      models: [],
+    });
+  });
+
   it('initializes SHUAI API, GPTNB and New API with the expected fields and ordering', async () => {
     const providers = await handleCommand<any[]>('list_providers');
     const shuaiApi = providers.find((provider) => provider.id === 'builtin-shuaiapi');
