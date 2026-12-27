@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from .config import CACHE_DIR, FONT_SOURCES, STATIC_DIR, Locale
+from .config import CACHE_DIR, FONT_SOURCES, SITE_URL, STATIC_DIR, Locale
 from .fonts import ensure_source
 
 SCREENSHOT_WIDTHS = (960, 1600)
@@ -166,7 +166,7 @@ def build_og_image(loc: Locale, tagline: str, platforms: str, out_path: Path) ->
         y += 66 if cjk else 60
     draw.rectangle((72, 492, 136, 496), fill=brand)
     draw.text((72, 516), platforms, font=small_font, fill=muted)
-    draw.text((72, 552), "rustudio.invalid", font=small_font, fill=brand)
+    draw.text((72, 552), SITE_URL.removeprefix("https://"), font=small_font, fill=brand)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path, "PNG", optimize=True)
 
