@@ -1088,6 +1088,7 @@
     "github": "GitHub",
     "website": "官网",
     "documentation": "文档",
+    "upstreamProject": "上游项目 · AQBot",
     "openSource": "开源协议",
     "addProvider": "添加服务商",
     "deepLinkProviderConfirmTitle": "导入服务商配置",

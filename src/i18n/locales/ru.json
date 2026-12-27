@@ -1075,6 +1075,7 @@
     "github": "GitHub",
     "website": "Сайт",
     "documentation": "Документация",
+    "upstreamProject": "Исходный проект · AQBot",
     "openSource": "Лицензии открытого ПО",
     "addProvider": "Добавить провайдера",
     "editProvider": "Редактировать провайдера",

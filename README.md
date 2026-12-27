@@ -2,6 +2,8 @@
 
 # Rustudio
 
+> 本项目基于 [AQBot](https://github.com/AQBot-Desktop/AQBot.git) 修改开发，保留上游署名与版权声明，采用 [AGPL-3.0](LICENSE) 许可证。详见 [NOTICE](NOTICE)。
+
 Rustudio 是一款本地优先的桌面 AI 工作台，统一多服务商对话、ACP Agent、知识库、MCP 工具与 API 网关，并将应用数据和用户文件保留在本机掌控之中。
 
 ## 运行截图

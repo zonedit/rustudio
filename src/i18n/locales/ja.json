@@ -1075,6 +1075,7 @@
     "github": "GitHub",
     "website": "ウェブサイト",
     "documentation": "ドキュメント",
+    "upstreamProject": "上流プロジェクト · AQBot",
     "openSource": "オープンソースライセンス",
     "addProvider": "プロバイダーを追加",
     "editProvider": "プロバイダーを編集",

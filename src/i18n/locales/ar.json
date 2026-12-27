@@ -1075,6 +1075,7 @@
     "github": "GitHub",
     "website": "الموقع",
     "documentation": "التوثيق",
+    "upstreamProject": "المشروع الأصلي · AQBot",
     "openSource": "تراخيص المصدر المفتوح",
     "addProvider": "إضافة مزوّد",
     "editProvider": "تعديل المزوّد",

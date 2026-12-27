@@ -1,0 +1,16 @@
+Rustudio
+
+Rustudio is a modified work based on AQBot.
+Upstream project https://github.com/AQBot-Desktop/AQBot.git
+Upstream repository https://github.com/AQBot-Desktop/AQBot
+
+The project is distributed under the GNU Affero General Public License,
+version 3. See LICENSE for the full license text.
+
+Rustudio modifications include independent branding, application configuration,
+Windows compatibility fixes and development tooling. Modification date
+2026-12-27.
+
+Original copyright and attribution notices remain with their respective
+files. Third-party component licenses are recorded in
+src-tauri/THIRD_PARTY_NOTICES.md and the corresponding component directories.

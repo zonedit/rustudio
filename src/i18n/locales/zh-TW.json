@@ -1086,6 +1086,7 @@
     "github": "GitHub",
     "website": "官方網站",
     "documentation": "文件",
+    "upstreamProject": "上游專案 · AQBot",
     "openSource": "開源授權",
     "addProvider": "新增供應商",
     "editProvider": "編輯供應商",

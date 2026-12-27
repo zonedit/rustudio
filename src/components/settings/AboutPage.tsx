@@ -71,6 +71,14 @@ export function AboutPage() {
         <Text type="secondary" style={{ marginTop: 4 }}>
           {t('settings.version')} {appVersion}
         </Text>
+        <Typography.Link
+          href="https://github.com/AQBot-Desktop/AQBot.git"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ marginTop: 8 }}
+        >
+          {t('settings.upstreamProject')}
+        </Typography.Link>
       </div>
 
       <SettingsGroup title={t('settings.groupAppInfo')}>

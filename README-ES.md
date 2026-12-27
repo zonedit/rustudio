@@ -2,6 +2,8 @@
 
 # Rustudio
 
+> Rustudio se basa en [AQBot](https://github.com/AQBot-Desktop/AQBot.git). Se conservan las atribuciones y los avisos de derechos de autor originales. Licencia [AGPL-3.0](LICENSE). Véase [NOTICE](NOTICE).
+
 Rustudio es un espacio de trabajo de IA local para escritorio que reúne chat con múltiples proveedores, agentes ACP, bases de conocimiento, herramientas MCP y una pasarela API, manteniendo los datos y archivos del usuario bajo su control.
 
 ## Capturas de pantalla

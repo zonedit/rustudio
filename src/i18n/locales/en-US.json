@@ -1088,6 +1088,7 @@
     "github": "GitHub",
     "website": "Website",
     "documentation": "Documentation",
+    "upstreamProject": "Upstream project · AQBot",
     "openSource": "Open Source Licenses",
     "addProvider": "Add Provider",
     "deepLinkProviderConfirmTitle": "Import Provider Configuration",
