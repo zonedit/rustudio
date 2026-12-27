@@ -5,8 +5,8 @@ import { installPerformanceObserver } from './perfMetrics';
 async function previewInvokeCount(page: import('@playwright/test').Page): Promise<number> {
   return page.evaluate(() => {
     const state = (window as Window & {
-      __AQBOT_PERF__?: { invokes?: Array<{ command: string }> };
-    }).__AQBOT_PERF__;
+      __RUSTUDIO_PERF__?: { invokes?: Array<{ command: string }> };
+    }).__RUSTUDIO_PERF__;
     return state?.invokes?.filter(({ command }) => command === 'read_attachment_preview').length ?? 0;
   });
 }

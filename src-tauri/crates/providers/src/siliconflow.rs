@@ -1,5 +1,5 @@
-use aqbot_core::error::{AQBotError, Result};
-use aqbot_core::types::*;
+use rustudio_core::error::{RustudioError, Result};
+use rustudio_core::types::*;
 use async_trait::async_trait;
 use futures::Stream;
 use serde::Deserialize;
@@ -100,17 +100,17 @@ impl SiliconFlowAdapter {
         .send()
         .await
         .map_err(|error| {
-            AQBotError::Provider(format!("SiliconFlow image model discovery failed: {error}"))
+            RustudioError::Provider(format!("SiliconFlow image model discovery failed: {error}"))
         })?;
         if !response.status().is_success() {
             let status = response.status();
             let body = response.text().await.unwrap_or_default();
-            return Err(AQBotError::Provider(format!(
+            return Err(RustudioError::Provider(format!(
                 "SiliconFlow image model discovery failed ({status}): {body}"
             )));
         }
         let payload: SiliconFlowModelsResponse = response.json().await.map_err(|error| {
-            AQBotError::Provider(format!(
+            RustudioError::Provider(format!(
                 "SiliconFlow image model discovery response was invalid: {error}"
             ))
         })?;
@@ -196,7 +196,7 @@ struct NativeRerankResult {
 
 pub(crate) fn parse_siliconflow_rerank_response(body: &str) -> Result<RerankResponse> {
     let parsed: NativeRerankResponse = serde_json::from_str(body)
-        .map_err(|e| AQBotError::Provider(format!("SiliconFlow rerank parse error: {e}")))?;
+        .map_err(|e| RustudioError::Provider(format!("SiliconFlow rerank parse error: {e}")))?;
     Ok(RerankResponse {
         results: parsed
             .results
@@ -262,12 +262,12 @@ impl ProviderAdapter for SiliconFlowAdapter {
         )
         .send()
         .await
-        .map_err(|e| AQBotError::Provider(format!("SiliconFlow rerank request failed: {e}")))?;
+        .map_err(|e| RustudioError::Provider(format!("SiliconFlow rerank request failed: {e}")))?;
 
         if !resp.status().is_success() {
             let status = resp.status();
             let text = resp.text().await.unwrap_or_default();
-            return Err(AQBotError::Provider(format!(
+            return Err(RustudioError::Provider(format!(
                 "SiliconFlow rerank API error {status}: {text}"
             )));
         }
@@ -275,7 +275,7 @@ impl ProviderAdapter for SiliconFlowAdapter {
         let text = resp
             .text()
             .await
-            .map_err(|e| AQBotError::Provider(format!("SiliconFlow rerank body error: {e}")))?;
+            .map_err(|e| RustudioError::Provider(format!("SiliconFlow rerank body error: {e}")))?;
         parse_siliconflow_rerank_response(&text)
     }
 

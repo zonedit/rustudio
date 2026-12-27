@@ -1,7 +1,7 @@
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import { useDeferredChatMarkdown } from '@/hooks/useDeferredChatMarkdown';
 import { normalizeHtmlRenderContent } from '@/lib/chatHtmlRender';
-import { safeParseChatMarkdown, stripAqbotTags, type ChatMarkdownNode } from '@/lib/chatMarkdown';
+import { safeParseChatMarkdown, stripRustudioTags, type ChatMarkdownNode } from '@/lib/chatMarkdown';
 import { createChatContentFingerprint } from '@/lib/chatMarkdownCache';
 import { normalizeStoredMediaUrlsForPlatform } from '@/lib/storedMedia';
 import { normalizeThinkTagsForMarkdown } from '@/lib/thinkTags';
@@ -31,7 +31,7 @@ import { McpContainerNode } from './McpContainerNode';
 import { MemoryRetrievalNode } from './MemoryRetrievalNode';
 import { WebSearchNode, WebSearchQueryNode } from './WebSearchNode';
 import { ChatMarkdownRenderer, ThinkNode, getCustomAttr, type CustomNodeAttrs } from './chatMarkdownShared';
-import { splitLeadingAqbotDisplayContent, stripLeadingAqbotDisplayTags } from './chatStreaming';
+import { splitLeadingRustudioDisplayContent, stripLeadingRustudioDisplayTags } from './chatStreaming';
 
 // ── markstream-react custom thinking component ──────────────────────────
 
@@ -659,7 +659,7 @@ function ToolCallNode(props: NodeComponentProps<{
                 {t('chat.inspector.toolOutput')}
               </summary>
               <pre
-                className="aqbot-chat-tool-output-pre"
+                className="rustudio-chat-tool-output-pre"
                 style={{
                   margin: '4px 0 0',
                   padding: 8,
@@ -685,12 +685,12 @@ function ToolCallNode(props: NodeComponentProps<{
 
 setCustomComponents('chat', { think: ThinkNode, 'web-search-query': WebSearchQueryNode, 'web-search': WebSearchNode, 'knowledge-retrieval': KnowledgeRetrievalNode, 'memory-retrieval': MemoryRetrievalNode, 'tool-call': ToolCallNode, 'html-render': withMarkstreamComponentDisplay(HtmlRenderNode, 'block'), d2: ChatD2Node, vmr_container: McpContainerNode, image: ChatImageNode, img: ChatImageNode });
 
-export function stripAssistantAqbotTags(content: string) {
-  return stripAqbotTags(content, { stripThink: true });
+export function stripAssistantRustudioTags(content: string) {
+  return stripRustudioTags(content, { stripThink: true });
 }
 
-export function stripUserAqbotTags(content: string) {
-  return stripAqbotTags(content, { stripThink: false });
+export function stripUserRustudioTags(content: string) {
+  return stripRustudioTags(content, { stripThink: false });
 }
 
 export function PlainTextChatContent({
@@ -701,7 +701,7 @@ export function PlainTextChatContent({
   textAlign?: React.CSSProperties['textAlign'];
 }) {
   return (
-    <div className="aqbot-chat-text" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', textAlign }}>
+    <div className="rustudio-chat-text" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', textAlign }}>
       {content}
     </div>
   );
@@ -757,12 +757,12 @@ export const AssistantMarkdown = React.memo(function AssistantMarkdown({
   );
   const contentWithoutExplicitDisplay = useMemo(() => (
     displayPrefix
-      ? stripLeadingAqbotDisplayTags(normalizeThinkTagsForMarkdown(renderableContent), ['knowledge-retrieval', 'memory-retrieval'])
+      ? stripLeadingRustudioDisplayTags(normalizeThinkTagsForMarkdown(renderableContent), ['knowledge-retrieval', 'memory-retrieval'])
       : normalizeThinkTagsForMarkdown(renderableContent)
   ), [displayPrefix, renderableContent]);
   const deferredParseContent = useMemo(() => (
     displayPrefix
-      ? splitLeadingAqbotDisplayContent(contentWithoutExplicitDisplay).body
+      ? splitLeadingRustudioDisplayContent(contentWithoutExplicitDisplay).body
       : normalizeThinkTagsForMarkdown(renderableContent)
   ), [contentWithoutExplicitDisplay, displayPrefix, renderableContent]);
   const deferredNodes = useDeferredChatMarkdown({
@@ -784,7 +784,7 @@ export const AssistantMarkdown = React.memo(function AssistantMarkdown({
   const rendererKey = `${isDarkMode ? 'dark' : 'light'}:${codeBlockDarkTheme}:${codeBlockLightTheme}`;
   const displaySplit = useMemo(() => {
     if (renderNodes) return { prefix: displayPrefix ?? '', body: normalizeThinkTagsForMarkdown(renderableContent) };
-    const split = splitLeadingAqbotDisplayContent(contentWithoutExplicitDisplay);
+    const split = splitLeadingRustudioDisplayContent(contentWithoutExplicitDisplay);
     return {
       prefix: `${split.prefix}${displayPrefix ?? ''}`,
       body: split.body,
@@ -857,7 +857,7 @@ export const AssistantMarkdown = React.memo(function AssistantMarkdown({
 
   if (hasDeferredHeavyNodes && (!readyToRenderHeavyNodes || (!renderNodes && !isStreaming))) {
     return (
-      <div className="aqbot-chat-markdown">
+      <div className="rustudio-chat-markdown">
         <div
           ref={containerRef}
           className="my-4 rounded-lg border"
@@ -879,7 +879,7 @@ export const AssistantMarkdown = React.memo(function AssistantMarkdown({
   }
 
   return (
-    <div className="aqbot-chat-markdown">
+    <div className="rustudio-chat-markdown">
       {renderNodes ? (
         <ChatMarkdownRenderer
           key={rendererKey}

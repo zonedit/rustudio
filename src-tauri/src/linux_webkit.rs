@@ -2,7 +2,7 @@
 use std::env;
 
 #[cfg(target_os = "linux")]
-const OPT_OUT_ENV: &str = "AQBOT_DISABLE_LINUX_WEBKIT_WORKAROUNDS";
+const OPT_OUT_ENV: &str = "RUSTUDIO_DISABLE_LINUX_WEBKIT_WORKAROUNDS";
 #[cfg(target_os = "linux")]
 const DMABUF_ENV: &str = "WEBKIT_DISABLE_DMABUF_RENDERER";
 #[cfg(target_os = "linux")]
@@ -10,7 +10,7 @@ const COMPOSITING_ENV: &str = "WEBKIT_DISABLE_COMPOSITING_MODE";
 #[cfg(target_os = "linux")]
 const XDG_SESSION_TYPE_ENV: &str = "XDG_SESSION_TYPE";
 #[cfg(target_os = "linux")]
-const AUTO_WINDOW_ENV: &str = "AQBOT_LINUX_AUTO_WINDOW";
+const AUTO_WINDOW_ENV: &str = "RUSTUDIO_LINUX_AUTO_WINDOW";
 #[cfg(target_os = "linux")]
 const MAIN_WINDOW_LABEL: &str = "main";
 

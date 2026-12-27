@@ -46,7 +46,7 @@ describe('ChatMarkdownRenderer', () => {
       themes: ['github-light', 'poimandres'],
       codeBlockLightTheme: 'github-light',
       codeBlockDarkTheme: 'poimandres',
-      codeBlockMonacoOptions: { fontFamily: 'JetBrains Mono' },
+      codeBlockMonacoOptions: { fontFamily: '"JetBrains Mono"' },
       ...CHAT_RENDER_BATCH_PROPS,
     });
     expect(props?.customHtmlTags).toEqual(CHAT_CUSTOM_HTML_TAGS);

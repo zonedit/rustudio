@@ -6,7 +6,7 @@ use std::collections::HashSet;
 use crate::entity::{
     conversation_categories, conversation_summaries, conversations, messages, stored_files,
 };
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::types::{
     Attachment, ContextStrategy, Conversation, ConversationSearchResult, ConversationSummary,
     Message, MultiModelContinuationMode, MultiModelDisplayMode, MultiModelTarget,
@@ -18,7 +18,7 @@ fn persisted_nonnegative_u32(field: &str, value: Option<i32>) -> Result<Option<u
     value
         .map(|value| {
             u32::try_from(value).map_err(|_| {
-                AQBotError::Validation(format!(
+                RustudioError::Validation(format!(
                     "Invalid negative {field} value in the conversations table: {value}"
                 ))
             })
@@ -28,12 +28,12 @@ fn persisted_nonnegative_u32(field: &str, value: Option<i32>) -> Result<Option<u
 
 fn validated_i32_override(field: &str, value: i64, max: i64) -> Result<i32> {
     if !(0..=max).contains(&value) {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "{field} must be an integer between 0 and {max}"
         )));
     }
     i32::try_from(value).map_err(|_| {
-        AQBotError::Validation(format!("{field} must be an integer between 0 and {max}"))
+        RustudioError::Validation(format!("{field} must be an integer between 0 and {max}"))
     })
 }
 
@@ -43,7 +43,7 @@ fn conversation_from_entity(m: conversations::Model) -> Result<Conversation> {
         .as_deref()
         .map(str::parse::<ContextStrategy>)
         .transpose()
-        .map_err(AQBotError::Validation)?;
+        .map_err(RustudioError::Validation)?;
     let context_message_limit =
         persisted_nonnegative_u32("context_message_limit", m.context_message_limit)?;
     let compression_keep_last_n =
@@ -53,12 +53,12 @@ fn conversation_from_entity(m: conversations::Model) -> Result<Conversation> {
         .as_deref()
         .map(str::parse::<MultiModelDisplayMode>)
         .transpose()
-        .map_err(AQBotError::Validation)?;
+        .map_err(RustudioError::Validation)?;
     let multi_model_targets = parse_multi_model_targets(&m.multi_model_targets_json)?;
     let multi_model_continuation_mode = m
         .multi_model_continuation_mode
         .parse::<MultiModelContinuationMode>()
-        .map_err(AQBotError::Validation)?;
+        .map_err(RustudioError::Validation)?;
 
     Ok(Conversation {
         id: m.id,
@@ -108,25 +108,25 @@ fn stringify_string_list(values: &[String]) -> String {
 
 fn parse_multi_model_targets(raw: &str) -> Result<Vec<MultiModelTarget>> {
     let targets: Vec<MultiModelTarget> = serde_json::from_str(raw).map_err(|error| {
-        AQBotError::Validation(format!(
+        RustudioError::Validation(format!(
             "Invalid multi_model_targets_json in the conversations table: {error}"
         ))
     })?;
-    crate::types::validate_multi_model_targets(&targets).map_err(AQBotError::Validation)?;
+    crate::types::validate_multi_model_targets(&targets).map_err(RustudioError::Validation)?;
     Ok(targets)
 }
 
 fn stringify_multi_model_targets(targets: &[MultiModelTarget]) -> Result<String> {
-    crate::types::validate_multi_model_targets(targets).map_err(AQBotError::Validation)?;
+    crate::types::validate_multi_model_targets(targets).map_err(RustudioError::Validation)?;
     serde_json::to_string(targets).map_err(|error| {
-        AQBotError::Validation(format!("failed to serialize multi_model_targets: {error}"))
+        RustudioError::Validation(format!("failed to serialize multi_model_targets: {error}"))
     })
 }
 
-fn transaction_failure(primary: AQBotError, rollback: Option<DbErr>) -> AQBotError {
+fn transaction_failure(primary: RustudioError, rollback: Option<DbErr>) -> RustudioError {
     match rollback {
         None => primary,
-        Some(rollback) => AQBotError::Validation(format!(
+        Some(rollback) => RustudioError::Validation(format!(
             "{primary}; transaction rollback failed: {rollback}"
         )),
     }
@@ -141,7 +141,7 @@ where
         .await?
         .is_none()
     {
-        return Err(AQBotError::NotFound(format!(
+        return Err(RustudioError::NotFound(format!(
             "ConversationCategory {category_id}"
         )));
     }
@@ -186,10 +186,10 @@ where
 {
     for (offset, id) in ids.iter().enumerate() {
         let offset = i32::try_from(offset).map_err(|_| {
-            AQBotError::Validation("Too many conversations to assign sort order".to_string())
+            RustudioError::Validation("Too many conversations to assign sort order".to_string())
         })?;
         let order = start.checked_add(offset).ok_or_else(|| {
-            AQBotError::Validation("Too many conversations to assign sort order".to_string())
+            RustudioError::Validation("Too many conversations to assign sort order".to_string())
         })?;
         let result = conversations::Entity::update_many()
             .col_expr(conversations::Column::SortOrder, Expr::value(order))
@@ -197,7 +197,7 @@ where
             .exec(db)
             .await?;
         if result.rows_affected != 1 {
-            return Err(AQBotError::NotFound(format!("Conversation {id}")));
+            return Err(RustudioError::NotFound(format!("Conversation {id}")));
         }
     }
     Ok(())
@@ -234,13 +234,13 @@ where
     }
     let unique = conversation_ids.iter().collect::<HashSet<_>>();
     if unique.len() != conversation_ids.len() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Conversation order contains duplicate IDs".to_string(),
         ));
     }
     let peers = ordered_active_roots(db, category_id, pinned, conversation_ids).await?;
     let moved_count = i32::try_from(conversation_ids.len()).map_err(|_| {
-        AQBotError::Validation("Too many conversations to assign sort order".to_string())
+        RustudioError::Validation("Too many conversations to assign sort order".to_string())
     })?;
     if let Some(start) = peers
         .first()
@@ -311,7 +311,7 @@ pub async fn get_conversation(db: &DatabaseConnection, id: &str) -> Result<Conve
     let row = conversations::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Conversation {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Conversation {}", id)))?;
 
     conversation_from_entity(row)
 }
@@ -345,12 +345,12 @@ pub async fn reorder_conversations(
             .collect::<HashSet<_>>();
         let provided_ids = conversation_ids.iter().cloned().collect::<HashSet<_>>();
         if provided_ids.len() != conversation_ids.len() {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Conversation order contains duplicate IDs".to_string(),
             ));
         }
         if expected_ids != provided_ids {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Conversation order must contain every active root conversation in the target container exactly once"
                     .to_string(),
             ));
@@ -425,7 +425,7 @@ pub async fn update_conversation(
     let row = conversations::Entity::find_by_id(id)
         .one(&txn)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Conversation {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Conversation {}", id)))?;
 
     let now = now_ts();
     let existing = conversation_from_entity(row.clone())?;
@@ -531,7 +531,7 @@ pub async fn update_conversation(
         let legacy_strategy = match context_strategy_override {
             Some(strategy) => strategy,
             None => inherited_context_strategy.ok_or_else(|| {
-                AQBotError::Validation(
+                RustudioError::Validation(
                     "Inherited context strategy was not loaded before update".to_string(),
                 )
             })?,
@@ -626,7 +626,7 @@ pub async fn toggle_pin(db: &DatabaseConnection, id: &str) -> Result<Conversatio
     let row = conversations::Entity::find_by_id(id)
         .one(&txn)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Conversation {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Conversation {}", id)))?;
 
     let new_pinned = if row.is_pinned != 0 { 0 } else { 1 };
     let now = now_ts();
@@ -662,12 +662,12 @@ pub async fn set_conversation_tab_pinned(
     let row = conversations::Entity::find_by_id(id)
         .one(&txn)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Conversation {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Conversation {}", id)))?;
 
     if pinned && row.is_archived != 0 {
         let rollback = txn.rollback().await.err();
         return Err(transaction_failure(
-            AQBotError::Validation("Cannot pin an archived conversation to the tab bar".into()),
+            RustudioError::Validation("Cannot pin an archived conversation to the tab bar".into()),
             rollback,
         ));
     }
@@ -710,7 +710,7 @@ pub async fn toggle_archive(db: &DatabaseConnection, id: &str) -> Result<Convers
     let row = conversations::Entity::find_by_id(id)
         .one(&txn)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Conversation {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Conversation {}", id)))?;
 
     let new_archived = if row.is_archived != 0 { 0 } else { 1 };
     let now = now_ts();
@@ -746,7 +746,7 @@ pub async fn delete_conversation(db: &DatabaseConnection, id: &str) -> Result<()
     let result = conversations::Entity::delete_by_id(id).exec(db).await?;
 
     if result.rows_affected == 0 {
-        return Err(AQBotError::NotFound(format!("Conversation {}", id)));
+        return Err(RustudioError::NotFound(format!("Conversation {}", id)));
     }
     Ok(())
 }
@@ -805,7 +805,7 @@ async fn clone_message_media_for_branch(
 ) -> Result<(String, String)> {
     let mut attachments: Vec<Attachment> =
         serde_json::from_str(attachments_json).map_err(|error| {
-            AQBotError::Validation(format!("Invalid message attachments JSON: {error}"))
+            RustudioError::Validation(format!("Invalid message attachments JSON: {error}"))
         })?;
     let mut referenced_ids: Vec<_> = crate::repo::stored_file::stored_media_ids(content)
         .into_iter()
@@ -828,7 +828,7 @@ async fn clone_message_media_for_branch(
                 id_map.insert(source_id, branch_id);
             }
             None => {
-                return Err(AQBotError::NotFound(format!(
+                return Err(RustudioError::NotFound(format!(
                     "StoredFile {source_id} referenced by branched message"
                 )));
             }
@@ -841,7 +841,7 @@ async fn clone_message_media_for_branch(
         }
     }
     let attachments_json = serde_json::to_string(&attachments).map_err(|error| {
-        AQBotError::Validation(format!("Failed to serialize branched attachments: {error}"))
+        RustudioError::Validation(format!("Failed to serialize branched attachments: {error}"))
     })?;
     Ok((rewrite_stored_media_ids(content, id_map), attachments_json))
 }
@@ -863,7 +863,7 @@ pub async fn branch_conversation(
     let source = conversations::Entity::find_by_id(conversation_id)
         .one(&txn)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Conversation {}", conversation_id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Conversation {}", conversation_id)))?;
     if let Some(category_id) = source.category_id.as_deref() {
         ensure_category_exists(&txn, category_id).await?;
     }
@@ -889,21 +889,21 @@ pub async fn branch_conversation(
                 .one(&txn)
                 .await?
                 .ok_or_else(|| {
-                    AQBotError::NotFound(format!("Message {} in conversation", until_message_id))
+                    RustudioError::NotFound(format!("Message {} in conversation", until_message_id))
                 })?;
 
             if target.conversation_id != conversation_id {
-                return Err(AQBotError::NotFound(format!(
+                return Err(RustudioError::NotFound(format!(
                     "Message {} in conversation {}",
                     until_message_id, conversation_id
                 )));
             }
 
             let parent_message_id = target.parent_message_id.clone().ok_or_else(|| {
-                AQBotError::NotFound(format!("Message {} in conversation", until_message_id))
+                RustudioError::NotFound(format!("Message {} in conversation", until_message_id))
             })?;
             if target.role != "assistant" {
-                return Err(AQBotError::NotFound(format!(
+                return Err(RustudioError::NotFound(format!(
                     "Message {} in conversation",
                     until_message_id
                 )));
@@ -913,7 +913,7 @@ pub async fn branch_conversation(
                 .iter()
                 .position(|m| m.id == parent_message_id)
                 .ok_or_else(|| {
-                    AQBotError::NotFound(format!("Message {} in conversation", until_message_id))
+                    RustudioError::NotFound(format!("Message {} in conversation", until_message_id))
                 })?;
             let mut selected_branch = all_msgs[..=parent_idx].to_vec();
             selected_branch.retain(|message| {
@@ -1142,7 +1142,7 @@ pub async fn search_conversations(
 
         for fts in fts_rows {
             if crate::inline_media::contains_inline_image_data(&fts.preview) {
-                return Err(AQBotError::Validation(format!(
+                return Err(RustudioError::Validation(format!(
                     "Message {} cannot be returned in search results: unresolved inline media remains in preview",
                     fts.message_id
                 )));
@@ -1229,7 +1229,7 @@ pub async fn get_summary(
 
 fn validate_summary_text(summary_text: &str) -> Result<()> {
     if summary_text.trim().is_empty() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Conversation summary must not be empty".to_string(),
         ));
     }
@@ -1311,7 +1311,7 @@ pub async fn upsert_summary(
     .await?;
 
     get_summary(db, conversation_id).await?.ok_or_else(|| {
-        AQBotError::Database(sea_orm::DbErr::Custom(
+        RustudioError::Database(sea_orm::DbErr::Custom(
             "Failed to read back upserted summary".into(),
         ))
     })
@@ -1329,7 +1329,7 @@ pub async fn upsert_summary_with_marker(
     marker_content: &str,
 ) -> Result<(ConversationSummary, Message)> {
     if marker_content.is_empty() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Compression marker content must not be empty".to_string(),
         ));
     }
@@ -1362,7 +1362,7 @@ pub async fn upsert_summary_with_marker(
     txn.commit().await?;
 
     let summary = get_summary(db, conversation_id).await?.ok_or_else(|| {
-        AQBotError::Database(sea_orm::DbErr::Custom(
+        RustudioError::Database(sea_orm::DbErr::Custom(
             "Failed to read back upserted summary".into(),
         ))
     })?;
@@ -1385,7 +1385,7 @@ pub async fn update_summary_text(
         .one(db)
         .await?
         .ok_or_else(|| {
-            AQBotError::NotFound(format!("Summary for conversation {}", conversation_id))
+            RustudioError::NotFound(format!("Summary for conversation {}", conversation_id))
         })?;
 
     let mut am: conversation_summaries::ActiveModel = existing.into();
@@ -1396,7 +1396,7 @@ pub async fn update_summary_text(
     am.update(db).await?;
 
     get_summary(db, conversation_id).await?.ok_or_else(|| {
-        AQBotError::Database(sea_orm::DbErr::Custom(
+        RustudioError::Database(sea_orm::DbErr::Custom(
             "Failed to read back updated summary".into(),
         ))
     })
@@ -1417,7 +1417,7 @@ pub async fn delete_summary_and_markers(
     marker_content: &str,
 ) -> Result<()> {
     if marker_content.is_empty() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Compression marker content must not be empty".to_string(),
         ));
     }
@@ -2350,13 +2350,13 @@ mod tests {
         ]);
 
         let rewritten = rewrite_stored_media_ids(
-            "aqbot-media://stored/abc aqbot-media://stored/abc-2",
+            "rustudio-media://stored/abc rustudio-media://stored/abc-2",
             &id_map,
         );
 
         assert_eq!(
             rewritten,
-            "aqbot-media://stored/branch-one aqbot-media://stored/branch-two"
+            "rustudio-media://stored/branch-one rustudio-media://stored/branch-two"
         );
     }
 
@@ -2368,13 +2368,13 @@ mod tests {
         ]);
 
         let rewritten = rewrite_stored_media_ids(
-            "aqbot-media://stored/id_1. https://aqbot-media.localhost/stored/id-2~",
+            "rustudio-media://stored/id_1. https://rustudio-media.localhost/stored/id-2~",
             &id_map,
         );
 
         assert_eq!(
             rewritten,
-            "aqbot-media://stored/branch-one. https://aqbot-media.localhost/stored/branch-two~"
+            "rustudio-media://stored/branch-one. https://rustudio-media.localhost/stored/branch-two~"
         );
     }
 
@@ -2386,9 +2386,9 @@ mod tests {
             ("https-id".to_string(), "https-branch".to_string()),
         ]);
         let content = concat!(
-            "aqbot-media://stored/native-id ",
-            "http://AQBOT-MEDIA.LOCALHOST/stored/windows-id ",
-            "https://aqbot-media.localhost/stored/https-id"
+            "rustudio-media://stored/native-id ",
+            "http://RUSTUDIO-MEDIA.LOCALHOST/stored/windows-id ",
+            "https://rustudio-media.localhost/stored/https-id"
         );
 
         let ids = crate::repo::stored_file::stored_media_ids(content);
@@ -2405,9 +2405,9 @@ mod tests {
         assert_eq!(
             rewritten,
             concat!(
-                "aqbot-media://stored/native-branch ",
-                "http://AQBOT-MEDIA.LOCALHOST/stored/windows-branch ",
-                "https://aqbot-media.localhost/stored/https-branch"
+                "rustudio-media://stored/native-branch ",
+                "http://RUSTUDIO-MEDIA.LOCALHOST/stored/windows-branch ",
+                "https://rustudio-media.localhost/stored/https-branch"
             )
         );
     }
@@ -2423,7 +2423,7 @@ mod tests {
             db,
             &source.id,
             MessageRole::Assistant,
-            "![missing](aqbot-media://stored/missing-file)",
+            "![missing](rustudio-media://stored/missing-file)",
             &[],
             None,
             0,
@@ -2462,7 +2462,7 @@ mod tests {
             db,
             &source.id,
             MessageRole::Assistant,
-            "![preview](http://AQBOT-MEDIA.LOCALHOST/stored/source-file)",
+            "![preview](http://RUSTUDIO-MEDIA.LOCALHOST/stored/source-file)",
             &[],
             None,
             0,
@@ -2484,7 +2484,7 @@ mod tests {
         assert_eq!(
             branch_messages[0].content,
             format!(
-                "![preview](http://AQBOT-MEDIA.LOCALHOST/stored/{})",
+                "![preview](http://RUSTUDIO-MEDIA.LOCALHOST/stored/{})",
                 branch_files[0].id
             )
         );

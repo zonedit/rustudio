@@ -1,16 +1,16 @@
 //! Path encoding/decoding for cross-device portability.
 //!
-//! Replaces absolute path prefixes with variables (`{{AQBOT_HOME}}`, `{{DOCUMENTS}}`,
+//! Replaces absolute path prefixes with variables (`{{RUSTUDIO_HOME}}`, `{{DOCUMENTS}}`,
 //! `{{HOME}}`) when writing to the database, and resolves them back to platform-specific
 //! absolute paths when reading.  This allows backups and WebDAV syncs to be restored on
 //! a different machine without hard-coded user paths breaking.
 
-const VAR_AQBOT_HOME: &str = "{{AQBOT_HOME}}";
+const VAR_RUSTUDIO_HOME: &str = "{{RUSTUDIO_HOME}}";
 const VAR_DOCUMENTS: &str = "{{DOCUMENTS}}";
 const VAR_HOME: &str = "{{HOME}}";
 
 /// Encode an absolute path by replacing known prefixes with variables.
-/// More-specific prefixes (AQBOT_HOME, DOCUMENTS) are tried before HOME.
+/// More-specific prefixes (RUSTUDIO_HOME, DOCUMENTS) are tried before HOME.
 pub fn encode_path(absolute_path: &str) -> String {
     if absolute_path.is_empty() {
         return absolute_path.to_string();
@@ -20,12 +20,12 @@ pub fn encode_path(absolute_path: &str) -> String {
         Some(h) => h,
         None => return absolute_path.to_string(),
     };
-    let aqbot_home = home.join(".aqbot");
+    let rustudio_home = home.join(".rustudio");
     let documents_root = crate::storage_paths::documents_root();
 
-    // Try the most specific prefix first so that e.g. ~/.aqbot/… is not
-    // encoded as {{HOME}}/.aqbot/… when {{AQBOT_HOME}}/… is more precise.
-    if let Some(encoded) = try_encode(absolute_path, &aqbot_home.to_string_lossy(), VAR_AQBOT_HOME)
+    // Try the most specific prefix first so that e.g. ~/.rustudio/… is not
+    // encoded as {{HOME}}/.rustudio/… when {{RUSTUDIO_HOME}}/… is more precise.
+    if let Some(encoded) = try_encode(absolute_path, &rustudio_home.to_string_lossy(), VAR_RUSTUDIO_HOME)
     {
         return encoded;
     }
@@ -53,11 +53,11 @@ pub fn decode_path(encoded_path: &str) -> String {
         Some(h) => h,
         None => return encoded_path.to_string(),
     };
-    let aqbot_home = home.join(".aqbot");
+    let rustudio_home = home.join(".rustudio");
     let documents_root = crate::storage_paths::documents_root();
 
-    if let Some(rest) = encoded_path.strip_prefix(VAR_AQBOT_HOME) {
-        return format!("{}{}", aqbot_home.to_string_lossy(), platform_sep(rest));
+    if let Some(rest) = encoded_path.strip_prefix(VAR_RUSTUDIO_HOME) {
+        return format!("{}{}", rustudio_home.to_string_lossy(), platform_sep(rest));
     }
     if let Some(rest) = encoded_path.strip_prefix(VAR_DOCUMENTS) {
         return format!("{}{}", documents_root.to_string_lossy(), platform_sep(rest));
@@ -183,18 +183,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn roundtrip_aqbot_home() {
+    fn roundtrip_rustudio_home() {
         let home = dirs::home_dir().unwrap();
         let original = home
-            .join(".aqbot")
+            .join(".rustudio")
             .join("ssl")
             .join("cert.pem")
             .to_string_lossy()
             .to_string();
         let encoded = encode_path(&original);
         assert!(
-            encoded.starts_with(VAR_AQBOT_HOME),
-            "expected AQBOT_HOME prefix, got: {}",
+            encoded.starts_with(VAR_RUSTUDIO_HOME),
+            "expected RUSTUDIO_HOME prefix, got: {}",
             encoded
         );
         assert_eq!(decode_path(&encoded), original);
@@ -202,7 +202,7 @@ mod tests {
 
     #[test]
     fn roundtrip_documents() {
-        let docs = dirs::document_dir().unwrap().join("aqbot");
+        let docs = dirs::document_dir().unwrap().join("rustudio");
         let original = docs
             .join("images")
             .join("photo.jpg")
@@ -236,17 +236,17 @@ mod tests {
     }
 
     #[test]
-    fn aqbot_home_takes_priority_over_home() {
+    fn rustudio_home_takes_priority_over_home() {
         let home = dirs::home_dir().unwrap();
         let original = home
-            .join(".aqbot")
+            .join(".rustudio")
             .join("backups")
             .to_string_lossy()
             .to_string();
         let encoded = encode_path(&original);
         assert!(
-            encoded.starts_with(VAR_AQBOT_HOME),
-            "AQBOT_HOME should take priority over HOME, got: {}",
+            encoded.starts_with(VAR_RUSTUDIO_HOME),
+            "RUSTUDIO_HOME should take priority over HOME, got: {}",
             encoded
         );
     }
@@ -274,12 +274,12 @@ mod tests {
     fn option_helpers_some() {
         let home = dirs::home_dir().unwrap();
         let path = home
-            .join(".aqbot")
+            .join(".rustudio")
             .join("backups")
             .to_string_lossy()
             .to_string();
         let encoded = encode_path_opt(&Some(path.clone()));
-        assert!(encoded.as_ref().unwrap().starts_with(VAR_AQBOT_HOME));
+        assert!(encoded.as_ref().unwrap().starts_with(VAR_RUSTUDIO_HOME));
         let decoded = decode_path_opt(&encoded);
         assert_eq!(decoded, Some(path));
     }
@@ -287,18 +287,18 @@ mod tests {
     #[test]
     fn exact_prefix_without_trailing_component() {
         let home = dirs::home_dir().unwrap();
-        let exact = home.join(".aqbot").to_string_lossy().to_string();
+        let exact = home.join(".rustudio").to_string_lossy().to_string();
         let encoded = encode_path(&exact);
-        assert_eq!(encoded, VAR_AQBOT_HOME);
+        assert_eq!(encoded, VAR_RUSTUDIO_HOME);
         assert_eq!(decode_path(&encoded), exact);
     }
 
     #[test]
     fn already_encoded_path_is_decoded() {
-        let decoded = decode_path("{{AQBOT_HOME}}/ssl/cert.pem");
+        let decoded = decode_path("{{RUSTUDIO_HOME}}/ssl/cert.pem");
         let home = dirs::home_dir().unwrap();
         let expected = home
-            .join(".aqbot")
+            .join(".rustudio")
             .join("ssl")
             .join("cert.pem")
             .to_string_lossy()
@@ -310,7 +310,7 @@ mod tests {
     fn path_without_variable_left_unchanged_by_decode() {
         let home = dirs::home_dir().unwrap();
         let abs = home
-            .join(".aqbot")
+            .join(".rustudio")
             .join("foo")
             .to_string_lossy()
             .to_string();

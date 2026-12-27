@@ -1,0 +1,58 @@
+diff --git a/es/FluentEmoji/index.js b/es/FluentEmoji/index.js
+index 5957e6b169262c122c83729531b0573f40efd86f..b743e1ccf20ab5305b5b6ad8d82596b101f1c4f0 100644
+--- a/es/FluentEmoji/index.js
++++ b/es/FluentEmoji/index.js
+@@ -14,8 +14,8 @@ function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol"
+ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+ import { cx } from 'antd-style';
+ import { createElement, forwardRef, useMemo, useState } from 'react';
+-import { getFluentEmojiCDN } from "../getFluentEmojiCDN";
+-import { styles } from "./style";
++import { getFluentEmojiCDN } from "../getFluentEmojiCDN/index.js";
++import { styles } from "./style.js";
+ import { jsx as _jsx } from "react/jsx-runtime";
+ var createContainer = function createContainer(as) {
+   return /*#__PURE__*/forwardRef(function (props, ref) {
+diff --git a/es/getEmojiByCharacter/index.js b/es/getEmojiByCharacter/index.js
+index 12416bd2cd11c6de69d23de09393366657497e9f..62803022f1ecf4af4fdef5db4cf540de7510c782 100644
+--- a/es/getEmojiByCharacter/index.js
++++ b/es/getEmojiByCharacter/index.js
+@@ -1,4 +1,4 @@
+-import emojilib from '@lobehub/emojilib';
++import emojilib from '@lobehub/emojilib' with { type: 'json' };
+ import emojiRegex from 'emoji-regex';
+ export var getEmoji = function getEmoji(emoji) {
+   var _emoji$match;
+diff --git a/es/getFluentEmojiCDN/demo.js b/es/getFluentEmojiCDN/demo.js
+index 36ebae5e5bf0eec5dd61d344c4b1749fd1a4aedd..ee7bae172d110cb9d49ac5659fb8c541d0bb5ec5 100644
+--- a/es/getFluentEmojiCDN/demo.js
++++ b/es/getFluentEmojiCDN/demo.js
+@@ -1,4 +1,4 @@
+-import { getFluentEmojiCDN } from "./..";
++import { getFluentEmojiCDN } from "./../index.js";
+ import { Grid } from '@lobehub/ui';
+ import { jsx as _jsx } from "react/jsx-runtime";
+ import { jsxs as _jsxs } from "react/jsx-runtime";
+diff --git a/es/getFluentEmojiCDN/index.js b/es/getFluentEmojiCDN/index.js
+index d7d04518ae3b75be89a72bf17036cd414bdc32ab..ba61b77c77d382a83e027675991e5cd9328b8fd0 100644
+--- a/es/getFluentEmojiCDN/index.js
++++ b/es/getFluentEmojiCDN/index.js
+@@ -1,5 +1,5 @@
+ import urlJoin from 'url-join';
+-import { genEmojiUrl } from "./utils";
++import { genEmojiUrl } from "./utils.js";
+ var ALIYUN_ICON_CDN = function ALIYUN_ICON_CDN(_ref) {
+   var pkg = _ref.pkg,
+     path = _ref.path;
+diff --git a/es/index.js b/es/index.js
+index a65eae8e7014c1722b9c7ee6ede107c2bd778913..56b3e03dc7366f0a3971700f98b25b047ba081a9 100644
+--- a/es/index.js
++++ b/es/index.js
+@@ -1,3 +1,3 @@
+-export { default as FluentEmoji } from "./FluentEmoji";
+-export { getEmoji, getEmojiNameByCharacter } from "./getEmojiByCharacter";
+-export { getFluentEmojiCDN } from "./getFluentEmojiCDN";
+\ No newline at end of file
++export { default as FluentEmoji } from "./FluentEmoji/index.js";
++export { getEmoji, getEmojiNameByCharacter } from "./getEmojiByCharacter/index.js";
++export { getFluentEmojiCDN } from "./getFluentEmojiCDN/index.js";

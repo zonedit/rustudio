@@ -8,7 +8,7 @@ use std::path::{Component, Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 
 const PENDING_DIR_NAME: &str = ".pending-restore";
 const PAYLOAD_DIR_NAME: &str = "payload";
@@ -72,24 +72,24 @@ pub fn queue_pending_restore(
     documents_root: &Path,
 ) -> Result<()> {
     if !backup_path.is_file() {
-        return Err(AQBotError::NotFound(format!(
+        return Err(RustudioError::NotFound(format!(
             "Restore source not found: {}",
             backup_path.display()
         )));
     }
     if !documents_root.is_absolute() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Pending restore documents root must be absolute".to_string(),
         ));
     }
     std::fs::create_dir_all(app_dir).map_err(|error| {
-        AQBotError::Gateway(format!(
+        RustudioError::Gateway(format!(
             "Failed to create restore config directory: {error}"
         ))
     })?;
     let pending_dir = pending_dir(app_dir);
     if pending_dir.exists() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "A pending restore is already queued".to_string(),
         ));
     }
@@ -97,7 +97,7 @@ pub fn queue_pending_restore(
     let restore_id = crate::utils::gen_id();
     let staging_dir = app_dir.join(format!("{PENDING_DIR_NAME}.{restore_id}.migrating"));
     std::fs::create_dir(&staging_dir).map_err(|error| {
-        AQBotError::Gateway(format!("Failed to create pending restore staging: {error}"))
+        RustudioError::Gateway(format!("Failed to create pending restore staging: {error}"))
     })?;
     secure_directory(&staging_dir)?;
     let mut cleanup = StagingCleanup {
@@ -106,13 +106,13 @@ pub fn queue_pending_restore(
     };
     let payload_dir = staging_dir.join(PAYLOAD_DIR_NAME);
     std::fs::create_dir(&payload_dir).map_err(|error| {
-        AQBotError::Gateway(format!("Failed to create pending restore payload: {error}"))
+        RustudioError::Gateway(format!("Failed to create pending restore payload: {error}"))
     })?;
 
     if is_zip_bundle(backup_path)? {
         stage_zip_bundle(backup_path, &payload_dir)?;
     } else {
-        copy_file_synced(backup_path, &payload_dir.join("aqbot.db"))?;
+        copy_file_synced(backup_path, &payload_dir.join("rustudio.db"))?;
     }
     let master_key_path = payload_dir.join("master.key");
     if master_key_path.exists() {
@@ -120,17 +120,17 @@ pub fn queue_pending_restore(
         secure_file(&master_key_path)?;
     }
 
-    let database_path = payload_dir.join("aqbot.db");
+    let database_path = payload_dir.join("rustudio.db");
     if !database_path.is_file() {
-        return Err(AQBotError::Validation(
-            "Pending restore payload does not contain aqbot.db".to_string(),
+        return Err(RustudioError::Validation(
+            "Pending restore payload does not contain rustudio.db".to_string(),
         ));
     }
     let (documents_root, documents_root_override) =
         resolve_restore_documents_root(&database_path, documents_root)?;
     let files = collect_payload_files(&payload_dir)?;
     let documents_root = documents_root.to_str().ok_or_else(|| {
-        AQBotError::Validation("Pending restore documents root is not valid UTF-8".to_string())
+        RustudioError::Validation("Pending restore documents root is not valid UTF-8".to_string())
     })?;
     let manifest = PendingRestoreManifest {
         version: MANIFEST_VERSION,
@@ -142,7 +142,7 @@ pub fn queue_pending_restore(
     write_json_synced(&staging_dir.join(MANIFEST_FILE_NAME), &manifest)?;
     sync_directory(&staging_dir)?;
     std::fs::rename(&staging_dir, &pending_dir).map_err(|error| {
-        AQBotError::Gateway(format!("Failed to publish pending restore: {error}"))
+        RustudioError::Gateway(format!("Failed to publish pending restore: {error}"))
     })?;
     cleanup.armed = false;
     sync_directory(app_dir)?;
@@ -156,7 +156,7 @@ pub fn apply_pending_restore(app_dir: &Path) -> Result<PendingRestoreOutcome> {
         Err(primary) => match apply::settle_failed_apply(app_dir) {
             Ok(true) => Ok(PendingRestoreOutcome::Applied),
             Ok(false) => quarantine_failed_restore(app_dir, primary),
-            Err(rollback) => Err(AQBotError::Gateway(format!(
+            Err(rollback) => Err(RustudioError::Gateway(format!(
                 "Pending restore failed: {primary}; safe rollback could not be confirmed: {rollback}"
             ))),
         },
@@ -185,7 +185,7 @@ fn canonical_restore_root(path: &Path) -> Result<PathBuf> {
         .components()
         .any(|component| matches!(component, Component::CurDir | Component::ParentDir))
     {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Pending restore documents root is not normalized: {}",
             path.display()
         )));
@@ -198,7 +198,7 @@ fn canonical_restore_root(path: &Path) -> Result<PathBuf> {
             Ok(_) => break,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 let name = existing.file_name().ok_or_else(|| {
-                    AQBotError::Validation(format!(
+                    RustudioError::Validation(format!(
                         "Pending restore documents root has no existing ancestor: {}",
                         path.display()
                     ))
@@ -207,7 +207,7 @@ fn canonical_restore_root(path: &Path) -> Result<PathBuf> {
                 existing.pop();
             }
             Err(error) => {
-                return Err(AQBotError::Gateway(format!(
+                return Err(RustudioError::Gateway(format!(
                     "Failed to inspect pending restore documents root {}: {error}",
                     existing.display()
                 )));
@@ -216,13 +216,13 @@ fn canonical_restore_root(path: &Path) -> Result<PathBuf> {
     }
 
     let mut canonical = std::fs::canonicalize(&existing).map_err(|error| {
-        AQBotError::Gateway(format!(
+        RustudioError::Gateway(format!(
             "Failed to canonicalize pending restore documents root ancestor {}: {error}",
             existing.display()
         ))
     })?;
     if !canonical.is_dir() {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Pending restore documents root ancestor is not a directory: {}",
             canonical.display()
         )));
@@ -243,7 +243,7 @@ fn resolve_restore_documents_root(
             if override_path.is_absolute() && override_path.is_dir() {
                 let canonical = canonical_restore_root(&override_path)?;
                 let canonical_value = canonical.to_str().ok_or_else(|| {
-                    AQBotError::Validation(
+                    RustudioError::Validation(
                         "Restored documents root override is not valid UTF-8".to_string(),
                     )
                 })?;
@@ -273,17 +273,17 @@ fn decode_documents_root_override(value: &str) -> Option<String> {
     }
 }
 
-fn quarantine_failed_restore(app_dir: &Path, error: AQBotError) -> Result<PendingRestoreOutcome> {
+fn quarantine_failed_restore(app_dir: &Path, error: RustudioError) -> Result<PendingRestoreOutcome> {
     let pending = pending_dir(app_dir);
     if !pending.exists() {
-        return Err(AQBotError::Gateway(format!(
+        return Err(RustudioError::Gateway(format!(
             "Pending restore failed but its payload disappeared: {error}"
         )));
     }
     let failure_id = crate::utils::gen_id();
     let quarantine_path = app_dir.join(format!("{PENDING_DIR_NAME}.failed-{failure_id}"));
     std::fs::rename(&pending, &quarantine_path).map_err(|quarantine_error| {
-        AQBotError::Gateway(format!(
+        RustudioError::Gateway(format!(
             "Pending restore failed safely ({error}), but its payload could not be quarantined: {quarantine_error}"
         ))
     })?;
@@ -317,10 +317,10 @@ fn quarantine_failed_restore(app_dir: &Path, error: AQBotError) -> Result<Pendin
 
 fn read_manifest(pending_dir: &Path) -> Result<PendingRestoreManifest> {
     let bytes = std::fs::read(pending_dir.join(MANIFEST_FILE_NAME)).map_err(|error| {
-        AQBotError::Gateway(format!("Failed to read pending restore manifest: {error}"))
+        RustudioError::Gateway(format!("Failed to read pending restore manifest: {error}"))
     })?;
     let manifest: PendingRestoreManifest = serde_json::from_slice(&bytes).map_err(|error| {
-        AQBotError::Validation(format!("Pending restore manifest is invalid: {error}"))
+        RustudioError::Validation(format!("Pending restore manifest is invalid: {error}"))
     })?;
     validate_manifest(&manifest)?;
     Ok(manifest)
@@ -328,7 +328,7 @@ fn read_manifest(pending_dir: &Path) -> Result<PendingRestoreManifest> {
 
 fn validate_manifest(manifest: &PendingRestoreManifest) -> Result<()> {
     if manifest.version != MANIFEST_VERSION {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Unsupported pending restore manifest version: {}",
             manifest.version
         )));
@@ -339,7 +339,7 @@ fn validate_manifest(manifest: &PendingRestoreManifest) -> Result<()> {
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
     {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Pending restore id is invalid".to_string(),
         ));
     }
@@ -349,7 +349,7 @@ fn validate_manifest(manifest: &PendingRestoreManifest) -> Result<()> {
             .components()
             .any(|component| matches!(component, Component::CurDir | Component::ParentDir))
     {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Pending restore documents root must be absolute and normalized".to_string(),
         ));
     }
@@ -358,7 +358,7 @@ fn validate_manifest(manifest: &PendingRestoreManifest) -> Result<()> {
         .as_deref()
         .is_some_and(|value| value != manifest.documents_root)
     {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Pending restore documents root decision is inconsistent".to_string(),
         ));
     }
@@ -366,15 +366,15 @@ fn validate_manifest(manifest: &PendingRestoreManifest) -> Result<()> {
     for file in &manifest.files {
         validate_payload_relative_path(&file.path)?;
         if !paths.insert(file.path.as_str()) {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Pending restore manifest contains duplicate path: {}",
                 file.path
             )));
         }
     }
-    if !paths.contains("aqbot.db") {
-        return Err(AQBotError::Validation(
-            "Pending restore manifest does not contain aqbot.db".to_string(),
+    if !paths.contains("rustudio.db") {
+        return Err(RustudioError::Validation(
+            "Pending restore manifest does not contain rustudio.db".to_string(),
         ));
     }
     Ok(())
@@ -383,7 +383,7 @@ fn validate_manifest(manifest: &PendingRestoreManifest) -> Result<()> {
 fn verify_payload(pending_dir: &Path, manifest: &PendingRestoreManifest) -> Result<()> {
     let actual = collect_payload_files(&pending_dir.join(PAYLOAD_DIR_NAME))?;
     if actual != manifest.files {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Pending restore payload no longer matches its manifest".to_string(),
         ));
     }
@@ -403,12 +403,12 @@ fn stage_zip_bundle(backup_path: &Path, payload_dir: &Path) -> Result<()> {
         .and_then(serde_json::Value::as_str)
     {
         Some(expected) if !crate::webdav::verify_db_checksum(&contents.db_path, expected)? => {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Pending restore database checksum mismatch".to_string(),
             ));
         }
         None if version >= 2 => {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Pending restore bundle is missing its database checksum".to_string(),
             ));
         }
@@ -426,7 +426,7 @@ fn collect_payload_files(root: &Path) -> Result<Vec<PayloadFile>> {
         .into_iter()
         .map(|path| {
             let relative = path.strip_prefix(root).map_err(|error| {
-                AQBotError::Validation(format!("Invalid pending payload path: {error}"))
+                RustudioError::Validation(format!("Invalid pending payload path: {error}"))
             })?;
             let relative = relative.to_string_lossy().replace('\\', "/");
             validate_payload_relative_path(&relative)?;
@@ -442,20 +442,20 @@ fn collect_payload_files(root: &Path) -> Result<Vec<PayloadFile>> {
 
 fn collect_file_paths(dir: &Path, paths: &mut Vec<PathBuf>) -> Result<()> {
     for entry in std::fs::read_dir(dir).map_err(|error| {
-        AQBotError::Gateway(format!(
+        RustudioError::Gateway(format!(
             "Failed to inspect pending restore payload: {error}"
         ))
     })? {
         let entry = entry.map_err(|error| {
-            AQBotError::Gateway(format!("Failed to inspect pending restore entry: {error}"))
+            RustudioError::Gateway(format!("Failed to inspect pending restore entry: {error}"))
         })?;
         let file_type = entry.file_type().map_err(|error| {
-            AQBotError::Gateway(format!(
+            RustudioError::Gateway(format!(
                 "Failed to inspect pending restore file type: {error}"
             ))
         })?;
         if file_type.is_symlink() {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Pending restore payload cannot contain symlinks: {}",
                 entry.path().display()
             )));
@@ -477,7 +477,7 @@ fn validate_payload_relative_path(value: &str) -> Result<()> {
             .components()
             .any(|component| !matches!(component, Component::Normal(_)))
     {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Unsafe pending restore payload path: {value}"
         )));
     }
@@ -523,7 +523,7 @@ fn copy_file_synced(source: &Path, target: &Path) -> Result<()> {
         Ok(()) => Ok(()),
         Err(primary) => match std::fs::remove_file(target) {
             Ok(()) => Err(primary.into()),
-            Err(cleanup) => Err(AQBotError::Gateway(format!(
+            Err(cleanup) => Err(RustudioError::Gateway(format!(
                 "Failed to copy restore staging: {primary}; partial staging cleanup failed: {cleanup}"
             ))),
         },
@@ -532,7 +532,7 @@ fn copy_file_synced(source: &Path, target: &Path) -> Result<()> {
 
 fn write_json_synced<T: Serialize>(path: &Path, value: &T) -> Result<()> {
     let bytes = serde_json::to_vec_pretty(value).map_err(|error| {
-        AQBotError::Validation(format!(
+        RustudioError::Validation(format!(
             "Failed to serialize pending restore state: {error}"
         ))
     })?;
@@ -548,7 +548,7 @@ fn write_json_synced<T: Serialize>(path: &Path, value: &T) -> Result<()> {
 fn validate_master_key(path: &Path) -> Result<()> {
     let size = std::fs::metadata(path)?.len();
     if size != 32 {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Pending restore master.key must be exactly 32 bytes, got {size}"
         )));
     }
@@ -609,7 +609,7 @@ mod tests {
         corrupt_database: bool,
     ) {
         let temp = tempfile::tempdir().unwrap();
-        let database_path = temp.path().join("aqbot.db");
+        let database_path = temp.path().join("rustudio.db");
         sqlite::create_test_database(
             &database_path,
             "new-database",
@@ -635,7 +635,7 @@ mod tests {
         let mut zip = zip::ZipWriter::new(file);
         let options = SimpleFileOptions::default();
 
-        zip.start_file("aqbot.db", options).unwrap();
+        zip.start_file("rustudio.db", options).unwrap();
         zip.write_all(&db).unwrap();
         for (name, bytes) in [
             ("master.key", &[9_u8; 32][..]),
@@ -669,7 +669,7 @@ mod tests {
         let documents_root = temp.path().join("documents");
         std::fs::create_dir_all(app_dir.join("workspace")).unwrap();
         std::fs::create_dir_all(documents_root.join("images")).unwrap();
-        sqlite::create_test_database(&app_dir.join("aqbot.db"), "old-database", None).unwrap();
+        sqlite::create_test_database(&app_dir.join("rustudio.db"), "old-database", None).unwrap();
         std::fs::write(app_dir.join("master.key"), [1_u8; 32]).unwrap();
         std::fs::write(app_dir.join("workspace/state.json"), b"old-workspace").unwrap();
         std::fs::write(documents_root.join("images/existing.png"), b"old-image").unwrap();
@@ -691,7 +691,7 @@ mod tests {
 
         queue_pending_restore(&bundle, &app_dir, &documents_root).unwrap();
 
-        assert_database_marker(&app_dir.join("aqbot.db"), "old-database");
+        assert_database_marker(&app_dir.join("rustudio.db"), "old-database");
         assert_eq!(
             std::fs::read(app_dir.join("master.key")).unwrap(),
             [1_u8; 32]
@@ -703,7 +703,7 @@ mod tests {
             apply_pending_restore(&app_dir).unwrap(),
             PendingRestoreOutcome::Applied
         ));
-        assert_database_marker(&app_dir.join("aqbot.db"), "new-database");
+        assert_database_marker(&app_dir.join("rustudio.db"), "new-database");
         assert_eq!(
             std::fs::read(app_dir.join("master.key")).unwrap(),
             [9_u8; 32]
@@ -725,7 +725,7 @@ mod tests {
         let error = apply_pending_restore_with_failure_after(&app_dir, 3).unwrap_err();
 
         assert!(error.to_string().contains("injected"));
-        assert_database_marker(&app_dir.join("aqbot.db"), "old-database");
+        assert_database_marker(&app_dir.join("rustudio.db"), "old-database");
         assert_eq!(
             std::fs::read(app_dir.join("master.key")).unwrap(),
             [1_u8; 32]
@@ -745,7 +745,7 @@ mod tests {
             apply_pending_restore(&app_dir).unwrap(),
             PendingRestoreOutcome::Applied
         ));
-        assert_database_marker(&app_dir.join("aqbot.db"), "new-database");
+        assert_database_marker(&app_dir.join("rustudio.db"), "new-database");
         assert_eq!(
             std::fs::read(app_dir.join("master.key")).unwrap(),
             [9_u8; 32]
@@ -765,7 +765,7 @@ mod tests {
             panic!("a corrupt restored database must be rolled back and quarantined");
         };
         assert!(error.contains("quick_check"), "unexpected error: {error}");
-        assert_database_marker(&app_dir.join("aqbot.db"), "old-database");
+        assert_database_marker(&app_dir.join("rustudio.db"), "old-database");
         assert_eq!(
             std::fs::read(app_dir.join("master.key")).unwrap(),
             [1_u8; 32]
@@ -802,7 +802,7 @@ mod tests {
             b"new-image"
         );
         assert_eq!(
-            sqlite::read_documents_root_override(&app_dir.join("aqbot.db"))
+            sqlite::read_documents_root_override(&app_dir.join("rustudio.db"))
                 .unwrap()
                 .as_deref(),
             restored_root.to_str()
@@ -828,7 +828,7 @@ mod tests {
         );
         assert!(!unavailable_root.join("images/restored.png").exists());
         assert_eq!(
-            sqlite::read_documents_root_override(&app_dir.join("aqbot.db")).unwrap(),
+            sqlite::read_documents_root_override(&app_dir.join("rustudio.db")).unwrap(),
             None
         );
     }
@@ -840,7 +840,7 @@ mod tests {
         write_bundle(&bundle);
         queue_pending_restore(&bundle, &app_dir, &documents_root).unwrap();
         std::fs::write(
-            app_dir.join(".pending-restore/payload/aqbot.db"),
+            app_dir.join(".pending-restore/payload/rustudio.db"),
             b"corrupted-after-queue",
         )
         .unwrap();
@@ -855,7 +855,7 @@ mod tests {
         else {
             panic!("invalid payload must be quarantined");
         };
-        assert_database_marker(&app_dir.join("aqbot.db"), "old-database");
+        assert_database_marker(&app_dir.join("rustudio.db"), "old-database");
         assert_eq!(
             std::fs::read(app_dir.join("master.key")).unwrap(),
             [1_u8; 32]
@@ -886,7 +886,7 @@ mod tests {
             apply_pending_restore(&app_dir).unwrap(),
             PendingRestoreOutcome::Applied
         ));
-        assert_database_marker(&app_dir.join("aqbot.db"), "new-database");
+        assert_database_marker(&app_dir.join("rustudio.db"), "new-database");
         assert_eq!(
             std::fs::read(app_dir.join("master.key")).unwrap(),
             [9_u8; 32]
@@ -910,7 +910,7 @@ mod tests {
                 path.file_name()
                     .and_then(|name| name.to_str())
                     .is_some_and(|name| {
-                        name.starts_with(".aqbot.db.aqbot-restore-") && name.ends_with(".rollback")
+                        name.starts_with(".rustudio.db.rustudio-restore-") && name.ends_with(".rollback")
                     })
             })
             .expect("committed restore must retain the old database until cleanup");
@@ -923,12 +923,12 @@ mod tests {
         ));
         assert!(app_dir.join(".pending-restore/committed").is_file());
 
-        sqlite::update_test_marker(&app_dir.join("aqbot.db"), "changed-after-commit").unwrap();
+        sqlite::update_test_marker(&app_dir.join("rustudio.db"), "changed-after-commit").unwrap();
         assert!(matches!(
             apply_pending_restore(&app_dir).unwrap(),
             PendingRestoreOutcome::Applied
         ));
-        assert_database_marker(&app_dir.join("aqbot.db"), "changed-after-commit");
+        assert_database_marker(&app_dir.join("rustudio.db"), "changed-after-commit");
 
         std::fs::remove_dir(database_rollback).unwrap();
         assert!(matches!(
@@ -954,7 +954,7 @@ mod tests {
             apply_pending_restore(&app_dir).unwrap(),
             PendingRestoreOutcome::Applied
         ));
-        assert_database_marker(&app_dir.join("aqbot.db"), "new-database");
+        assert_database_marker(&app_dir.join("rustudio.db"), "new-database");
         assert_eq!(
             std::fs::read(app_dir.join("master.key")).unwrap(),
             [9_u8; 32]
@@ -982,7 +982,7 @@ mod tests {
             apply_pending_restore(&app_dir).unwrap(),
             PendingRestoreOutcome::FailedSafely { .. }
         ));
-        assert_database_marker(&app_dir.join("aqbot.db"), "old-database");
+        assert_database_marker(&app_dir.join("rustudio.db"), "old-database");
         assert!(!outside.join("restored.png").exists());
     }
 
@@ -1006,7 +1006,7 @@ mod tests {
             apply_pending_restore(&app_dir).unwrap(),
             PendingRestoreOutcome::FailedSafely { .. }
         ));
-        assert_database_marker(&app_dir.join("aqbot.db"), "old-database");
+        assert_database_marker(&app_dir.join("rustudio.db"), "old-database");
         assert!(!outside.join("state.json").exists());
     }
 }

@@ -1,0 +1,9 @@
+你好！
+---chunk---
+这是 Rustudio 的固定模拟流。\n\n
+---chunk---
+```rust\n
+---chunk---
+let answer = 42;\n
+---chunk---
+```

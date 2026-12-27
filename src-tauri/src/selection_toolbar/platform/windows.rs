@@ -6,7 +6,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use aqbot_core::types::SelectionToolbarSettings;
+use rustudio_core::types::SelectionToolbarSettings;
 use tokio::sync::{mpsc::UnboundedSender, watch};
 use uiautomation::{
     events::{

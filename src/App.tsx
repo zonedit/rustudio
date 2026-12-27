@@ -23,6 +23,7 @@ import { useGlobalShortcutManager } from '@/hooks/useGlobalShortcutManager';
 import { useResolvedDarkMode } from '@/hooks/useResolvedDarkMode';
 import { useGlobalOverlayScrollbars } from '@/hooks/useGlobalOverlayScrollbars';
 import { useUpdateChecker } from '@/hooks/useUpdateChecker';
+import { updatesConfigured } from '@/lib/updateAvailability';
 import { useTrayMenuActions } from '@/hooks/useTrayMenuActions';
 import { ProviderDeepLinkDialog } from '@/hooks/useProviderDeepLink';
 import { useShadcnTheme } from '@/theme/shadcnTheme';
@@ -132,14 +133,14 @@ function AppInner() {
   const updateIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    if (!isTauri() || !autoCheckUpdate) return;
+    if (!isTauri() || !updatesConfigured || !autoCheckUpdate) return;
     // Initial check after 3s delay
     const timer = setTimeout(() => checkForUpdate({ silent: true }), 3000);
     return () => clearTimeout(timer);
   }, [autoCheckUpdate, checkForUpdate]);
 
   useEffect(() => {
-    if (!isTauri() || !autoCheckUpdate || !updateCheckInterval) return;
+    if (!isTauri() || !updatesConfigured || !autoCheckUpdate || !updateCheckInterval) return;
     if (updateIntervalRef.current) clearInterval(updateIntervalRef.current);
     const intervalMs = Math.max(updateCheckInterval, 1) * 60 * 1000;
     updateIntervalRef.current = setInterval(() => checkForUpdate({ silent: true }), intervalMs);

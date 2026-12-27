@@ -1,6 +1,6 @@
 mod long_paste_content_tests {
     use super::*;
-    use aqbot_core::types::ContextStrategy;
+    use rustudio_core::types::ContextStrategy;
 
     const TAIL: &str = "🙂TAIL-END";
     const TARGET_BYTES: usize = 61_440;
@@ -43,8 +43,8 @@ mod long_paste_content_tests {
         assert_eq!(original.len(), TARGET_BYTES);
         assert!(original.ends_with(TAIL));
 
-        let pool = aqbot_core::db::create_test_pool().await.unwrap();
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let pool = rustudio_core::db::create_test_pool().await.unwrap();
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &pool.conn,
             "long-paste",
             "model-1",
@@ -53,7 +53,7 @@ mod long_paste_content_tests {
         )
         .await
         .unwrap();
-        let created = aqbot_core::repo::message::create_message(
+        let created = rustudio_core::repo::message::create_message(
             &pool.conn,
             &conversation.id,
             MessageRole::User,
@@ -66,12 +66,12 @@ mod long_paste_content_tests {
         .unwrap();
         assert_same_payload("create_message", &created.content, &original);
 
-        let stored = aqbot_core::repo::message::get_message(&pool.conn, &created.id)
+        let stored = rustudio_core::repo::message::get_message(&pool.conn, &created.id)
             .await
             .unwrap();
         assert_same_payload("sqlite_get", &stored.content, &original);
 
-        let page = aqbot_core::repo::message::list_messages_page(
+        let page = rustudio_core::repo::message::list_messages_page(
             &pool.conn,
             &conversation.id,
             10,
@@ -91,7 +91,7 @@ mod long_paste_content_tests {
             "display IPC JSON rewrote the user content"
         );
 
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let chat_message =
             chat_message_from_message(&file_store, &stored, false, None, false).unwrap();
         let chat_text = chat_content_text(&chat_message.content);

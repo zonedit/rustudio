@@ -1,4 +1,4 @@
-/* AQBot website interactions. No dependencies; every feature degrades to
+/* Rustudio website interactions. No dependencies; every feature degrades to
    plain HTML when this file fails to load. */
 (function () {
   "use strict";

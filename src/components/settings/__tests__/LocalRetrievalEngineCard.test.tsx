@@ -32,7 +32,7 @@ describe('LocalRetrievalEngineCard', () => {
       status: 'missing',
       artifactId: 'multilingual-e5-small',
       revision: '761b726',
-      path: '/tmp/aqbot/models/embeddings/multilingual-e5-small/761b726/onnx/model_int8.onnx',
+      path: '/tmp/rustudio/models/embeddings/multilingual-e5-small/761b726/onnx/model_int8.onnx',
       sizeBytes: 118054593,
       downloadedBytes: 0,
       license: 'MIT',

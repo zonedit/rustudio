@@ -49,7 +49,7 @@ use tokio::sync::{
     oneshot, watch,
 };
 
-use aqbot_core::types::SelectionToolbarSettings;
+use rustudio_core::types::SelectionToolbarSettings;
 
 use super::{DismissReason, PlatformEvent, PlatformMonitorHandle, PlatformStartError};
 use crate::selection_toolbar::{
@@ -215,7 +215,7 @@ pub fn start_monitor(
     let ax_mac_sender = mac_sender.clone();
     let ax_overlay = Arc::clone(&overlay_active);
     let ax_thread = thread::Builder::new()
-        .name("aqbot-selection-ax".into())
+        .name("rustudio-selection-ax".into())
         .spawn(move || {
             let runtime = tokio::runtime::Builder::new_current_thread()
                 .enable_all()
@@ -295,7 +295,7 @@ fn start_global_dismiss_listener(
 ) -> Result<(impl FnOnce() + Send + 'static, thread::JoinHandle<()>), PlatformStartError> {
     let (ready_sender, ready_receiver) = mpsc::sync_channel(1);
     let thread = thread::Builder::new()
-        .name("aqbot-selection-global-events".into())
+        .name("rustudio-selection-global-events".into())
         .spawn(move || {
             let event_sender = sender;
             let event_tap_ref = Arc::new(AtomicUsize::new(0));
@@ -571,7 +571,7 @@ fn workspace_signal(
         // meaning an app switch — never dismiss or rebind for them.
         WorkspaceEventKind::Activated if !application.is_regular => None,
         WorkspaceEventKind::Activated => Some(MacSignal::ApplicationActivated(application)),
-        // AQBot's panel may transiently activate the process. The paired source-app
+        // Rustudio's panel may transiently activate the process. The paired source-app
         // deactivation does not mean its AX element is gone; hide/terminate events do.
         WorkspaceEventKind::Deactivated => None,
         WorkspaceEventKind::Dismissed => Some(MacSignal::ApplicationDismissed(application.pid)),
@@ -1090,7 +1090,7 @@ fn probe_selection(
                         hit_pid,
                         own = hit_pid == Some(own_pid),
                         source_pid = active.as_ref().map(|value| value.info.pid),
-                        "Ignoring macOS selection probe for AQBot or an invalid element"
+                        "Ignoring macOS selection probe for Rustudio or an invalid element"
                     );
                     return;
                 }
@@ -2701,10 +2701,10 @@ mod macos_tests {
     #[test]
     fn app_bundle_detection_distinguishes_tauri_dev_from_packaged_apps() {
         assert!(is_bundled_app_executable(Path::new(
-            "/Applications/AQBot.app/Contents/MacOS/AQBot"
+            "/Applications/Rustudio.app/Contents/MacOS/Rustudio"
         )));
         assert!(!is_bundled_app_executable(Path::new(
-            "/workspace/src-tauri/target/debug/AQBot"
+            "/workspace/src-tauri/target/debug/Rustudio"
         )));
     }
 }

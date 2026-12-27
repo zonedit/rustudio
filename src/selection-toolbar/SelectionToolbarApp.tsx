@@ -275,7 +275,7 @@ function ResultMarkdown({ output, streaming, isDark }: {
   // complete think node (same trick as the chat streaming path).
   const content = closeStreamingThinkBlock(output, streaming);
   return (
-    <div className="aqbot-chat-markdown">
+    <div className="rustudio-chat-markdown">
       <NodeRenderer
         key={`${isDark ? 'dark' : 'light'}:${darkTheme}:${lightTheme}`}
         content={content}

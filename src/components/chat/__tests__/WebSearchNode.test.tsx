@@ -55,7 +55,7 @@ describe('WebSearchNode', () => {
           type: 'web-search-query',
           attrs: {
             status: 'done',
-            query: 'AQBot Desktop 0.0.76 Windows 下载地址',
+            query: 'Rustudio Desktop 0.0.76 Windows 下载地址',
           },
           content: '',
           loading: false,
@@ -63,10 +63,10 @@ describe('WebSearchNode', () => {
       />,
     );
 
-    expect(screen.queryByText('AQBot Desktop 0.0.76 Windows 下载地址')).not.toBeInTheDocument();
+    expect(screen.queryByText('Rustudio Desktop 0.0.76 Windows 下载地址')).not.toBeInTheDocument();
     fireEvent.click(screen.getByText('搜索语句总结完成'));
     expect(screen.getByText('搜索语句总结完成')).toBeInTheDocument();
-    expect(screen.getByText('AQBot Desktop 0.0.76 Windows 下载地址')).toBeInTheDocument();
+    expect(screen.getByText('Rustudio Desktop 0.0.76 Windows 下载地址')).toBeInTheDocument();
   });
 
   it('shows query summary errors below the fold title with an Ant alert', () => {
@@ -76,7 +76,7 @@ describe('WebSearchNode', () => {
           type: 'web-search-query',
           attrs: {
             status: 'error',
-            query: 'AQBot 产品详情',
+            query: 'Rustudio 产品详情',
           },
           content: '模型返回空搜索语句',
           loading: false,
@@ -86,12 +86,12 @@ describe('WebSearchNode', () => {
 
     const title = screen.getByText('搜索语句总结失败');
     expect(title).toBeInTheDocument();
-    expect(title.closest('[data-aqbot-search-query-status="error"]')).toBeInTheDocument();
-    expect(title.closest('[data-aqbot-search-query-status="error"]')).toHaveStyle({
+    expect(title.closest('[data-rustudio-search-query-status="error"]')).toBeInTheDocument();
+    expect(title.closest('[data-rustudio-search-query-status="error"]')).toHaveStyle({
       color: '#ff4d4f',
     });
     expect(screen.getByText('模型返回空搜索语句')).toBeInTheDocument();
-    expect(screen.getByText('AQBot 产品详情')).toBeInTheDocument();
+    expect(screen.getByText('Rustudio 产品详情')).toBeInTheDocument();
     expect(container.querySelector('.ant-alert-error')).toBeInTheDocument();
 
     const errorNode = screen.getByText('模型返回空搜索语句');

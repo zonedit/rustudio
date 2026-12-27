@@ -1,6 +1,6 @@
 # Contributor Agreement
 
-This Contributor Agreement ("Agreement") applies to contributions submitted to the AQBot project. By submitting a pull request, commit, patch, code snippet in an issue, or any other material intended to be incorporated into this project, you confirm that you have read, understood, and agreed to this Agreement.
+This Contributor Agreement ("Agreement") applies to contributions submitted to the Rustudio project. By submitting a pull request, commit, patch, code snippet in an issue, or any other material intended to be incorporated into this project, you confirm that you have read, understood, and agreed to this Agreement.
 
 This Agreement confirms that each contribution is properly authorized, that the project may continue to be distributed under AGPLv3, and that the Project Owner may use the contribution without restriction for its own purposes.
 
@@ -83,7 +83,7 @@ If you have questions about the legal effect of this Agreement, consult your leg
 
 # 贡献者协议
 
-本文件是 AQBot 项目的贡献者协议（Contributor License Agreement, CLA）。你向本仓库提交 Pull Request、commit、patch、issue 附件中的代码片段，或以其他方式提交可合并到本项目中的内容，即表示你已阅读、理解并同意本协议。
+本文件是 Rustudio 项目的贡献者协议（Contributor License Agreement, CLA）。你向本仓库提交 Pull Request、commit、patch、issue 附件中的代码片段，或以其他方式提交可合并到本项目中的内容，即表示你已阅读、理解并同意本协议。
 
 本协议用于确认贡献内容具有合法授权来源，并确保本项目可以继续按照 AGPLv3 发布，同时允许项目所有者为自身目的不受限制地使用贡献内容。
 

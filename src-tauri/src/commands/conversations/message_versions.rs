@@ -6,7 +6,7 @@ pub async fn list_message_versions(
     conversation_id: String,
     parent_message_id: String,
 ) -> Result<Vec<Message>, String> {
-    let messages = aqbot_core::repo::message::list_message_versions(
+    let messages = rustudio_core::repo::message::list_message_versions(
         &state.sea_db,
         &conversation_id,
         &parent_message_id,
@@ -24,7 +24,7 @@ pub async fn list_message_versions_batch(
     conversation_id: String,
     parent_message_ids: Vec<String>,
 ) -> Result<HashMap<String, Vec<Message>>, String> {
-    let mut versions = aqbot_core::repo::message::list_message_versions_batch(
+    let mut versions = rustudio_core::repo::message::list_message_versions_batch(
         &state.sea_db,
         &conversation_id,
         &parent_message_ids,
@@ -48,7 +48,7 @@ pub async fn switch_message_version(
     parent_message_id: String,
     message_id: String,
 ) -> Result<(), String> {
-    aqbot_core::repo::message::set_active_version(
+    rustudio_core::repo::message::set_active_version(
         &state.sea_db,
         &conversation_id,
         &parent_message_id,
@@ -64,7 +64,7 @@ pub async fn delete_message_group(
     conversation_id: String,
     user_message_id: String,
 ) -> Result<(), String> {
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
     let deleted = crate::commands::messages::delete_message_group_with_media_cleanup(
         &state.sea_db,
         &file_store,
@@ -73,7 +73,7 @@ pub async fn delete_message_group(
     .await?;
     // Decrement message count by deleted count
     for _ in 0..deleted {
-        aqbot_core::repo::conversation::decrement_message_count(&state.sea_db, &conversation_id)
+        rustudio_core::repo::conversation::decrement_message_count(&state.sea_db, &conversation_id)
             .await
             .map_err(|e| e.to_string())?;
     }

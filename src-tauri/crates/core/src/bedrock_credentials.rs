@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::types::BedrockCredentialInput;
 
 const BEDROCK_CREDENTIAL_VERSION: u8 = 1;
@@ -24,12 +24,12 @@ pub fn normalize(input: BedrockCredentialInput) -> Result<BedrockCredentialInput
         .filter(|value| !value.is_empty());
 
     if access_key_id.is_empty() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "AWS access key ID is required".into(),
         ));
     }
     if secret_access_key.is_empty() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "AWS secret access key is required".into(),
         ));
     }
@@ -50,14 +50,14 @@ pub fn serialize(input: &BedrockCredentialInput) -> Result<String> {
         session_token: input.session_token.clone(),
     };
     serde_json::to_string(&stored)
-        .map_err(|_| AQBotError::Validation("Failed to encode AWS credentials".into()))
+        .map_err(|_| RustudioError::Validation("Failed to encode AWS credentials".into()))
 }
 
 pub fn parse(value: &str) -> Result<BedrockCredentialInput> {
     let stored: StoredBedrockCredential = serde_json::from_str(value)
-        .map_err(|_| AQBotError::Validation("Invalid AWS credential data".into()))?;
+        .map_err(|_| RustudioError::Validation("Invalid AWS credential data".into()))?;
     if stored.version != BEDROCK_CREDENTIAL_VERSION || stored.kind != BEDROCK_CREDENTIAL_KIND {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Unsupported AWS credential data version".into(),
         ));
     }

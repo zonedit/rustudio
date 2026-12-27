@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 use crate::crypto::{decrypt_key, encrypt_key};
 use crate::entity::{builtin_model_deletions, models, provider_keys, providers};
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::types::*;
 use crate::utils::{gen_id, now_ts};
 
@@ -157,7 +157,7 @@ pub async fn get_provider(db: &DatabaseConnection, id: &str) -> Result<ProviderC
     let row = providers::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Provider {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Provider {}", id)))?;
 
     let keys = list_keys_for_provider(db, &row.id).await?;
     let models = list_models_for_provider(db, &row.id).await?;
@@ -207,7 +207,7 @@ pub async fn update_provider(
         .unwrap_or_else(|| existing.provider_type.clone());
     if (existing.provider_type == ProviderType::Bedrock) != (provider_type == ProviderType::Bedrock)
     {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "AWS Bedrock providers cannot be converted to or from API-key providers".into(),
         ));
     }
@@ -229,7 +229,7 @@ pub async fn update_provider(
     let row = providers::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Provider {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Provider {}", id)))?;
 
     let mut am: providers::ActiveModel = row.into();
     am.name = Set(name);
@@ -273,7 +273,7 @@ async fn normalized_gateway_prefix(
         return Ok(None);
     };
     if !is_valid_gateway_prefix(&prefix) {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Invalid gateway prefix '{prefix}': use lowercase letters, digits and single hyphens (max 32 chars)"
         )));
     }
@@ -283,7 +283,7 @@ async fn normalized_gateway_prefix(
         .one(db)
         .await?;
     if let Some(other) = taken {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Gateway prefix '{prefix}' is already used by provider '{}'",
             other.name
         )));
@@ -313,7 +313,7 @@ fn normalized_aws_region(
     let region = aws_region
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty())
-        .ok_or_else(|| AQBotError::Validation("AWS region is required for Bedrock".into()))?;
+        .ok_or_else(|| RustudioError::Validation("AWS region is required for Bedrock".into()))?;
     Ok(Some(region))
 }
 
@@ -331,7 +331,7 @@ fn parse_deep_link_provider_type(value: &str) -> Result<ProviderType> {
         "cohere" => Ok(ProviderType::Cohere),
         "voyage" => Ok(ProviderType::Voyage),
         "custom" => Ok(ProviderType::Custom),
-        other => Err(AQBotError::Validation(format!(
+        other => Err(RustudioError::Validation(format!(
             "Unsupported provider type: {other}"
         ))),
     }
@@ -340,7 +340,7 @@ fn parse_deep_link_provider_type(value: &str) -> Result<ProviderType> {
 fn normalize_deep_link_baseurl(value: &str) -> Result<String> {
     let trimmed = value.trim();
     if trimmed.is_empty() {
-        return Err(AQBotError::Validation("Base URL is required".into()));
+        return Err(RustudioError::Validation("Base URL is required".into()));
     }
 
     let forced = trimmed.ends_with('!');
@@ -351,20 +351,20 @@ fn normalize_deep_link_baseurl(value: &str) -> Result<String> {
     };
 
     let parsed = reqwest::Url::parse(without_force)
-        .map_err(|_| AQBotError::Validation("Base URL must be a valid URL".into()))?;
+        .map_err(|_| RustudioError::Validation("Base URL must be a valid URL".into()))?;
     match parsed.scheme() {
         "http" | "https" => {}
         _ => {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Base URL must use http or https".into(),
             ));
         }
     }
     if parsed.host_str().is_none() {
-        return Err(AQBotError::Validation("Base URL host is required".into()));
+        return Err(RustudioError::Validation("Base URL host is required".into()));
     }
     if parsed.query().is_some() || parsed.fragment().is_some() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Base URL must not contain query or fragment".into(),
         ));
     }
@@ -408,12 +408,12 @@ pub async fn import_provider_from_deep_link(
 ) -> Result<DeepLinkProviderImportResult> {
     let name = input.name.trim();
     if name.is_empty() {
-        return Err(AQBotError::Validation("Provider name is required".into()));
+        return Err(RustudioError::Validation("Provider name is required".into()));
     }
 
     let raw_key = input.apikey.trim();
     if raw_key.is_empty() {
-        return Err(AQBotError::Validation("API key is required".into()));
+        return Err(RustudioError::Validation("API key is required".into()));
     }
 
     let provider_type = parse_deep_link_provider_type(&input.provider_type)?;
@@ -473,7 +473,7 @@ pub async fn delete_provider(db: &DatabaseConnection, id: &str) -> Result<()> {
     let result = providers::Entity::delete_by_id(id).exec(db).await?;
 
     if result.rows_affected == 0 {
-        return Err(AQBotError::NotFound(format!("Provider {}", id)));
+        return Err(RustudioError::NotFound(format!("Provider {}", id)));
     }
     Ok(())
 }
@@ -482,7 +482,7 @@ pub async fn toggle_provider(db: &DatabaseConnection, id: &str, enabled: bool) -
     let row = providers::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Provider {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Provider {}", id)))?;
 
     let mut am: providers::ActiveModel = row.into();
     am.enabled = Set(if enabled { 1 } else { 0 });
@@ -560,7 +560,7 @@ pub async fn add_provider_key(
     let row = provider_keys::Entity::find_by_id(&id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("ProviderKey {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("ProviderKey {}", id)))?;
     Ok(key_from_entity(row))
 }
 
@@ -573,7 +573,7 @@ pub async fn update_provider_key(
     let row = provider_keys::Entity::find_by_id(key_id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("ProviderKey {}", key_id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("ProviderKey {}", key_id)))?;
 
     let mut am: provider_keys::ActiveModel = row.into();
     am.key_encrypted = Set(key_encrypted.to_string());
@@ -589,7 +589,7 @@ pub async fn delete_provider_key(db: &DatabaseConnection, key_id: &str) -> Resul
     let result = provider_keys::Entity::delete_by_id(key_id).exec(db).await?;
 
     if result.rows_affected == 0 {
-        return Err(AQBotError::NotFound(format!("ProviderKey {}", key_id)));
+        return Err(RustudioError::NotFound(format!("ProviderKey {}", key_id)));
     }
     Ok(())
 }
@@ -602,7 +602,7 @@ pub async fn toggle_provider_key(
     let row = provider_keys::Entity::find_by_id(key_id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("ProviderKey {}", key_id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("ProviderKey {}", key_id)))?;
 
     let mut am: provider_keys::ActiveModel = row.into();
     am.enabled = Set(if enabled { 1 } else { 0 });
@@ -615,7 +615,7 @@ pub async fn get_provider_key(db: &DatabaseConnection, key_id: &str) -> Result<P
     let row = provider_keys::Entity::find_by_id(key_id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("ProviderKey {}", key_id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("ProviderKey {}", key_id)))?;
     Ok(key_from_entity(row))
 }
 
@@ -627,7 +627,7 @@ pub async fn get_active_key(db: &DatabaseConnection, provider_id: &str) -> Resul
         .one(db)
         .await?
         .ok_or_else(|| {
-            AQBotError::NotFound(format!("No active key for provider {}", provider_id))
+            RustudioError::NotFound(format!("No active key for provider {}", provider_id))
         })?;
     Ok(key_from_entity(row))
 }
@@ -701,7 +701,7 @@ pub async fn get_model(
     let row = models::Entity::find_by_id((provider_id.to_string(), model_id.to_string()))
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Model {}/{}", provider_id, model_id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Model {}/{}", provider_id, model_id)))?;
 
     Ok(model_from_entity(row))
 }
@@ -774,7 +774,7 @@ fn validate_provider_model_aliases(input_models: &[Model]) -> Result<()> {
     for model in input_models {
         let aliases = normalize_model_aliases(model.aliases.iter().map(|s| s.as_str()));
         validate_model_aliases(&model.model_id, &aliases, &siblings)
-            .map_err(AQBotError::Validation)?;
+            .map_err(RustudioError::Validation)?;
     }
     Ok(())
 }
@@ -893,7 +893,7 @@ pub async fn toggle_model(
     let row = models::Entity::find_by_id((provider_id.to_string(), model_id.to_string()))
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Model {}/{}", provider_id, model_id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Model {}/{}", provider_id, model_id)))?;
 
     let mut am: models::ActiveModel = row.into();
     am.enabled = Set(if enabled { 1 } else { 0 });
@@ -913,7 +913,7 @@ pub async fn update_model_params(
     let row = models::Entity::find_by_id((provider_id.to_string(), model_id.to_string()))
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Model {}/{}", provider_id, model_id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Model {}/{}", provider_id, model_id)))?;
 
     let mut am: models::ActiveModel = row.into();
     am.param_overrides = Set(Some(param_json));
@@ -1060,7 +1060,7 @@ pub async fn ensure_builtin_provider(db: &DatabaseConnection, builtin_id: &str) 
     let bp = builtins
         .iter()
         .find(|b| b.builtin_id == builtin_id)
-        .ok_or_else(|| AQBotError::NotFound(format!("Built-in provider {}", builtin_id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Built-in provider {}", builtin_id)))?;
 
     let prov = create_provider(
         db,
@@ -1731,7 +1731,7 @@ mod tests {
             .await
             .expect_err("invalid input should fail");
 
-            assert!(matches!(error, AQBotError::Validation(_)));
+            assert!(matches!(error, RustudioError::Validation(_)));
         }
     }
 }

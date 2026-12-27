@@ -1,7 +1,7 @@
 use std::sync::atomic::Ordering;
 use std::time::Instant;
 
-use aqbot_core::{
+use rustudio_core::{
     crypto::decrypt_key,
     repo::{conversation as conversation_repo, provider, settings as settings_repo},
     types::{
@@ -9,7 +9,7 @@ use aqbot_core::{
         ProviderProxyConfig, ProviderType, SelectionToolbarAiConfig,
     },
 };
-use aqbot_providers::{
+use rustudio_providers::{
     registry::ProviderRegistry, resolve_base_url_for_type, ProviderRequestContext,
 };
 use futures::StreamExt;
@@ -389,7 +389,7 @@ async fn launch_run(
             return;
         };
         // Thinking deltas are merged into the content stream as
-        // `<think data-aqbot="1">` blocks — the same wire format the chat
+        // `<think data-rustudio="1">` blocks — the same wire format the chat
         // pipeline produces — so the toolbar renders reasoning 1:1 with chat.
         let mut think = ThinkMerge::default();
         let mut stream = adapter.chat_stream(&context, request);
@@ -544,7 +544,7 @@ async fn resolve_run_transport(
 }
 
 /// Merges provider thinking deltas into the content stream as
-/// `<think data-aqbot="1">` blocks, mirroring the chat pipeline
+/// `<think data-rustudio="1">` blocks, mirroring the chat pipeline
 /// (`commands::conversations::consume_stream`).
 #[derive(Default)]
 struct ThinkMerge {
@@ -564,7 +564,7 @@ impl ThinkMerge {
         if self.emitted {
             delta.push_str("\n\n");
         }
-        delta.push_str("<think data-aqbot=\"1\">\n");
+        delta.push_str("<think data-rustudio=\"1\">\n");
         self.in_block = true;
         self.block_started = Some(Instant::now());
     }
@@ -815,7 +815,7 @@ async fn publish_error(
 
 #[cfg(test)]
 mod tests {
-    use aqbot_core::types::{AppSettings, ModelParamOverrides, SelectionToolbarAiConfig};
+    use rustudio_core::types::{AppSettings, ModelParamOverrides, SelectionToolbarAiConfig};
 
     #[test]
     fn screenshot_requires_vision_without_affecting_text_models() {
@@ -845,7 +845,7 @@ mod tests {
 
         think.open_into(&mut delta);
         delta.push_str("pondering");
-        assert_eq!(delta, "<think data-aqbot=\"1\">\npondering");
+        assert_eq!(delta, "<think data-rustudio=\"1\">\npondering");
         think.emitted = true;
 
         let mut second = String::new();
@@ -872,7 +872,7 @@ mod tests {
 
         think.open_into(&mut delta);
 
-        assert_eq!(delta, "\n\n<think data-aqbot=\"1\">\n");
+        assert_eq!(delta, "\n\n<think data-rustudio=\"1\">\n");
     }
 
     #[test]
@@ -886,7 +886,7 @@ mod tests {
         let fixed = crate::commands::conversations::fixup_think_tags(&delta, &think.durations);
 
         assert!(fixed.starts_with("<think totalMs=\""));
-        assert!(!fixed.contains("data-aqbot"));
+        assert!(!fixed.contains("data-rustudio"));
     }
 
     fn ai_config() -> SelectionToolbarAiConfig {

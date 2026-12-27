@@ -1,5 +1,5 @@
-use aqbot_core::types::ProviderType;
-use aqbot_providers::image_adapters::{
+use rustudio_core::types::ProviderType;
+use rustudio_providers::image_adapters::{
     ImageAdapterConfig, ImageAdapterRegistry, ImageModelDescriptor, ImageOperation,
     ImageParameterDescriptor, ImageParameterKind,
 };
@@ -220,7 +220,7 @@ fn generic_descriptor_override_explicitly_enables_extra_capabilities() {
 fn custom_mapping_without_adapter_id_keeps_generic_json() {
     let registry = ImageAdapterRegistry::new();
     let config = ImageAdapterConfig {
-        mapping: aqbot_providers::image_adapters::GenericImageMapping {
+        mapping: rustudio_providers::image_adapters::GenericImageMapping {
             images_path: Some("/data".into()),
             ..Default::default()
         },

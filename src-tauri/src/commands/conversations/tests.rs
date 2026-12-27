@@ -12,11 +12,11 @@ mod tests {
     use tokio::sync::Mutex;
 
     fn test_app_state(db: DatabaseConnection) -> crate::AppState {
-        let vector_store = Arc::new(aqbot_core::vector_store::VectorStore::new(db.clone()));
+        let vector_store = Arc::new(rustudio_core::vector_store::VectorStore::new(db.clone()));
         crate::AppState {
             sea_db: db,
             master_key: [0; 32],
-            mcp_stdio_clients: Arc::new(aqbot_core::mcp_client::StdioClientManager::new()),
+            mcp_stdio_clients: Arc::new(rustudio_core::mcp_client::StdioClientManager::new()),
             gateway: Arc::new(Mutex::new(crate::gateway_runtime::GatewayRuntime::default())),
             close_to_tray: Arc::new(AtomicBool::new(false)),
             release_webview_on_tray: Arc::new(AtomicBool::new(false)),
@@ -24,7 +24,7 @@ mod tests {
             main_window_restoring: Arc::new(AtomicBool::new(false)),
             is_quitting: Arc::new(AtomicBool::new(false)),
             model_catalog: Arc::new(crate::model_catalog::ModelCatalogService::new(
-                std::env::temp_dir().join("aqbot-test-model-metadata"),
+                std::env::temp_dir().join("rustudio-test-model-metadata"),
                 crate::model_catalog::ModelCatalogConfig::default(),
             )),
             app_data_dir: std::env::temp_dir(),
@@ -208,13 +208,13 @@ mod tests {
 
     #[tokio::test]
     async fn failed_send_preparation_rolls_back_persisted_user_and_count() {
-        let pool = aqbot_core::db::create_test_pool().await.unwrap();
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let pool = rustudio_core::db::create_test_pool().await.unwrap();
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &pool.conn, "rollback", "model", "provider", None,
         )
         .await
         .unwrap();
-        let message = aqbot_core::repo::message::create_message(
+        let message = rustudio_core::repo::message::create_message(
             &pool.conn,
             &conversation.id,
             MessageRole::User,
@@ -225,7 +225,7 @@ mod tests {
         )
         .await
         .unwrap();
-        aqbot_core::repo::conversation::increment_message_count(&pool.conn, &conversation.id)
+        rustudio_core::repo::conversation::increment_message_count(&pool.conn, &conversation.id)
             .await
             .unwrap();
 
@@ -239,12 +239,12 @@ mod tests {
 
         assert!(errors.is_empty());
         assert!(
-            aqbot_core::repo::message::get_message(&pool.conn, &message.id)
+            rustudio_core::repo::message::get_message(&pool.conn, &message.id)
                 .await
                 .is_err()
         );
         assert_eq!(
-            aqbot_core::repo::conversation::get_conversation(&pool.conn, &conversation.id)
+            rustudio_core::repo::conversation::get_conversation(&pool.conn, &conversation.id)
                 .await
                 .unwrap()
                 .message_count,
@@ -255,13 +255,13 @@ mod tests {
     #[test]
     fn text_document_attachments_are_supported_and_injected() {
         let temp_dir = std::env::temp_dir().join(format!(
-            "aqbot-text-document-test-{}",
-            aqbot_core::utils::gen_id()
+            "rustudio-text-document-test-{}",
+            rustudio_core::utils::gen_id()
         ));
         fs::create_dir_all(&temp_dir).unwrap();
 
         let result = (|| {
-            let file_store = aqbot_core::file_store::FileStore::with_root(temp_dir.clone());
+            let file_store = rustudio_core::file_store::FileStore::with_root(temp_dir.clone());
             let body = b"hello from markdown notes";
             let saved = file_store
                 .save_file(body, "notes.md", "text/markdown")
@@ -450,14 +450,14 @@ mod tests {
 
     #[tokio::test]
     async fn command_provider_resolution_materializes_builtin_provider() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
 
         let real_id = resolve_command_provider_id(&db, "builtin_deepseek")
             .await
             .unwrap();
 
         assert_ne!(real_id, "builtin_deepseek");
-        let provider = aqbot_core::repo::provider::get_provider(&db, &real_id)
+        let provider = rustudio_core::repo::provider::get_provider(&db, &real_id)
             .await
             .unwrap();
         assert_eq!(provider.builtin_id.as_deref(), Some("deepseek"));
@@ -720,7 +720,7 @@ mod tests {
 
     #[test]
     fn terminal_stream_chunk_flushes_retained_text_before_done() {
-        let mut filter = aqbot_core::inline_media::InlineDataStreamFilter::default();
+        let mut filter = rustudio_core::inline_media::InlineDataStreamFilter::default();
 
         let first = filter_inline_data_stream_event_content(&mut filter, "before da", false);
         let terminal = filter_inline_data_stream_event_content(&mut filter, "ta", true);
@@ -732,7 +732,7 @@ mod tests {
 
     #[test]
     fn terminal_stream_chunk_suppresses_data_uri_before_done() {
-        let mut filter = aqbot_core::inline_media::InlineDataStreamFilter::default();
+        let mut filter = rustudio_core::inline_media::InlineDataStreamFilter::default();
 
         let first = filter_inline_data_stream_event_content(
             &mut filter,
@@ -788,7 +788,7 @@ mod tests {
         );
 
         assert!(content.contains("已生成的前半段"));
-        assert!(content.contains("<!-- aqbot-stream-error -->"));
+        assert!(content.contains("<!-- rustudio-stream-error -->"));
         assert!(content.contains("模型响应空闲超时"));
     }
 
@@ -798,7 +798,7 @@ mod tests {
         let started = std::time::Instant::now();
 
         let (content, is_error) = execute_tool_future(
-            pending::<aqbot_core::error::Result<aqbot_core::mcp_client::McpToolResult>>(),
+            pending::<rustudio_core::error::Result<rustudio_core::mcp_client::McpToolResult>>(),
             60,
             Duration::from_secs(60),
             &cancel_flag,
@@ -814,7 +814,7 @@ mod tests {
     async fn execute_tool_future_keeps_caller_timeout() {
         let cancel_flag = AtomicBool::new(false);
         let (content, is_error) = execute_tool_future(
-            pending::<aqbot_core::error::Result<aqbot_core::mcp_client::McpToolResult>>(),
+            pending::<rustudio_core::error::Result<rustudio_core::mcp_client::McpToolResult>>(),
             0,
             Duration::ZERO,
             &cancel_flag,
@@ -873,7 +873,7 @@ mod tests {
 
     #[test]
     fn assistant_history_extracts_thinking_into_reasoning_content() {
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let message = Message {
             id: "msg-1".into(),
             conversation_id: "conv-1".into(),
@@ -909,7 +909,7 @@ mod tests {
 
     #[test]
     fn provider_context_reconstructs_complete_tool_call_groups() {
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let messages = vec![
             test_message(
                 "user-1",
@@ -990,7 +990,7 @@ mod tests {
 
     #[test]
     fn summary_boundary_keeps_messages_after_compressed_until_even_when_marker_is_later() {
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let messages = vec![
             test_message(
                 "old-user",
@@ -1076,7 +1076,7 @@ mod tests {
 
     #[test]
     fn raw_strict_provider_context_restores_original_history_and_ignores_summary_marker() {
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let messages = vec![
             test_message(
                 "old-user",
@@ -1382,7 +1382,7 @@ mod tests {
 
     #[test]
     fn provider_context_ignores_stale_tool_scaffolding_from_inactive_versions() {
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let messages = vec![
             test_message(
                 "user-1",
@@ -1483,7 +1483,7 @@ mod tests {
 
     #[test]
     fn provider_context_downgrades_malformed_tool_call_groups() {
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let messages = vec![
             test_message(
                 "user-1",
@@ -1566,7 +1566,7 @@ mod tests {
 
     #[test]
     fn historical_user_search_context_is_stripped_from_model_history() {
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let message = Message {
             id: "msg-1".into(),
             conversation_id: "conv-1".into(),
@@ -1608,9 +1608,9 @@ mod tests {
 
     #[test]
     fn current_user_search_context_is_preserved_for_model_request() {
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let content = concat!(
-            "<!-- search:{\"sources\":[{\"title\":\"A\",\"url\":\"https://example.com\"}],\"query\":\"AQBot 产品详情\",\"queryStatus\":\"error\",\"queryError\":\"搜索语句总结失败：AI returned empty search query\"} -->\n",
+            "<!-- search:{\"sources\":[{\"title\":\"A\",\"url\":\"https://example.com\"}],\"query\":\"Rustudio 产品详情\",\"queryStatus\":\"error\",\"queryError\":\"搜索语句总结失败：AI returned empty search query\"} -->\n",
             "以下是与问题相关的网络搜索结果，请参考回答：\n\n",
             "1. **A** - https://example.com\n   search body\n\n",
             "---\n\n",
@@ -1654,15 +1654,15 @@ mod tests {
 
     #[test]
     fn assistant_history_strips_web_search_display_tags() {
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let message = Message {
             id: "msg-1".into(),
             conversation_id: "conv-1".into(),
             role: MessageRole::Assistant,
             content: concat!(
-                "<web-search-query status=\"done\" query=\"AQBot 产品详情\" data-aqbot=\"1\">",
+                "<web-search-query status=\"done\" query=\"Rustudio 产品详情\" data-rustudio=\"1\">",
                 "</web-search-query>\n\n",
-                "<web-search status=\"done\" data-aqbot=\"1\">\n",
+                "<web-search status=\"done\" data-rustudio=\"1\">\n",
                 "[{\"title\":\"A\",\"url\":\"https://example.com\",\"content\":\"search body\"}]\n",
                 "</web-search>\n\n",
                 "final answer"
@@ -1809,7 +1809,7 @@ mod tests {
                 None,
             ),
         ];
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let provider_history = build_provider_context_messages_with_sources_from_index(
             &file_store,
             &messages,
@@ -1910,7 +1910,7 @@ mod tests {
                 None,
             ),
         ];
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let provider_history = build_provider_context_messages_with_sources_from_index(
             &file_store,
             &messages,
@@ -2028,8 +2028,8 @@ mod tests {
     #[test]
     fn clean_generated_search_query_keeps_only_plain_query_text() {
         assert_eq!(
-            clean_generated_search_query("搜索查询：\"AQBot Windows 0.0.76 下载\""),
-            "AQBot Windows 0.0.76 下载"
+            clean_generated_search_query("搜索查询：\"Rustudio Windows 0.0.76 下载\""),
+            "Rustudio Windows 0.0.76 下载"
         );
         assert_eq!(
             clean_generated_search_query("```text\nChrome 网站权限 设置\n```"),
@@ -2044,7 +2044,7 @@ mod tests {
                 ChatMessage {
                     role: "user".to_string(),
                     content: ChatContent::Text(
-                        "帮我搜索 AQBot Desktop Windows 下载地址".to_string(),
+                        "帮我搜索 Rustudio Desktop Windows 下载地址".to_string(),
                     ),
                     reasoning_content: None,
                     tool_calls: None,
@@ -2065,7 +2065,7 @@ mod tests {
             ChatContent::Multipart(_) => panic!("expected text prompt"),
         };
 
-        assert!(prompt.contains("AQBot Desktop Windows 下载地址"));
+        assert!(prompt.contains("Rustudio Desktop Windows 下载地址"));
         assert!(prompt.contains("没事，给你权限了"));
         assert!(prompt.contains("Return only the search query"));
     }
@@ -2076,7 +2076,7 @@ mod tests {
             id: "resp-1".to_string(),
             model: "mimo-v2.5".to_string(),
             content: String::new(),
-            thinking: Some("AQBot 产品详情".to_string()),
+            thinking: Some("Rustudio 产品详情".to_string()),
             usage: TokenUsage {
                 prompt_tokens: 100,
                 completion_tokens: 96,
@@ -2091,7 +2091,7 @@ mod tests {
 
         assert!(err.contains("empty content"));
         assert!(err.contains("thinking present"));
-        assert!(!err.contains("AQBot 产品详情"));
+        assert!(!err.contains("Rustudio 产品详情"));
     }
 
     #[test]
@@ -2129,7 +2129,7 @@ mod tests {
                 },
                 ChatMessage {
                     role: "assistant".to_string(),
-                    content: ChatContent::Text("第一个产品是 AQBot。".to_string()),
+                    content: ChatContent::Text("第一个产品是 Rustudio。".to_string()),
                     reasoning_content: None,
                     tool_calls: None,
                     tool_call_id: None,
@@ -2144,7 +2144,7 @@ mod tests {
 
         assert!(prompt.contains("must return exactly one non-empty search query"));
         assert!(prompt.contains("给我第一个产品的详情"));
-        assert!(prompt.contains("AQBot"));
+        assert!(prompt.contains("Rustudio"));
     }
 
     #[test]
@@ -2302,11 +2302,11 @@ mod tests {
     #[test]
     fn build_message_content_turns_images_into_multipart_data_urls() {
         let temp_dir =
-            std::env::temp_dir().join(format!("aqbot-vision-test-{}", aqbot_core::utils::gen_id()));
+            std::env::temp_dir().join(format!("rustudio-vision-test-{}", rustudio_core::utils::gen_id()));
         fs::create_dir_all(&temp_dir).unwrap();
 
         let result = (|| {
-            let file_store = aqbot_core::file_store::FileStore::with_root(temp_dir.clone());
+            let file_store = rustudio_core::file_store::FileStore::with_root(temp_dir.clone());
             let saved = file_store
                 .save_file(b"abc", "image.png", "image/png")
                 .unwrap();
@@ -2363,11 +2363,11 @@ mod tests {
     #[test]
     fn build_message_content_uses_inline_attachment_data_when_file_path_is_missing() {
         let temp_dir =
-            std::env::temp_dir().join(format!("aqbot-vision-test-{}", aqbot_core::utils::gen_id()));
+            std::env::temp_dir().join(format!("rustudio-vision-test-{}", rustudio_core::utils::gen_id()));
         fs::create_dir_all(&temp_dir).unwrap();
 
         let result = (|| {
-            let file_store = aqbot_core::file_store::FileStore::with_root(temp_dir.clone());
+            let file_store = rustudio_core::file_store::FileStore::with_root(temp_dir.clone());
             let message = Message {
                 id: "msg-1".into(),
                 conversation_id: "conv-1".into(),
@@ -2419,13 +2419,13 @@ mod tests {
     #[test]
     fn build_message_content_appends_document_text_when_enabled() {
         let temp_dir = std::env::temp_dir().join(format!(
-            "aqbot-document-attachment-test-{}",
-            aqbot_core::utils::gen_id()
+            "rustudio-document-attachment-test-{}",
+            rustudio_core::utils::gen_id()
         ));
         fs::create_dir_all(&temp_dir).unwrap();
 
         let result = (|| {
-            let file_store = aqbot_core::file_store::FileStore::with_root(temp_dir.clone());
+            let file_store = rustudio_core::file_store::FileStore::with_root(temp_dir.clone());
             let docx = test_docx_bytes("Alpha project requirements");
             let saved = file_store
                 .save_file(
@@ -2486,13 +2486,13 @@ mod tests {
     #[test]
     fn build_message_content_ignores_document_text_when_disabled() {
         let temp_dir = std::env::temp_dir().join(format!(
-            "aqbot-document-disabled-test-{}",
-            aqbot_core::utils::gen_id()
+            "rustudio-document-disabled-test-{}",
+            rustudio_core::utils::gen_id()
         ));
         fs::create_dir_all(&temp_dir).unwrap();
 
         let result = (|| {
-            let file_store = aqbot_core::file_store::FileStore::with_root(temp_dir.clone());
+            let file_store = rustudio_core::file_store::FileStore::with_root(temp_dir.clone());
             let docx = test_docx_bytes("Hidden project requirements");
             let saved = file_store
                 .save_file(
@@ -2548,14 +2548,14 @@ mod tests {
 
     #[tokio::test]
     async fn delete_conversation_removes_attached_files_and_records() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let temp_dir = std::env::temp_dir().join(format!(
-            "aqbot-conv-delete-test-{}",
-            aqbot_core::utils::gen_id()
+            "rustudio-conv-delete-test-{}",
+            rustudio_core::utils::gen_id()
         ));
         fs::create_dir_all(&temp_dir).unwrap();
 
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "Files cleanup",
             "model-1",
@@ -2565,7 +2565,7 @@ mod tests {
         .await
         .unwrap();
 
-        let file_store = aqbot_core::file_store::FileStore::with_root(temp_dir.clone());
+        let file_store = rustudio_core::file_store::FileStore::with_root(temp_dir.clone());
         let saved = file_store
             .save_file(b"cleanup me", "cleanup.png", "image/png")
             .unwrap();
@@ -2575,7 +2575,7 @@ mod tests {
             "fixture file must exist before deleting the conversation"
         );
 
-        aqbot_core::repo::stored_file::create_stored_file(
+        rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "file-1",
             &saved.hash,
@@ -2595,13 +2595,13 @@ mod tests {
             "deleting a conversation should clean up its attached files, got: {result:?}"
         );
         assert!(
-            aqbot_core::repo::conversation::get_conversation(&db, &conversation.id)
+            rustudio_core::repo::conversation::get_conversation(&db, &conversation.id)
                 .await
                 .is_err(),
             "conversation must be deleted"
         );
         assert!(
-            aqbot_core::repo::stored_file::list_stored_files_by_conversation(&db, &conversation.id)
+            rustudio_core::repo::stored_file::list_stored_files_by_conversation(&db, &conversation.id)
                 .await
                 .unwrap()
                 .is_empty(),
@@ -2617,11 +2617,11 @@ mod tests {
 
     #[tokio::test]
     async fn branched_media_survives_source_deletion_until_last_reference() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let temp_dir = tempfile::tempdir().unwrap();
         let file_store =
-            aqbot_core::file_store::FileStore::with_root(temp_dir.path().to_path_buf());
-        let source = aqbot_core::repo::conversation::create_conversation(
+            rustudio_core::file_store::FileStore::with_root(temp_dir.path().to_path_buf());
+        let source = rustudio_core::repo::conversation::create_conversation(
             &db,
             "Media source",
             "model-1",
@@ -2634,7 +2634,7 @@ mod tests {
             .save_file(b"shared media", "inline.png", "image/png")
             .unwrap();
         let physical_path = temp_dir.path().join(&saved.storage_path);
-        aqbot_core::repo::stored_file::create_stored_file(
+        rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "source-file",
             &saved.hash,
@@ -2646,11 +2646,11 @@ mod tests {
         )
         .await
         .unwrap();
-        let source_message = aqbot_core::repo::message::create_message(
+        let source_message = rustudio_core::repo::message::create_message(
             &db,
             &source.id,
             MessageRole::Assistant,
-            "![preview](aqbot-media://stored/source-file)",
+            "![preview](rustudio-media://stored/source-file)",
             &[Attachment {
                 id: "source-file".to_string(),
                 file_type: "image/png".to_string(),
@@ -2665,7 +2665,7 @@ mod tests {
         .await
         .unwrap();
 
-        let branch = aqbot_core::repo::conversation::branch_conversation(
+        let branch = rustudio_core::repo::conversation::branch_conversation(
             &db,
             &source.id,
             &source_message.id,
@@ -2675,21 +2675,21 @@ mod tests {
         .await
         .unwrap();
         let branch_files =
-            aqbot_core::repo::stored_file::list_stored_files_by_conversation(&db, &branch.id)
+            rustudio_core::repo::stored_file::list_stored_files_by_conversation(&db, &branch.id)
                 .await
                 .unwrap();
         assert_eq!(branch_files.len(), 1);
         assert_ne!(branch_files[0].id, "source-file");
         assert_eq!(branch_files[0].storage_path, saved.storage_path);
         assert_eq!(branch_files[0].hash, saved.hash);
-        let branch_messages = aqbot_core::repo::message::list_messages(&db, &branch.id)
+        let branch_messages = rustudio_core::repo::message::list_messages(&db, &branch.id)
             .await
             .unwrap();
         assert_eq!(branch_messages.len(), 1);
         assert_eq!(branch_messages[0].attachments[0].id, branch_files[0].id);
         assert_eq!(
             branch_messages[0].content,
-            format!("![preview](aqbot-media://stored/{})", branch_files[0].id)
+            format!("![preview](rustudio-media://stored/{})", branch_files[0].id)
         );
 
         delete_conversation_with_attachments_using(&db, &file_store, &source.id)
@@ -2697,7 +2697,7 @@ mod tests {
             .unwrap();
         assert!(physical_path.exists());
         assert!(
-            aqbot_core::repo::stored_file::get_stored_file(&db, &branch_files[0].id)
+            rustudio_core::repo::stored_file::get_stored_file(&db, &branch_files[0].id)
                 .await
                 .is_ok()
         );
@@ -2710,13 +2710,13 @@ mod tests {
 
     #[tokio::test]
     async fn deleting_conversation_preserves_media_referenced_by_drawing() {
-        use aqbot_core::repo::drawing::NewDrawingGeneration;
+        use rustudio_core::repo::drawing::NewDrawingGeneration;
 
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let temp_dir = tempfile::tempdir().unwrap();
         let file_store =
-            aqbot_core::file_store::FileStore::with_root(temp_dir.path().to_path_buf());
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+            rustudio_core::file_store::FileStore::with_root(temp_dir.path().to_path_buf());
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "Drawing reference owner",
             "model-1",
@@ -2728,7 +2728,7 @@ mod tests {
         let saved = file_store
             .save_file(b"drawing reference", "reference.png", "image/png")
             .unwrap();
-        let stored = aqbot_core::repo::stored_file::create_stored_file(
+        let stored = rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "drawing-reference-file",
             &saved.hash,
@@ -2740,7 +2740,7 @@ mod tests {
         )
         .await
         .unwrap();
-        let generation = aqbot_core::repo::drawing::create_generation(
+        let generation = rustudio_core::repo::drawing::create_generation(
             &db,
             NewDrawingGeneration {
                 parent_generation_id: None,
@@ -2766,17 +2766,17 @@ mod tests {
             .unwrap();
 
         assert!(
-            aqbot_core::repo::conversation::get_conversation(&db, &conversation.id)
+            rustudio_core::repo::conversation::get_conversation(&db, &conversation.id)
                 .await
                 .is_err()
         );
         assert!(
-            aqbot_core::repo::stored_file::get_stored_file(&db, &stored.id)
+            rustudio_core::repo::stored_file::get_stored_file(&db, &stored.id)
                 .await
                 .is_ok()
         );
         assert!(file_store.read_file(&stored.storage_path).is_ok());
-        let fetched = aqbot_core::repo::drawing::get_generation(&db, &generation.id)
+        let fetched = rustudio_core::repo::drawing::get_generation(&db, &generation.id)
             .await
             .unwrap();
         assert_eq!(fetched.reference_files[0].id, stored.id);
@@ -2786,13 +2786,13 @@ mod tests {
     async fn persist_attachments_registers_stored_files_for_files_page() {
         use base64::Engine;
 
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let temp_dir = std::env::temp_dir().join(format!(
-            "aqbot-persist-attachments-test-{}",
-            aqbot_core::utils::gen_id()
+            "rustudio-persist-attachments-test-{}",
+            rustudio_core::utils::gen_id()
         ));
         fs::create_dir_all(&temp_dir).unwrap();
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "Image indexing",
             "model-1",
@@ -2821,7 +2821,7 @@ mod tests {
             persisted[0].file_path
         );
 
-        let stored_files = aqbot_core::repo::stored_file::list_all_stored_files(&db)
+        let stored_files = rustudio_core::repo::stored_file::list_all_stored_files(&db)
             .await
             .unwrap();
         assert_eq!(
@@ -2833,7 +2833,7 @@ mod tests {
         assert_eq!(stored_files[0].mime_type, "image/png");
 
         // Cleanup: remove file written to documents root
-        let _ = aqbot_core::file_store::FileStore::new().delete_file(&persisted[0].file_path);
+        let _ = rustudio_core::file_store::FileStore::new().delete_file(&persisted[0].file_path);
         let _ = fs::remove_dir_all(&temp_dir);
     }
 
@@ -2841,8 +2841,8 @@ mod tests {
     async fn persist_attachments_rolls_back_rows_and_new_files_on_batch_failure() {
         use base64::Engine;
 
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "Attachment rollback",
             "model-1",
@@ -2852,12 +2852,12 @@ mod tests {
         .await
         .unwrap();
         let state = test_app_state(db.clone());
-        let bytes = format!("unique-{}", aqbot_core::utils::gen_id()).into_bytes();
-        let file_name = format!("rollback-{}.png", aqbot_core::utils::gen_id());
-        let expected_path = aqbot_core::storage_paths::build_relative_path(
+        let bytes = format!("unique-{}", rustudio_core::utils::gen_id()).into_bytes();
+        let file_name = format!("rollback-{}.png", rustudio_core::utils::gen_id());
+        let expected_path = rustudio_core::storage_paths::build_relative_path(
             &file_name,
             "image/png",
-            &aqbot_core::file_store::FileStore::hash_bytes(&bytes),
+            &rustudio_core::file_store::FileStore::hash_bytes(&bytes),
         );
         let attachments = vec![
             AttachmentInput {
@@ -2878,7 +2878,7 @@ mod tests {
 
         assert!(result.is_err());
         assert!(
-            aqbot_core::repo::stored_file::list_stored_files_by_conversation(
+            rustudio_core::repo::stored_file::list_stored_files_by_conversation(
                 &db,
                 &conversation.id,
             )
@@ -2886,7 +2886,7 @@ mod tests {
             .unwrap()
             .is_empty()
         );
-        assert!(!aqbot_core::file_store::FileStore::new()
+        assert!(!rustudio_core::file_store::FileStore::new()
             .resolve_path(&expected_path)
             .exists());
     }
@@ -2895,8 +2895,8 @@ mod tests {
     async fn attachment_metadata_is_rejected_before_any_file_or_row_is_created() {
         use base64::Engine;
 
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "Attachment preflight",
             "model-1",
@@ -2906,11 +2906,11 @@ mod tests {
         .await
         .unwrap();
         let state = test_app_state(db.clone());
-        let bytes = format!("preflight-{}", aqbot_core::utils::gen_id()).into_bytes();
-        let expected_path = aqbot_core::storage_paths::build_relative_path(
+        let bytes = format!("preflight-{}", rustudio_core::utils::gen_id()).into_bytes();
+        let expected_path = rustudio_core::storage_paths::build_relative_path(
             "safe.png",
             "image/png",
-            &aqbot_core::file_store::FileStore::hash_bytes(&bytes),
+            &rustudio_core::file_store::FileStore::hash_bytes(&bytes),
         );
         let attachments = vec![AttachmentInput {
             file_name: "data:image/png;base64,SECRET".to_string(),
@@ -2925,7 +2925,7 @@ mod tests {
 
         assert!(error.to_string().contains("Attachment 0 metadata"));
         assert!(!error.to_string().contains("SECRET"));
-        assert!(aqbot_core::repo::stored_file::list_stored_files_by_conversation(
+        assert!(rustudio_core::repo::stored_file::list_stored_files_by_conversation(
             &db,
             &conversation.id,
         )
@@ -2933,20 +2933,20 @@ mod tests {
         .unwrap()
         .is_empty());
         assert!(
-            aqbot_core::repo::message::list_messages(&db, &conversation.id)
+            rustudio_core::repo::message::list_messages(&db, &conversation.id)
                 .await
                 .unwrap()
                 .is_empty()
         );
-        assert!(!aqbot_core::file_store::FileStore::new()
+        assert!(!rustudio_core::file_store::FileStore::new()
             .resolve_path(&expected_path)
             .exists());
     }
 
     #[tokio::test]
     async fn new_message_ipc_failure_removes_the_unreturnable_row() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "IPC rollback",
             "model-1",
@@ -2955,7 +2955,7 @@ mod tests {
         )
         .await
         .unwrap();
-        let message = aqbot_core::repo::message::create_message(
+        let message = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::User,
@@ -2973,7 +2973,7 @@ mod tests {
 
         assert!(error.contains(&message.id));
         assert!(!error.contains("SECRET"));
-        assert!(aqbot_core::repo::message::get_message(&db, &message.id)
+        assert!(rustudio_core::repo::message::get_message(&db, &message.id)
             .await
             .is_err());
     }

@@ -91,7 +91,7 @@ describe('AttachmentChips', () => {
       />,
     );
 
-    await user.click(screen.getByLabelText('remove-attachment'));
+    await user.click(screen.getByLabelText('common.removeAttachment'));
     expect(onRemoveAttachment).toHaveBeenCalledWith('att-2');
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:preview-shot.jpg');
 

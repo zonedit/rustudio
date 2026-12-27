@@ -158,7 +158,7 @@ function adaptDarkStyle(style: string) {
       if (!property || !value) return '';
 
       if (lowerProperty === 'color' && isDarkNeutral(value)) {
-        return `${property}:var(--aqbot-html-fg)`;
+        return `${property}:var(--rustudio-html-fg)`;
       }
       if ((lowerProperty === 'background' || lowerProperty === 'background-color') && isLightNeutral(value)) {
         return `${property}:rgba(255,255,255,0.06)`;
@@ -207,12 +207,12 @@ function createContainerStyle(isDark: boolean): CSSProperties & Record<string, s
     overflow: 'auto',
     contain: 'layout paint style',
     colorScheme: isDark ? 'dark' : 'light',
-    '--aqbot-html-fg': isDark ? '#f5f5f5' : 'inherit',
-    '--aqbot-html-bg': isDark ? 'rgba(255,255,255,0.06)' : 'transparent',
-    '--aqbot-html-muted': isDark ? 'rgba(255,255,255,0.62)' : 'rgba(0,0,0,0.58)',
-    '--aqbot-html-border': isDark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.14)',
-    '--aqbot-html-accent': isDark ? '#8ab4f8' : '#1677ff',
-    color: 'var(--aqbot-html-fg)',
+    '--rustudio-html-fg': isDark ? '#f5f5f5' : 'inherit',
+    '--rustudio-html-bg': isDark ? 'rgba(255,255,255,0.06)' : 'transparent',
+    '--rustudio-html-muted': isDark ? 'rgba(255,255,255,0.62)' : 'rgba(0,0,0,0.58)',
+    '--rustudio-html-border': isDark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.14)',
+    '--rustudio-html-accent': isDark ? '#8ab4f8' : '#1677ff',
+    color: 'var(--rustudio-html-fg)',
     background: 'transparent',
   };
 }
@@ -277,7 +277,7 @@ export function HtmlRenderNode(props: HtmlRenderNodeProps) {
 
   return (
     <div
-      className="aqbot-html-render"
+      className="rustudio-html-render"
       data-testid="html-render-content"
       style={createContainerStyle(isDark)}
       dangerouslySetInnerHTML={{ __html: safeHtml }}

@@ -1,4 +1,4 @@
-use aqbot_core::types::SelectionToolbarSettings;
+use rustudio_core::types::SelectionToolbarSettings;
 
 pub(super) const SELECTION_GESTURE_DISTANCE_THRESHOLD: f64 = 4.0;
 
@@ -160,7 +160,7 @@ mod macos_clipboard_fallback_policy {
         run_clipboard_fallback_policy, ClipboardFallbackDecision, GesturePoint,
         SelectionGestureTracker, SELECTION_GESTURE_DISTANCE_THRESHOLD,
     };
-    use aqbot_core::types::{
+    use rustudio_core::types::{
         SelectionToolbarAppEntry, SelectionToolbarAppFilterMode, SelectionToolbarSettings,
     };
     use std::cell::Cell;

@@ -315,7 +315,7 @@ export function AcpInteractionComposer({
           }}
         >
           <style>{`
-            .aqbot-acp-interaction-option:focus-visible {
+            .rustudio-acp-interaction-option:focus-visible {
               box-shadow: 0 0 0 3px ${token.colorPrimaryBorder};
               border-radius: ${token.borderRadius}px;
             }
@@ -437,7 +437,7 @@ export function AcpInteractionComposer({
               {approveOption ? (
                 <Button
                   ref={!expanded && firstPlanOptionId === approveOption.id ? firstOptionRef : undefined}
-                  className="aqbot-acp-interaction-option"
+                  className="rustudio-acp-interaction-option"
                   type="primary"
                   disabled={submitting}
                   loading={loadingOptionId === approveOption.id}
@@ -450,7 +450,7 @@ export function AcpInteractionComposer({
               {changeOption ? (
                 <Button
                   ref={!expanded && firstPlanOptionId === changeOption.id ? firstOptionRef : undefined}
-                  className="aqbot-acp-interaction-option"
+                  className="rustudio-acp-interaction-option"
                   disabled={submitting}
                   loading={loadingOptionId === changeOption.id}
                   onClick={() => {
@@ -471,7 +471,7 @@ export function AcpInteractionComposer({
                   ref={!expanded && firstPlanOptionId === cancelActionId
                     ? firstOptionRef
                     : undefined}
-                  className="aqbot-acp-interaction-option"
+                  className="rustudio-acp-interaction-option"
                   danger
                   disabled={submitting}
                   loading={loadingOptionId === cancelActionId}
@@ -491,7 +491,7 @@ export function AcpInteractionComposer({
                   <Button
                     key={option.id}
                     ref={!expanded && firstPlanOptionId === option.id ? firstOptionRef : undefined}
-                    className="aqbot-acp-interaction-option"
+                    className="rustudio-acp-interaction-option"
                     type={appearance.primary ? 'primary' : 'default'}
                     danger={appearance.danger}
                     disabled={submitting}
@@ -581,8 +581,8 @@ export function AcpInteractionComposer({
       }}
     >
       <style>{`
-        .aqbot-acp-interaction-option:focus-visible,
-        .aqbot-acp-interaction-summary:focus-visible {
+        .rustudio-acp-interaction-option:focus-visible,
+        .rustudio-acp-interaction-summary:focus-visible {
           box-shadow: 0 0 0 3px ${token.colorPrimaryBorder};
           border-radius: ${token.borderRadius}px;
         }
@@ -645,7 +645,7 @@ export function AcpInteractionComposer({
 
           <details style={{ minWidth: 0, maxWidth: '100%' }}>
             <summary
-              className="aqbot-acp-interaction-summary"
+              className="rustudio-acp-interaction-summary"
               style={{ cursor: 'pointer', overflowWrap: 'anywhere' }}
             >
               {t('agentPage.interactionRequestDetails')}
@@ -690,7 +690,7 @@ export function AcpInteractionComposer({
               <Button
                 key={option.id}
                 ref={index === 0 ? firstOptionRef : undefined}
-                className="aqbot-acp-interaction-option"
+                className="rustudio-acp-interaction-option"
                 htmlType="button"
                 translate={kind === 'question' ? 'no' : undefined}
                 type={appearance.primary ? 'primary' : 'default'}

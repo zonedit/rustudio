@@ -2,7 +2,7 @@ use sea_orm::prelude::Expr;
 use sea_orm::*;
 
 use crate::entity::conversation_categories;
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::types::{
     ConversationCategory, CreateConversationCategoryInput, UpdateConversationCategoryInput,
 };
@@ -83,7 +83,7 @@ pub async fn update_conversation_category(
     let row = conversation_categories::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("ConversationCategory {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("ConversationCategory {}", id)))?;
 
     let mut am: conversation_categories::ActiveModel = row.into();
     if let Some(name) = input.name {
@@ -122,7 +122,7 @@ pub async fn update_conversation_category(
     let updated = conversation_categories::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("ConversationCategory {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("ConversationCategory {}", id)))?;
     Ok(category_from_entity(updated))
 }
 
@@ -135,7 +135,7 @@ pub async fn delete_conversation_category(db: &DatabaseConnection, id: &str) -> 
             .await?
             .is_none()
         {
-            return Err(AQBotError::NotFound(format!("ConversationCategory {id}")));
+            return Err(RustudioError::NotFound(format!("ConversationCategory {id}")));
         }
 
         let roots = conversations::Entity::find()
@@ -174,7 +174,7 @@ pub async fn delete_conversation_category(db: &DatabaseConnection, id: &str) -> 
             .exec(&txn)
             .await?;
         if deleted.rows_affected != 1 {
-            return Err(AQBotError::NotFound(format!("ConversationCategory {id}")));
+            return Err(RustudioError::NotFound(format!("ConversationCategory {id}")));
         }
         Ok(())
     }
@@ -184,7 +184,7 @@ pub async fn delete_conversation_category(db: &DatabaseConnection, id: &str) -> 
         return Err(match rollback {
             None => error,
             Some(rollback) => {
-                AQBotError::Validation(format!("{error}; transaction rollback failed: {rollback}"))
+                RustudioError::Validation(format!("{error}; transaction rollback failed: {rollback}"))
             }
         });
     }
@@ -219,7 +219,7 @@ pub async fn set_conversation_category_collapsed(
     let row = conversation_categories::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("ConversationCategory {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("ConversationCategory {}", id)))?;
 
     let mut am: conversation_categories::ActiveModel = row.into();
     am.is_collapsed = Set(if collapsed { 1 } else { 0 });

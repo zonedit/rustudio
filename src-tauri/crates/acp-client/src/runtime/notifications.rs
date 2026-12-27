@@ -95,7 +95,7 @@ fn agent_options_for_launch_refresh(previous: &[SessionConfigOption]) -> Vec<Ses
             !option
                 .meta
                 .as_ref()
-                .is_some_and(|meta| meta.contains_key("aqbotSpawnArg"))
+                .is_some_and(|meta| meta.contains_key("rustudioSpawnArg"))
         })
         .cloned()
         .collect()

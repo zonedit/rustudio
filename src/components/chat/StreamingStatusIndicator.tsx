@@ -38,11 +38,11 @@ export function StreamingStatusIndicator({
   const color = presentation.tone === 'warning' ? token.colorWarning : token.colorPrimary;
   return (
     <span
-      className="aqbot-streaming-status"
+      className="rustudio-streaming-status"
       aria-label={t(presentation.labelKey)}
       style={{ color, ...style }}
     >
-      <span className="aqbot-streaming-dots" aria-hidden="true">
+      <span className="rustudio-streaming-dots" aria-hidden="true">
         <span /><span /><span />
       </span>
       <Typography.Text style={{ fontSize: 12, color }}>

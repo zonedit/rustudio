@@ -1,5 +1,5 @@
 use crate::AppState;
-use aqbot_core::repo::kelivo_import::{
+use rustudio_core::repo::kelivo_import::{
     ThirdPartyImportOptions, ThirdPartyImportResult, ThirdPartyImportSummary,
     ThirdPartyImportWarning,
 };
@@ -11,7 +11,7 @@ pub async fn scan_kelivo_import(
     state: State<'_, AppState>,
     path: String,
 ) -> Result<ThirdPartyImportSummary, String> {
-    aqbot_core::repo::kelivo_import::scan_kelivo_import_from_path(
+    rustudio_core::repo::kelivo_import::scan_kelivo_import_from_path(
         &state.sea_db,
         &PathBuf::from(path),
     )
@@ -27,7 +27,7 @@ pub async fn import_kelivo_backup(
 ) -> Result<ThirdPartyImportResult, String> {
     let before = super::import_media::pending_snapshot(&state.sea_db).await?;
     let provider_models = super::providers::provider_model_inventory(state.inner()).await?;
-    let mut result = aqbot_core::repo::kelivo_import::import_kelivo_backup_from_path(
+    let mut result = rustudio_core::repo::kelivo_import::import_kelivo_backup_from_path(
         &state.sea_db,
         &state.master_key,
         &PathBuf::from(path),

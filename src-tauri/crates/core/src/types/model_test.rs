@@ -7,9 +7,9 @@ pub const MODEL_TEST_MAX_PROMPT_CHARS: usize = 2000;
 pub const MODEL_TEST_TIMEOUT_SECS: u64 = 120;
 pub const MODEL_TEST_PREVIEW_CHARS: usize = 500;
 pub const MODEL_TEST_ERROR_DETAIL_CHARS: usize = 2000;
-pub const MODEL_TEST_EMBED_INPUT: &str = "AQBot model test";
-pub const MODEL_TEST_RERANK_QUERY: &str = "AQBot model test";
-pub const MODEL_TEST_RERANK_DOCUMENT: &str = "AQBot model test";
+pub const MODEL_TEST_EMBED_INPUT: &str = "Rustudio model test";
+pub const MODEL_TEST_RERANK_QUERY: &str = "Rustudio model test";
+pub const MODEL_TEST_RERANK_DOCUMENT: &str = "Rustudio model test";
 
 pub const MODEL_TEST_REASONING_LEVELS: &[&str] = &[
     "default", "off", "none", "minimal", "low", "medium", "high", "xhigh", "max",

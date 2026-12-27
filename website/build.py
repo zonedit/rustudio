@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AQBot website builder.
+"""Rustudio website builder.
 
 Usage:
   python website/build.py build [--out DIR] [--offline] [--no-fonts]
@@ -33,7 +33,7 @@ class CleanUrlHandler(http.server.SimpleHTTPRequestHandler):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build the AQBot static website")
+    parser = argparse.ArgumentParser(description="Build the Rustudio static website")
     parser.add_argument("command", nargs="?", default="build", choices=["build", "serve", "check"])
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--offline", action="store_true", help="skip GitHub API calls")

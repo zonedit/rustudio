@@ -1,8 +1,8 @@
-use aqbot_core::{
+use rustudio_core::{
     crypto::decrypt_key,
     types::{GatewayKey, ProviderConfig, ProviderProxyConfig, ProviderType, TokenUsage},
 };
-use aqbot_providers::{build_http_client, resolve_base_url_for_type, ProviderRequestContext};
+use rustudio_providers::{build_http_client, resolve_base_url_for_type, ProviderRequestContext};
 use axum::{
     body::{to_bytes, Body, Bytes},
     extract::{Extension, Path, Request, State},
@@ -548,7 +548,7 @@ async fn resolve_native_context(
     protocol: NativeProtocol,
     model: Option<&str>,
 ) -> Result<ResolvedNativeContext, RouteError> {
-    let providers = aqbot_core::repo::provider::list_providers(&state.db)
+    let providers = rustudio_core::repo::provider::list_providers(&state.db)
         .await
         .map_err(|e| RouteError::new(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     // Public IDs come from the full provider list so they match `/v1/models`.
@@ -571,7 +571,7 @@ async fn resolve_native_context(
         ));
     }
 
-    let global_settings = aqbot_core::repo::settings::get_settings(&state.db)
+    let global_settings = rustudio_core::repo::settings::get_settings(&state.db)
         .await
         .unwrap_or_default();
 
@@ -600,7 +600,7 @@ async fn resolve_native_context(
         let auto_routing = global_settings.gateway_auto_model_routing;
         let mut selected = None;
         for (provider, real_model_id) in &targets {
-            if aqbot_core::repo::provider::get_active_key(&state.db, &provider.id)
+            if rustudio_core::repo::provider::get_active_key(&state.db, &provider.id)
                 .await
                 .is_ok()
             {
@@ -628,7 +628,7 @@ async fn resolve_native_context(
         _ => None,
     };
 
-    let provider_key = aqbot_core::repo::provider::get_active_key(&state.db, &provider.id)
+    let provider_key = rustudio_core::repo::provider::get_active_key(&state.db, &provider.id)
         .await
         .map_err(|_| {
             RouteError::new(
@@ -681,7 +681,7 @@ async fn record_native_outcome(
 ) {
     if aggregate_usage && status_code < 400 {
         if let Some(usage) = usage {
-            let _ = aqbot_core::repo::gateway::record_usage(
+            let _ = rustudio_core::repo::gateway::record_usage(
                 db,
                 &gateway_key.id,
                 provider_id,
@@ -698,7 +698,7 @@ async fn record_native_outcome(
     let response_tokens = usage
         .map(|usage| usage.completion_tokens as i32)
         .unwrap_or(0);
-    let _ = aqbot_core::repo::gateway_request_log::record_request_log(
+    let _ = rustudio_core::repo::gateway_request_log::record_request_log(
         db,
         &gateway_key.id,
         &gateway_key.name,
@@ -1181,7 +1181,7 @@ pub async fn gemini_model_operation(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aqbot_core::{
+    use rustudio_core::{
         crypto::{encrypt_key, key_prefix},
         db::{create_test_pool, DbHandle},
         repo::{gateway, gateway_request_log, provider},
@@ -1374,7 +1374,7 @@ mod tests {
         api_host: &str,
         model_id: &str,
         with_key: bool,
-    ) -> aqbot_core::types::ProviderConfig {
+    ) -> rustudio_core::types::ProviderConfig {
         let provider = provider::create_provider(
             db,
             CreateProviderInput {

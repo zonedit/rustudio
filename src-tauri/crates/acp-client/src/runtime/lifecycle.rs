@@ -767,7 +767,7 @@ impl AcpRuntime {
         let spawn_arg = option
             .meta
             .as_ref()
-            .and_then(|meta| meta.get("aqbotSpawnArg"))
+            .and_then(|meta| meta.get("rustudioSpawnArg"))
             .and_then(|value| value.as_str());
         if let Some(spawn_arg) = spawn_arg {
             let selected = value
@@ -849,7 +849,7 @@ impl AcpRuntime {
         let set_method = option
             .meta
             .as_ref()
-            .and_then(|meta| meta.get("aqbotSetMethod"))
+            .and_then(|meta| meta.get("rustudioSetMethod"))
             .and_then(serde_json::Value::as_str);
 
         if set_method == Some(GROK_PERMISSION_SET_METHOD)
@@ -1016,7 +1016,7 @@ impl AcpRuntime {
 
     /// Run a prompt turn, reusing a live agent process when possible.
     ///
-    /// - `session_key`: AQBot thread id (stable live-process key)
+    /// - `session_key`: Rustudio thread id (stable live-process key)
     /// - `preferred_session_id`: last known ACP session id from DB
     pub async fn prompt(
         &self,

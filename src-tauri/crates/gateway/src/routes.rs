@@ -52,7 +52,7 @@ pub fn create_router(state: GatewayAppState) -> Router {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aqbot_core::db::create_test_pool;
+    use rustudio_core::db::create_test_pool;
     use axum::{
         body::Body,
         http::{Method, Request, StatusCode},

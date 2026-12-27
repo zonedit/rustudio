@@ -8,7 +8,7 @@ use sea_orm::DatabaseConnection;
 
 use super::text_match::text_matches;
 
-pub const MEMORY_TOOL_NAME: &str = "aqbot_memory";
+pub const MEMORY_TOOL_NAME: &str = "rustudio_memory";
 const DEFAULT_PAGE: u64 = 20;
 const MAX_PAGE: u64 = 50;
 const PREVIEW_CHARS: usize = 160;

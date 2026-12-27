@@ -275,7 +275,7 @@ describe('conversationStore pagination', () => {
     };
     const dbMessage = {
       ...localMessage,
-      content: '<knowledge-retrieval status="done" data-aqbot="1">\n[{"source_type":"knowledge","container_id":"kb-1","items":[{"content":"hit","score":0.2,"document_id":"doc-1","id":"chunk-1"}]}]\n</knowledge-retrieval>\n\nstale db answer',
+      content: '<knowledge-retrieval status="done" data-rustudio="1">\n[{"source_type":"knowledge","container_id":"kb-1","items":[{"content":"hit","score":0.2,"document_id":"doc-1","id":"chunk-1"}]}]\n</knowledge-retrieval>\n\nstale db answer',
       token_count: 123,
     };
 
@@ -289,7 +289,7 @@ describe('conversationStore pagination', () => {
     await useConversationStore.getState().fetchMessages('conv-1', ['assistant-rag']);
 
     const merged = useConversationStore.getState().messages.find((message) => message.id === 'assistant-rag');
-    expect(merged?.content).toContain('<knowledge-retrieval status="done" data-aqbot="1">');
+    expect(merged?.content).toContain('<knowledge-retrieval status="done" data-rustudio="1">');
     expect(merged?.content).toContain('fresh streamed answer');
     expect(merged?.content).not.toContain('stale db answer');
     expect(merged?.token_count).toBe(123);
@@ -424,7 +424,7 @@ describe('conversationStore pagination', () => {
         return searchResponse.promise;
       }
       if (cmd === 'generate_search_query') {
-        return Promise.resolve('AQBot Desktop 0.0.76 Windows 下载地址');
+        return Promise.resolve('Rustudio Desktop 0.0.76 Windows 下载地址');
       }
       if (cmd === 'send_message') {
         sentContent = args.content as string;
@@ -469,7 +469,7 @@ describe('conversationStore pagination', () => {
       useConversationStore.getState().searchDisplayByMessageId,
     ).join('');
     expect(searchDisplayDuringSearch).toContain('status="searching"');
-    expect(searchDisplayDuringSearch).toContain('query="AQBot Desktop 0.0.76 Windows 下载地址"');
+    expect(searchDisplayDuringSearch).toContain('query="Rustudio Desktop 0.0.76 Windows 下载地址"');
     expect(searchDisplayDuringSearch).toContain('<web-search-query status="done"');
 
     searchResponse.resolve({
@@ -492,11 +492,11 @@ describe('conversationStore pagination', () => {
       conversationId: 'conv-1',
       content: '我已经给你权限了，继续',
     });
-    expect(searchQuery).toBe('AQBot Desktop 0.0.76 Windows 下载地址');
+    expect(searchQuery).toBe('Rustudio Desktop 0.0.76 Windows 下载地址');
     expect(sentContent).toContain('以下是与问题相关的网络搜索结果，请参考回答');
     expect(sentContent).toContain('我已经给你权限了，继续');
     expect(parseSearchContent(sentContent).userContent).toBe('我已经给你权限了，继续');
-    expect(parseSearchContent(sentContent).query).toBe('AQBot Desktop 0.0.76 Windows 下载地址');
+    expect(parseSearchContent(sentContent).query).toBe('Rustudio Desktop 0.0.76 Windows 下载地址');
     expect(sentContentPrefix).toContain('<web-search-query status="done"');
     expect(sentContentPrefix).toContain('<web-search status="done"');
     expect(sentContentPrefix).toContain('权限设置说明');
@@ -544,7 +544,7 @@ describe('conversationStore pagination', () => {
         {
           ...makeMessage(1),
           role: 'user',
-          content: '帮我搜索 AQBot 下载地址',
+          content: '帮我搜索 Rustudio 下载地址',
         },
       ],
     });
@@ -578,7 +578,7 @@ describe('conversationStore pagination', () => {
         });
       }
       if (cmd === 'generate_search_query') {
-        return Promise.resolve('AQBot 下载');
+        return Promise.resolve('Rustudio 下载');
       }
       if (cmd === 'send_message') {
         return Promise.resolve({
@@ -603,7 +603,7 @@ describe('conversationStore pagination', () => {
       messages: [],
     });
 
-    const pending = useConversationStore.getState().sendMessage('搜索 AQBot 下载', [], 'search-1');
+    const pending = useConversationStore.getState().sendMessage('搜索 Rustudio 下载', [], 'search-1');
     await flushPromises();
 
     const searchDisplay = Object.values(useConversationStore.getState().searchDisplayByMessageId).join('');
@@ -659,7 +659,7 @@ describe('conversationStore pagination', () => {
     await flushPromises();
 
     const searchDisplay = Object.values(useConversationStore.getState().searchDisplayByMessageId).join('');
-    expect(searchDisplay).toContain('<web-search status="done" data-aqbot="1"');
+    expect(searchDisplay).toContain('<web-search status="done" data-rustudio="1"');
     expect(searchDisplay).toContain('[]');
     await vi.advanceTimersByTimeAsync(600);
     await pending;
@@ -678,7 +678,7 @@ describe('conversationStore pagination', () => {
       return () => {};
     });
     const { getLiveStreamContent, useConversationStore } = await import('../conversationStore');
-    const searching = '<knowledge-retrieval status="searching" data-aqbot="1"></knowledge-retrieval>';
+    const searching = '<knowledge-retrieval status="searching" data-rustudio="1"></knowledge-retrieval>';
 
     useConversationStore.setState({
       activeConversationId: 'conv-1',
@@ -740,7 +740,7 @@ describe('conversationStore pagination', () => {
     expect(message?.id).toBe('assistant-1');
     expect(message?.content).toBe('');
     expect(getLiveStreamContent('assistant-1')).toBe('answer');
-    expect(displayById['assistant-1']).toContain('<knowledge-retrieval status="done" data-aqbot="1">');
+    expect(displayById['assistant-1']).toContain('<knowledge-retrieval status="done" data-rustudio="1">');
     expect(displayById['assistant-1']).toContain('"content":"hit"');
     vi.useRealTimers();
   });
@@ -753,7 +753,7 @@ describe('conversationStore pagination', () => {
       return () => {};
     });
     const { getLiveStreamContent, useConversationStore } = await import('../conversationStore');
-    const display = '<web-search status="done" data-aqbot="1" query="AQBot 下载">[]</web-search>';
+    const display = '<web-search status="done" data-rustudio="1" query="Rustudio 下载">[]</web-search>';
 
     useConversationStore.setState({
       activeConversationId: 'conv-1',
@@ -791,7 +791,7 @@ describe('conversationStore pagination', () => {
     await vi.advanceTimersByTimeAsync(35);
 
     const displayById = useConversationStore.getState().searchDisplayByMessageId;
-    expect(displayById['assistant-1']).toContain('query="AQBot 下载"');
+    expect(displayById['assistant-1']).toContain('query="Rustudio 下载"');
     expect(useConversationStore.getState().messages[0]?.content).toBe('');
     expect(getLiveStreamContent('assistant-1')).toBe('answer');
     vi.useRealTimers();
@@ -1367,7 +1367,7 @@ describe('conversationStore pagination', () => {
       return () => {};
     });
     const { getLiveStreamContent, useConversationStore } = await import('../conversationStore');
-    const display = '<web-search-query status="done" data-aqbot="1" query="AQBot 产品详情"></web-search-query>\n\n<web-search status="done" data-aqbot="1">[]</web-search>\n\n';
+    const display = '<web-search-query status="done" data-rustudio="1" query="Rustudio 产品详情"></web-search-query>\n\n<web-search status="done" data-rustudio="1">[]</web-search>\n\n';
 
     useConversationStore.setState({
       activeConversationId: 'conv-1',
@@ -1394,7 +1394,7 @@ describe('conversationStore pagination', () => {
         conversation_id: 'conv-1',
         message_id: 'assistant-1',
         chunk: {
-          content: '<think data-aqbot="1">\n正在分析搜索结果',
+          content: '<think data-rustudio="1">\n正在分析搜索结果',
           thinking: '',
           tool_calls: null,
           done: false,
@@ -1408,8 +1408,8 @@ describe('conversationStore pagination', () => {
     expect(message?.id).toBe('assistant-1');
     expect(message?.content).toContain('<web-search-query status="done"');
     expect(message?.content).toContain('<web-search status="done"');
-    expect(getLiveStreamContent('assistant-1')).toContain('<think data-aqbot="1">');
-    expect(useConversationStore.getState().searchDisplayByMessageId['assistant-1']).toContain('AQBot 产品详情');
+    expect(getLiveStreamContent('assistant-1')).toContain('<think data-rustudio="1">');
+    expect(useConversationStore.getState().searchDisplayByMessageId['assistant-1']).toContain('Rustudio 产品详情');
     vi.useRealTimers();
   });
 
@@ -1421,7 +1421,7 @@ describe('conversationStore pagination', () => {
       return () => {};
     });
     const { useConversationStore } = await import('../conversationStore');
-    const display = '<web-search status="error" data-aqbot="1" query-status="error" query-error="bad query">Search failed</web-search>';
+    const display = '<web-search status="error" data-rustudio="1" query-status="error" query-error="bad query">Search failed</web-search>';
 
     useConversationStore.setState({
       activeConversationId: 'conv-1',
@@ -1583,7 +1583,7 @@ describe('conversationStore pagination', () => {
         model_id: 'deepseek-v4-pro',
         provider_id: 'provider-1',
         chunk: {
-          content: '<think data-aqbot="1">\n嗯',
+          content: '<think data-rustudio="1">\n嗯',
           thinking: '',
           tool_calls: null,
           done: false,
@@ -1612,7 +1612,7 @@ describe('conversationStore pagination', () => {
 
     const message = useConversationStore.getState().messages.find((item) => item.id === 'assistant-1');
     expect(message?.content).toBe('');
-    expect(getLiveStreamContent('assistant-1')).toBe('<think data-aqbot="1">\n嗯，');
+    expect(getLiveStreamContent('assistant-1')).toBe('<think data-rustudio="1">\n嗯，');
     expect(Array.from(useConversationStore.getState().thinkingActiveMessageIds)).toEqual(['assistant-1']);
     vi.useRealTimers();
   });
@@ -1665,7 +1665,7 @@ describe('conversationStore pagination', () => {
         model_id: 'deepseek-v4-pro',
         provider_id: 'provider-1',
         chunk: {
-          content: '<think data-aqbot="1">\n嗯',
+          content: '<think data-rustudio="1">\n嗯',
           thinking: '',
           tool_calls: null,
           done: false,
@@ -1704,7 +1704,7 @@ describe('conversationStore pagination', () => {
 
     const message = useConversationStore.getState().messages.find((item) => item.id === 'assistant-1');
     expect(message?.content).toBe('');
-    expect(getLiveStreamContent('assistant-1')).toBe('<think data-aqbot="1">\n嗯，');
+    expect(getLiveStreamContent('assistant-1')).toBe('<think data-rustudio="1">\n嗯，');
     vi.useRealTimers();
   });
 
@@ -1738,7 +1738,7 @@ describe('conversationStore pagination', () => {
       id: 'assistant-1',
       conversation_id: 'conv-1',
       role: 'assistant' as const,
-      content: '<think data-aqbot="1">\n嗯',
+      content: '<think data-rustudio="1">\n嗯',
       status: 'partial' as const,
       parent_message_id: user.id,
       provider_id: 'provider-1',
@@ -1765,7 +1765,7 @@ describe('conversationStore pagination', () => {
     ]);
 
     const message = useConversationStore.getState().messages.find((item) => item.id === streamingVersion.id);
-    expect(message?.content).toBe('<think data-aqbot="1">\n嗯');
+    expect(message?.content).toBe('<think data-rustudio="1">\n嗯');
     expect(message?.status).toBe('partial');
   });
 
@@ -1783,7 +1783,7 @@ describe('conversationStore pagination', () => {
       streamingMessageId: 'temp-assistant-1',
       streamingConversationId: 'conv-1',
       ragDisplayByMessageId: {
-        'temp-assistant-1': '<knowledge-retrieval status="searching" data-aqbot="1"></knowledge-retrieval>',
+        'temp-assistant-1': '<knowledge-retrieval status="searching" data-rustudio="1"></knowledge-retrieval>',
       },
       messages: [
         {
@@ -1823,7 +1823,7 @@ describe('conversationStore pagination', () => {
     const displayById = useConversationStore.getState().ragDisplayByMessageId;
     expect(message?.id).toBe('temp-assistant-1');
     expect(message?.content).toBe('');
-    expect(displayById['temp-assistant-1']).toContain('<knowledge-retrieval status="done" data-aqbot="1">');
+    expect(displayById['temp-assistant-1']).toContain('<knowledge-retrieval status="done" data-rustudio="1">');
     expect(displayById['assistant-1']).toContain('"content":"hit"');
   });
 
@@ -1841,7 +1841,7 @@ describe('conversationStore pagination', () => {
       streamingMessageId: 'temp-assistant-1',
       streamingConversationId: 'conv-1',
       ragDisplayByMessageId: {
-        'temp-assistant-1': '<knowledge-retrieval status="searching" data-aqbot="1"></knowledge-retrieval>',
+        'temp-assistant-1': '<knowledge-retrieval status="searching" data-rustudio="1"></knowledge-retrieval>',
       },
       messages: [
         {
@@ -1872,7 +1872,7 @@ describe('conversationStore pagination', () => {
     });
 
     const displayById = useConversationStore.getState().ragDisplayByMessageId;
-    expect(displayById['temp-assistant-1']).toContain('<knowledge-retrieval status="error" data-aqbot="1">');
+    expect(displayById['temp-assistant-1']).toContain('<knowledge-retrieval status="error" data-rustudio="1">');
     expect(displayById['temp-assistant-1']).toContain('检索失败：Embedding 服务无响应');
   });
 
@@ -1890,7 +1890,7 @@ describe('conversationStore pagination', () => {
       streamingMessageId: 'temp-assistant-1',
       streamingConversationId: 'conv-1',
       ragDisplayByMessageId: {
-        'temp-assistant-1': '<knowledge-retrieval status="searching" data-aqbot="1"></knowledge-retrieval>',
+        'temp-assistant-1': '<knowledge-retrieval status="searching" data-rustudio="1"></knowledge-retrieval>',
       },
       messages: [
         {
@@ -1923,7 +1923,7 @@ describe('conversationStore pagination', () => {
 
     const displayById = useConversationStore.getState().ragDisplayByMessageId;
     expect(displayById['temp-assistant-1']).toContain(
-      '<knowledge-retrieval status="empty" data-aqbot="1" reason="threshold_filtered">',
+      '<knowledge-retrieval status="empty" data-rustudio="1" reason="threshold_filtered">',
     );
   });
 
@@ -2597,11 +2597,11 @@ describe('conversationStore pagination', () => {
   });
 
   it('migrates legacy multi-model localStorage preferences into the conversation database', async () => {
-    localStorage.setItem('aqbot:companion-models:conv-1', JSON.stringify([
+    localStorage.setItem('rustudio:companion-models:conv-1', JSON.stringify([
       { providerId: 'provider-a', modelId: 'model-a' },
       { providerId: 'provider-b', modelId: 'model-b' },
     ]));
-    localStorage.setItem('aqbot:multi-model-continuation-mode:conv-1', 'per_model');
+    localStorage.setItem('rustudio:multi-model-continuation-mode:conv-1', 'per_model');
     invokeMock.mockImplementation((cmd: string, args: Record<string, unknown>) => {
       if (cmd === 'update_conversation') {
         return Promise.resolve(makeConversation('conv-1', args.input as Record<string, unknown>));
@@ -2635,8 +2635,8 @@ describe('conversationStore pagination', () => {
       { providerId: 'provider-b', modelId: 'model-b' },
     ]);
     expect(useConversationStore.getState().multiModelContinuationMode).toBe('per_model');
-    expect(localStorage.getItem('aqbot:companion-models:conv-1')).toBeNull();
-    expect(localStorage.getItem('aqbot:multi-model-continuation-mode:conv-1')).toBeNull();
+    expect(localStorage.getItem('rustudio:companion-models:conv-1')).toBeNull();
+    expect(localStorage.getItem('rustudio:multi-model-continuation-mode:conv-1')).toBeNull();
   });
 
   it('tracks context compression loading by conversation id', async () => {

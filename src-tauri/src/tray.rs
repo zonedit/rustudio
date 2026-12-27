@@ -1,4 +1,4 @@
-use aqbot_core::types::{AppSettings, TrayIconStyle};
+use rustudio_core::types::{AppSettings, TrayIconStyle};
 use serde::{Deserialize, Serialize};
 use tauri::{
     image::Image,
@@ -8,8 +8,7 @@ use tauri::{
 };
 use tauri_plugin_opener::OpenerExt;
 
-const TRAY_ID: &str = "aqbot-tray";
-const GITHUB_URL: &str = "https://github.com/AQBot-Desktop/AQBot";
+const TRAY_ID: &str = "rustudio-tray";
 const RECENT_CONVERSATION_LIMIT: u64 = 5;
 const TITLE_MAX_CHARS: usize = 40;
 /// Settings save and shutdown call tray work from a worker and then wait.
@@ -83,7 +82,7 @@ fn tray_labels(language: &str) -> TrayLabels {
     } else if lang == "zh-tw" {
         TrayLabels {
             show: "顯示主視窗",
-            quit: "退出 AQBot",
+            quit: "退出 Rustudio",
             recent: "最近對話",
             untitled: "新對話",
             selection_toolbar: "劃詞工具列",
@@ -93,7 +92,7 @@ fn tray_labels(language: &str) -> TrayLabels {
     } else if lang == "ja" {
         TrayLabels {
             show: "メインウィンドウを表示",
-            quit: "AQBot を終了",
+            quit: "Rustudio を終了",
             recent: "最近の会話",
             untitled: "新しい会話",
             selection_toolbar: "選択ツールバー",
@@ -103,7 +102,7 @@ fn tray_labels(language: &str) -> TrayLabels {
     } else if lang == "ko" {
         TrayLabels {
             show: "메인 창 표시",
-            quit: "AQBot 종료",
+            quit: "Rustudio 종료",
             recent: "최근 대화",
             untitled: "새 대화",
             selection_toolbar: "선택 도구 모음",
@@ -113,7 +112,7 @@ fn tray_labels(language: &str) -> TrayLabels {
     } else if lang == "fr" {
         TrayLabels {
             show: "Afficher",
-            quit: "Quitter AQBot",
+            quit: "Quitter Rustudio",
             recent: "Récent",
             untitled: "Nouvelle conversation",
             selection_toolbar: "Barre de sélection",
@@ -123,7 +122,7 @@ fn tray_labels(language: &str) -> TrayLabels {
     } else if lang == "de" {
         TrayLabels {
             show: "Anzeigen",
-            quit: "AQBot beenden",
+            quit: "Rustudio beenden",
             recent: "Zuletzt",
             untitled: "Neue Unterhaltung",
             selection_toolbar: "Auswahl-Toolbar",
@@ -133,7 +132,7 @@ fn tray_labels(language: &str) -> TrayLabels {
     } else if lang == "es" {
         TrayLabels {
             show: "Mostrar",
-            quit: "Salir de AQBot",
+            quit: "Salir de Rustudio",
             recent: "Recientes",
             untitled: "Nueva conversación",
             selection_toolbar: "Barra de selección",
@@ -143,7 +142,7 @@ fn tray_labels(language: &str) -> TrayLabels {
     } else if lang == "ru" {
         TrayLabels {
             show: "Показать",
-            quit: "Выйти из AQBot",
+            quit: "Выйти из Rustudio",
             recent: "Недавние",
             untitled: "Новый диалог",
             selection_toolbar: "Панель выделения",
@@ -153,7 +152,7 @@ fn tray_labels(language: &str) -> TrayLabels {
     } else if lang == "hi" {
         TrayLabels {
             show: "दिखाएं",
-            quit: "AQBot छोड़ें",
+            quit: "Rustudio छोड़ें",
             recent: "हालिया",
             untitled: "नई बातचीत",
             selection_toolbar: "चयन टूलबार",
@@ -163,7 +162,7 @@ fn tray_labels(language: &str) -> TrayLabels {
     } else if lang == "ar" {
         TrayLabels {
             show: "عرض",
-            quit: "إنهاء AQBot",
+            quit: "إنهاء Rustudio",
             recent: "الأخيرة",
             untitled: "محادثة جديدة",
             selection_toolbar: "شريط التحديد",
@@ -174,7 +173,7 @@ fn tray_labels(language: &str) -> TrayLabels {
         // zh-CN and fallback
         TrayLabels {
             show: "显示主窗口",
-            quit: "退出 AQBot",
+            quit: "退出 Rustudio",
             recent: "最近对话",
             untitled: "新对话",
             selection_toolbar: "划词工具栏",
@@ -313,24 +312,27 @@ fn build_menu(
     menu.append(&selection_toolbar)?;
 
     // GitHub — system Share template (matches size/color of other native icons)
-    append_native_icon_item(
-        app,
-        &menu,
-        "open_github",
-        labels.github,
-        true,
-        NativeIcon::Share,
-    )?;
+    if crate::brand::repository_url().is_some() {
+        append_native_icon_item(
+            app,
+            &menu,
+            "open_github",
+            labels.github,
+            true,
+            NativeIcon::Share,
+        )?;
+    }
 
-    // Check for updates — refresh
-    append_native_icon_item(
-        app,
-        &menu,
-        "check_update",
-        labels.check_update,
-        true,
-        NativeIcon::Refresh,
-    )?;
+    if crate::update_availability::updates_configured() {
+        append_native_icon_item(
+            app,
+            &menu,
+            "check_update",
+            labels.check_update,
+            true,
+            NativeIcon::Refresh,
+        )?;
+    }
 
     let sep_quit = PredefinedMenuItem::separator(app)?;
     menu.append(&sep_quit)?;
@@ -388,14 +390,15 @@ fn request_check_update_from_tray(app: &AppHandle) {
 }
 
 fn open_github(app: &AppHandle) {
-    if let Err(err) = app.opener().open_url(GITHUB_URL, None::<&str>) {
+    let Some(url) = crate::brand::repository_url() else { return };
+    if let Err(err) = app.opener().open_url(url, None::<&str>) {
         tracing::warn!("Failed to open GitHub from tray: {}", err);
     }
 }
 
 async fn toggle_selection_toolbar(app: &AppHandle) -> Result<(), String> {
     let state = app.state::<crate::AppState>();
-    let mut settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let mut settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|e| e.to_string())?;
     settings.selection_toolbar.enabled = !settings.selection_toolbar.enabled;
@@ -403,7 +406,7 @@ async fn toggle_selection_toolbar(app: &AppHandle) -> Result<(), String> {
         .selection_toolbar
         .validate()
         .map_err(|e| e.to_string())?;
-    aqbot_core::repo::settings::save_settings(&state.sea_db, &settings)
+    rustudio_core::repo::settings::save_settings(&state.sea_db, &settings)
         .await
         .map_err(|e| e.to_string())?;
     state.selection_toolbar.reconcile(app, &settings).await;
@@ -529,7 +532,7 @@ fn create_tray_inner(
         .icon_as_template(appearance.is_template)
         .menu(&menu)
         .show_menu_on_left_click(false)
-        .tooltip("AQBot")
+        .tooltip("Rustudio")
         .on_menu_event(|app, event| {
             handle_menu_event(app, event.id.as_ref());
         })
@@ -579,10 +582,10 @@ pub(crate) fn apply_tray_appearance(
 /// Load settings + recent conversations and rebuild the tray menu.
 pub async fn sync_tray_menu(app: &AppHandle) -> Result<(), String> {
     let state = app.state::<crate::AppState>();
-    let settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|e| e.to_string())?;
-    let recent_rows = aqbot_core::repo::conversation::list_recent_conversations(
+    let recent_rows = rustudio_core::repo::conversation::list_recent_conversations(
         &state.sea_db,
         RECENT_CONVERSATION_LIMIT,
     )
@@ -662,7 +665,7 @@ mod tests {
         format_conversation_title, recv_tray_main_result, resolved_tray_icon_style,
         tray_icon_appearance, tray_labels, MONOCHROME_TRAY_ICON_BYTES, TITLE_MAX_CHARS,
     };
-    use aqbot_core::types::TrayIconStyle;
+    use rustudio_core::types::TrayIconStyle;
     use tauri::image::Image;
 
     #[test]

@@ -17,7 +17,7 @@ fn clean_generated_title(content: &str) -> String {
 
 fn validated_generated_title(content: &str) -> Result<String, String> {
     let title = clean_generated_title(content);
-    if aqbot_core::inline_media::contains_inline_image_data(&title) {
+    if rustudio_core::inline_media::contains_inline_image_data(&title) {
         return Err("AI-generated title contains inline image data".to_string());
     }
     Ok(title)
@@ -107,7 +107,7 @@ pub async fn generate_ai_title(
         let mid = model_id.to_string();
         let db = db.clone();
         async move {
-            aqbot_core::repo::provider::get_model(&db, &pid, &mid)
+            rustudio_core::repo::provider::get_model(&db, &pid, &mid)
                 .await
                 .ok()
                 .and_then(|m| m.param_overrides)
@@ -118,7 +118,7 @@ pub async fn generate_ai_title(
     // Resolve title summary provider/model: settings override → fallback to conversation model
     if let Some((pid, mid)) = configured_title_summary_target(settings) {
         // Try to use the configured title summary provider
-        let provider = match aqbot_core::repo::provider::get_provider(db, pid).await {
+        let provider = match rustudio_core::repo::provider::get_provider(db, pid).await {
             Ok(p) => p,
             Err(e) => {
                 tracing::warn!("Title summary provider not found, falling back: {}", e);
@@ -135,7 +135,7 @@ pub async fn generate_ai_title(
                 .await;
             }
         };
-        let key_row = match aqbot_core::repo::provider::get_active_key(db, pid).await {
+        let key_row = match rustudio_core::repo::provider::get_active_key(db, pid).await {
             Ok(k) => k,
             Err(e) => {
                 tracing::warn!(
@@ -155,7 +155,7 @@ pub async fn generate_ai_title(
                 .await;
             }
         };
-        let dk = match aqbot_core::crypto::decrypt_key(&key_row.key_encrypted, master_key) {
+        let dk = match rustudio_core::crypto::decrypt_key(&key_row.key_encrypted, master_key) {
             Ok(dk) => dk,
             Err(e) => {
                 tracing::warn!("Title summary key decrypt failed, falling back: {}", e);
@@ -341,12 +341,12 @@ pub async fn regenerate_conversation_title(
     let master_key = state.master_key;
 
     // Load conversation
-    let conversation = aqbot_core::repo::conversation::get_conversation(&db, &conversation_id)
+    let conversation = rustudio_core::repo::conversation::get_conversation(&db, &conversation_id)
         .await
         .map_err(|e| e.to_string())?;
 
     // Load messages to get first user + assistant content
-    let messages = aqbot_core::repo::message::list_messages(&db, &conversation_id)
+    let messages = rustudio_core::repo::message::list_messages(&db, &conversation_id)
         .await
         .map_err(|e| e.to_string())?;
 
@@ -366,16 +366,16 @@ pub async fn regenerate_conversation_title(
     }
 
     // Load provider for fallback
-    let provider = aqbot_core::repo::provider::get_provider(&db, &conversation.provider_id)
+    let provider = rustudio_core::repo::provider::get_provider(&db, &conversation.provider_id)
         .await
         .map_err(|e| e.to_string())?;
-    let key_row = aqbot_core::repo::provider::get_active_key(&db, &provider.id)
+    let key_row = rustudio_core::repo::provider::get_active_key(&db, &provider.id)
         .await
         .map_err(|e| e.to_string())?;
-    let decrypted_key = aqbot_core::crypto::decrypt_key(&key_row.key_encrypted, &master_key)
+    let decrypted_key = rustudio_core::crypto::decrypt_key(&key_row.key_encrypted, &master_key)
         .map_err(|e| e.to_string())?;
 
-    let global_settings = aqbot_core::repo::settings::get_settings(&db)
+    let global_settings = rustudio_core::repo::settings::get_settings(&db)
         .await
         .map_err(|e| e.to_string())?;
 
@@ -427,7 +427,7 @@ pub async fn regenerate_conversation_title(
         match ai_title {
             Ok(title) => {
                 if let Err(e) =
-                    aqbot_core::repo::conversation::update_conversation_title(&db, &conv_id, &title)
+                    rustudio_core::repo::conversation::update_conversation_title(&db, &conv_id, &title)
                         .await
                 {
                     tracing::error!("Failed to save regenerated title: {}", e);

@@ -15,7 +15,7 @@ describe('sanitizeFilenamePart', () => {
   });
 
   it('falls back when empty after sanitize', () => {
-    expect(sanitizeFilenamePart(':::')).toBe('aqbot');
+    expect(sanitizeFilenamePart(':::')).toBe('rustudio');
     expect(sanitizeFilenamePart('***', 'chat')).toBe('chat');
   });
 });

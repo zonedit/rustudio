@@ -264,7 +264,7 @@ describe('ModelSelector', () => {
   });
 
   it('does not show pinned non-chat models', () => {
-    localStorage.setItem('aqbot_pinned_models', JSON.stringify(['provider-1::gpt-image-2']));
+    localStorage.setItem('rustudio_pinned_models', JSON.stringify(['provider-1::gpt-image-2']));
 
     render(
       <ModelSelector
@@ -297,7 +297,7 @@ describe('ModelSelector', () => {
       ...settings,
       show_image_models_in_model_selector: true,
     };
-    localStorage.setItem('aqbot_pinned_models', JSON.stringify(['provider-1::gpt-image-2']));
+    localStorage.setItem('rustudio_pinned_models', JSON.stringify(['provider-1::gpt-image-2']));
 
     render(
       <ModelSelector
@@ -322,7 +322,7 @@ describe('ModelSelector', () => {
   });
 
   it('switches a bound candidate on this conversation only and preserves ordinary models', async () => {
-  localStorage.setItem('aqbot_conv_role_models_conv-1', JSON.stringify([
+  localStorage.setItem('rustudio_conv_role_models_conv-1', JSON.stringify([
     { provider_id: 'provider-1', model_id: 'gpt-5.4' },
     { provider_id: 'provider-1', model_id: 'missing' },
   ]));
@@ -339,7 +339,7 @@ describe('ModelSelector', () => {
 
   it('renders assistant models with the same model row details and pin/hover behavior', () => {
     providers[0].models.push({ ...providers[0].models[0], model_id: 'other-chat', name: 'Other Chat' });
-    localStorage.setItem('aqbot_conv_role_models_conv-1', JSON.stringify([
+    localStorage.setItem('rustudio_conv_role_models_conv-1', JSON.stringify([
       { provider_id: 'provider-1', model_id: 'gpt-5.4' },
       { provider_id: 'provider-1', model_id: 'other-chat' },
     ]));
@@ -363,13 +363,13 @@ describe('ModelSelector', () => {
     const pin = other.querySelector('.lucide-pin')?.parentElement;
     expect(pin).toBeInTheDocument();
     fireEvent.click(pin!);
-    expect(JSON.parse(localStorage.getItem('aqbot_pinned_models')!)).toEqual(['provider-1::other-chat']);
+    expect(JSON.parse(localStorage.getItem('rustudio_pinned_models')!)).toEqual(['provider-1::other-chat']);
     expect(other.querySelector('.lucide-pin-off')).toBeInTheDocument();
     expect(mocks.updateConversation).not.toHaveBeenCalled();
   });
 
   it('closes the model selector before opening assistant management', () => {
-    localStorage.setItem('aqbot_conv_role_models_conv-1', JSON.stringify([
+    localStorage.setItem('rustudio_conv_role_models_conv-1', JSON.stringify([
       { provider_id: 'provider-1', model_id: 'gpt-5.4' },
     ]));
     const onOpenChange = vi.fn();
@@ -381,7 +381,7 @@ describe('ModelSelector', () => {
   });
 
   it('keeps unavailable candidate disabled and reports switch errors visibly', async () => {
-    localStorage.setItem('aqbot_conv_role_models_conv-1', JSON.stringify([
+    localStorage.setItem('rustudio_conv_role_models_conv-1', JSON.stringify([
       { provider_id: 'provider-1', model_id: 'gpt-5.4' },
       { provider_id: 'missing', model_id: 'gone' },
     ]));

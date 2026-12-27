@@ -6,7 +6,7 @@
 //! when deltas were lost, and throttle mid-stream DB snapshots so persistence
 //! cannot starve the event channel.
 
-use aqbot_core::inline_media::InlineDataStreamCapture;
+use rustudio_core::inline_media::InlineDataStreamCapture;
 use open_agent_sdk::ContentBlock;
 use std::time::{Duration, Instant};
 
@@ -28,7 +28,7 @@ pub(crate) fn serialize_agent_turn_content(
                     if !out.is_empty() || had_prior_content {
                         out.push_str("\n\n");
                     }
-                    out.push_str("<think data-aqbot=\"1\">\n");
+                    out.push_str("<think data-rustudio=\"1\">\n");
                     in_think = true;
                 }
                 out.push_str(thinking);
@@ -46,7 +46,7 @@ pub(crate) fn serialize_agent_turn_content(
     (out, in_think)
 }
 
-const THINK_OPEN: &str = "<think data-aqbot=\"1\">\n";
+const THINK_OPEN: &str = "<think data-rustudio=\"1\">\n";
 const THINK_CLOSE: &str = "\n</think>\n\n";
 
 /// Split a streamed turn into thinking and visible text.
@@ -156,8 +156,8 @@ pub(crate) fn reconcile_agent_streamed_turn(
     }
     let streamed = &accumulated[turn_base_len..];
     // Inline-image turns can never match: accumulated text holds
-    // aqbot-inline://pending tokens where the blocks carry raw data URLs.
-    if streamed.contains("aqbot-inline://") || expected.contains("data:image/") {
+    // rustudio-inline://pending tokens where the blocks carry raw data URLs.
+    if streamed.contains("rustudio-inline://") || expected.contains("data:image/") {
         return;
     }
     let streamed_len = streamed.len();
@@ -212,14 +212,14 @@ mod tests {
         let blocks = vec![thinking_block("ponder"), text_block("answer")];
 
         let (text, in_think) = serialize_agent_turn_content(&blocks, false, false);
-        assert_eq!(text, "<think data-aqbot=\"1\">\nponder\n</think>\n\nanswer");
+        assert_eq!(text, "<think data-rustudio=\"1\">\nponder\n</think>\n\nanswer");
         assert!(!in_think);
 
         // A turn opening with a think block still separates from prior text.
         let (text, _) = serialize_agent_turn_content(&blocks, true, false);
         assert_eq!(
             text,
-            "\n\n<think data-aqbot=\"1\">\nponder\n</think>\n\nanswer"
+            "\n\n<think data-rustudio=\"1\">\nponder\n</think>\n\nanswer"
         );
     }
 
@@ -236,7 +236,7 @@ mod tests {
     fn reconcile_keeps_complete_turn_when_text_precedes_thinking() {
         let mut accumulated = String::from("base");
         let base = accumulated.len();
-        accumulated.push_str("answer\n\n<think data-aqbot=\"1\">\nponder");
+        accumulated.push_str("answer\n\n<think data-rustudio=\"1\">\nponder");
         let before = accumulated.clone();
         let mut capture = InlineDataStreamCapture::default();
         let mut in_think = true;
@@ -258,7 +258,7 @@ mod tests {
     fn reconcile_keeps_interleaved_chunks_when_both_parts_are_complete() {
         let mut accumulated = String::new();
         accumulated.push_str(
-            "<think data-aqbot=\"1\">\nt1\n</think>\n\ntext1\n\n<think data-aqbot=\"1\">\nt2\n</think>\n\ntext2",
+            "<think data-rustudio=\"1\">\nt1\n</think>\n\ntext1\n\n<think data-rustudio=\"1\">\nt2\n</think>\n\ntext2",
         );
         let before = accumulated.clone();
         let mut capture = InlineDataStreamCapture::default();
@@ -281,7 +281,7 @@ mod tests {
     fn reconcile_still_restores_text_hidden_by_think_tags() {
         let mut accumulated = String::from("base");
         let base = accumulated.len();
-        accumulated.push_str("answe\n\n<think data-aqbot=\"1\">\nponder\n</think>\n\n");
+        accumulated.push_str("answe\n\n<think data-rustudio=\"1\">\nponder\n</think>\n\n");
         let mut capture = InlineDataStreamCapture::default();
         let mut in_think = false;
 
@@ -296,7 +296,7 @@ mod tests {
 
         assert_eq!(
             accumulated,
-            "base\n\n<think data-aqbot=\"1\">\nponder\n</think>\n\nanswer"
+            "base\n\n<think data-rustudio=\"1\">\nponder\n</think>\n\nanswer"
         );
         assert!(!in_think);
     }
@@ -328,7 +328,7 @@ mod tests {
         let base = accumulated.len();
         // The delta path injects "\n\n" before opening a think block when
         // accumulated text is non-empty, so an intact span contains it.
-        accumulated.push_str("\n\n<think data-aqbot=\"1\">\nponder\n</think>\n\nanswer");
+        accumulated.push_str("\n\n<think data-rustudio=\"1\">\nponder\n</think>\n\nanswer");
 
         let mut capture = InlineDataStreamCapture::default();
         let mut in_think = true; // simulate a stale flag; equal span keeps it
@@ -343,7 +343,7 @@ mod tests {
 
         assert_eq!(
             accumulated,
-            "base\n\n<think data-aqbot=\"1\">\nponder\n</think>\n\nanswer"
+            "base\n\n<think data-rustudio=\"1\">\nponder\n</think>\n\nanswer"
         );
         assert!(in_think);
     }
@@ -352,7 +352,7 @@ mod tests {
     fn reconcile_repairs_missing_think_closer_and_updates_state() {
         let mut accumulated = String::from("base");
         let base = accumulated.len();
-        accumulated.push_str("\n\n<think data-aqbot=\"1\">\nponder\n\nans");
+        accumulated.push_str("\n\n<think data-rustudio=\"1\">\nponder\n\nans");
 
         let mut capture = InlineDataStreamCapture::default();
         let mut in_think = true;
@@ -367,14 +367,14 @@ mod tests {
 
         assert_eq!(
             accumulated,
-            "base\n\n<think data-aqbot=\"1\">\nponder\n</think>\n\nans"
+            "base\n\n<think data-rustudio=\"1\">\nponder\n</think>\n\nans"
         );
         assert!(!in_think);
     }
 
     #[test]
     fn reconcile_skips_turns_with_inline_images() {
-        let mut accumulated = String::from("see aqbot-inline://pending-0 now");
+        let mut accumulated = String::from("see rustudio-inline://pending-0 now");
         let base = 0;
         let mut capture = InlineDataStreamCapture::default();
         let mut in_think = false;
@@ -388,7 +388,7 @@ mod tests {
         );
 
         // Replacing the span would orphan the captured image marker.
-        assert_eq!(accumulated, "see aqbot-inline://pending-0 now");
+        assert_eq!(accumulated, "see rustudio-inline://pending-0 now");
     }
 
     fn capture_prior_png(temp: &std::path::Path) -> (InlineDataStreamCapture, String) {
@@ -396,7 +396,7 @@ mod tests {
         let prior = capture
             .push("![one](data:image/png;base64,iVBORw0KGgo=)\n")
             .unwrap();
-        assert!(prior.content.contains("aqbot-inline://pending/"));
+        assert!(prior.content.contains("rustudio-inline://pending/"));
         assert!(!prior.content.to_ascii_lowercase().contains("data:image/"));
         assert!(capture.ordinary_pending().is_empty());
         assert_eq!(std::fs::read_dir(temp).unwrap().count(), 1);
@@ -411,7 +411,7 @@ mod tests {
         let images = capture.take_images();
         assert_eq!(images.len(), 1);
         assert!(accumulated[..base].contains(images[0].token()));
-        assert!(!accumulated[base..].contains("aqbot-inline://"));
+        assert!(!accumulated[base..].contains("rustudio-inline://"));
         assert_eq!(
             std::fs::read(images[0].decoded_path()).unwrap(),
             b"\x89PNG\r\n\x1a\n"
@@ -462,7 +462,7 @@ mod tests {
         assert_eq!(delta.content, "abcXYZ");
         assert_eq!(capture.ordinary_pending(), "d");
         accumulated.push_str(&delta.content);
-        assert!(!accumulated[base..].contains("aqbot-inline://"));
+        assert!(!accumulated[base..].contains("rustudio-inline://"));
         let mut in_think = true;
 
         reconcile_agent_streamed_turn(

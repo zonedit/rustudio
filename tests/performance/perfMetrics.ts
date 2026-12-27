@@ -207,8 +207,8 @@ export async function installPerformanceObserver(
   options: { trackResources?: boolean } = {},
 ): Promise<void> {
   await page.addInitScript(({ trackResources }) => {
-    const perfWindow = window as Window & { __AQBOT_PERF__?: Partial<BrowserPerfState> };
-    const existing = perfWindow.__AQBOT_PERF__ ?? {};
+    const perfWindow = window as Window & { __RUSTUDIO_PERF__?: Partial<BrowserPerfState> };
+    const existing = perfWindow.__RUSTUDIO_PERF__ ?? {};
     const resources: BrowserResourceState = {
       liveListeners: new Map(),
       activeIntervals: new Set(),
@@ -223,7 +223,7 @@ export async function installPerformanceObserver(
       pageCommits: existing.pageCommits ?? [],
       resources,
     };
-    perfWindow.__AQBOT_PERF__ = state;
+    perfWindow.__RUSTUDIO_PERF__ = state;
 
     if (trackResources) {
       const targetIds = new WeakMap<object, number>();
@@ -372,7 +372,7 @@ async function measureElementAction(
   navigation?: { targetPage?: PageKey; contentSelector: string },
 ): Promise<InteractionMetric> {
   return locator.evaluate(async (element, args) => {
-    const perfState = (window as Window & { __AQBOT_PERF__?: BrowserPerfState }).__AQBOT_PERF__;
+    const perfState = (window as Window & { __RUSTUDIO_PERF__?: BrowserPerfState }).__RUSTUDIO_PERF__;
     const start = performance.now();
     const invokeStartIndex = Array.isArray(perfState?.invokes) ? perfState.invokes.length : null;
     const pageCommitStartIndex = Array.isArray(perfState?.pageCommits)
@@ -626,8 +626,8 @@ export async function measureMiddleScroll(locator: Locator, name: string): Promi
 
 export async function readResourceSnapshot(page: Page): Promise<ResourceSnapshot | null> {
   return page.evaluate(() => {
-    const resources = (window as Window & { __AQBOT_PERF__?: BrowserPerfState })
-      .__AQBOT_PERF__?.resources;
+    const resources = (window as Window & { __RUSTUDIO_PERF__?: BrowserPerfState })
+      .__RUSTUDIO_PERF__?.resources;
     if (!resources) return null;
     return {
       liveEventListeners: resources.liveListeners.size,

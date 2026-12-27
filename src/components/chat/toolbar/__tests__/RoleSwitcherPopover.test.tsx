@@ -295,7 +295,7 @@ describe('RoleSwitcherPopover', () => {
   });
 
   it('highlights the bound role in the toolbar switcher', async () => {
-    localStorage.setItem('aqbot_conv_role_conv-1', 'role-1');
+    localStorage.setItem('rustudio_conv_role_conv-1', 'role-1');
     await openSwitcher();
 
     expect(screen.getByText('中文翻译助手').closest('[data-active]')).toHaveAttribute('data-active', 'true');
@@ -311,7 +311,7 @@ describe('RoleSwitcherPopover', () => {
 
     expect(screen.getByRole('button', { name: '角色' }).style.color).toBe('');
 
-    localStorage.setItem('aqbot_conv_role_conv-1', 'role-1');
+    localStorage.setItem('rustudio_conv_role_conv-1', 'role-1');
     storeState.conversations = [
       { ...storeState.conversations[0], system_prompt: role.system_prompt },
     ];
@@ -335,7 +335,7 @@ describe('RoleSwitcherPopover', () => {
       system_prompt: '你是代码助手',
     };
     storeState.roles = [role, previousRole];
-    localStorage.setItem('aqbot_conv_role_conv-1', 'role-2');
+    localStorage.setItem('rustudio_conv_role_conv-1', 'role-2');
     const user = await openSwitcher();
 
     expect(screen.getByText('代码助手').closest('[data-active]')).toHaveAttribute('data-active', 'true');
@@ -370,9 +370,9 @@ describe('RoleSwitcherPopover', () => {
       mode: 'agent',
       system_prompt: '你是中文翻译助手',
     }));
-    expect(localStorage.getItem('aqbot_conv_role_conv-1')).toBe('role-1');
-    expect(localStorage.getItem('aqbot_conv_icon_conv-1')).toBe(JSON.stringify({ type: 'emoji', value: '🌐' }));
-    expect(JSON.parse(localStorage.getItem('aqbot_role_intro_conv-1') ?? '{}')).toEqual({
+    expect(localStorage.getItem('rustudio_conv_role_conv-1')).toBe('role-1');
+    expect(localStorage.getItem('rustudio_conv_icon_conv-1')).toBe(JSON.stringify({ type: 'emoji', value: '🌐' }));
+    expect(JSON.parse(localStorage.getItem('rustudio_role_intro_conv-1') ?? '{}')).toEqual({
       openingMessage: '发来文本',
       openingQuestions: ['翻译这段话'],
       openingQuestionItems: [{ title: null, content: '翻译这段话' }],
@@ -380,8 +380,8 @@ describe('RoleSwitcherPopover', () => {
   });
 
   it('rolls back role metadata when updating the conversation fails', async () => {
-    localStorage.setItem('aqbot_conv_role_conv-1', 'old-role');
-    localStorage.setItem('aqbot_conv_icon_conv-1', JSON.stringify({ type: 'emoji', value: '🤖' }));
+    localStorage.setItem('rustudio_conv_role_conv-1', 'old-role');
+    localStorage.setItem('rustudio_conv_icon_conv-1', JSON.stringify({ type: 'emoji', value: '🤖' }));
     mocks.updateConversation.mockRejectedValueOnce(new Error('backend down'));
     const user = await openSwitcher();
 
@@ -390,14 +390,14 @@ describe('RoleSwitcherPopover', () => {
     await waitFor(() => {
       expect(screen.getByText('应用角色失败')).toBeInTheDocument();
     });
-    expect(localStorage.getItem('aqbot_conv_role_conv-1')).toBe('old-role');
-    expect(localStorage.getItem('aqbot_conv_icon_conv-1')).toBe(JSON.stringify({ type: 'emoji', value: '🤖' }));
+    expect(localStorage.getItem('rustudio_conv_role_conv-1')).toBe('old-role');
+    expect(localStorage.getItem('rustudio_conv_icon_conv-1')).toBe(JSON.stringify({ type: 'emoji', value: '🤖' }));
   });
 
   it('surfaces a binding read failure instead of treating the role as unbound', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => {
-      if (String(key).includes('aqbot_conv_role_')) throw new Error('denied');
+      if (String(key).includes('rustudio_conv_role_')) throw new Error('denied');
       return null;
     });
     await openSwitcher();

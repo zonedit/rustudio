@@ -54,7 +54,7 @@ fn show_message(key: &str, values: &[(&str, &str)]) {
             crate::windows_utils::show_warning_dialog(&title, &body)
         }
         Ok((title, body)) => crate::windows_utils::show_error_dialog(&title, &body),
-        Err(error) => tracing::error!(%error, "Could not render AQBot native startup message"),
+        Err(error) => tracing::error!(%error, "Could not render Rustudio native startup message"),
     }
 }
 
@@ -82,20 +82,20 @@ mod tests {
             let (_, slow) = message(
                 locale,
                 "slowStartup",
-                &[("phase", "webview"), ("logPath", "aqbot.log")],
+                &[("phase", "webview"), ("logPath", "rustudio.log")],
             )
             .unwrap();
             assert!(slow.contains("webview"), "{locale}");
-            assert!(slow.contains("aqbot.log"), "{locale}");
+            assert!(slow.contains("rustudio.log"), "{locale}");
             assert!(!slow.contains("{{"), "{locale}");
             let (_, failed) = message(
                 locale,
                 "nativeFailure",
-                &[("error", "E_FAIL"), ("logPath", "aqbot.log")],
+                &[("error", "E_FAIL"), ("logPath", "rustudio.log")],
             )
             .unwrap();
             assert!(failed.contains("E_FAIL"), "{locale}");
-            assert!(failed.contains("aqbot.log"), "{locale}");
+            assert!(failed.contains("rustudio.log"), "{locale}");
             assert!(!failed.contains("{{"), "{locale}");
         }
     }

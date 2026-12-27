@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 describe('performance instrumentation', () => {
   afterEach(() => {
-    delete (window as Window & { __AQBOT_PERF__?: unknown }).__AQBOT_PERF__;
+    delete (window as Window & { __RUSTUDIO_PERF__?: unknown }).__RUSTUDIO_PERF__;
   });
 
   it('records invoke size and page commits only when a harness is installed', async () => {
     const state = { longTasks: [] as unknown[] };
-    (window as Window & { __AQBOT_PERF__?: unknown }).__AQBOT_PERF__ = state;
+    (window as Window & { __RUSTUDIO_PERF__?: unknown }).__RUSTUDIO_PERF__ = state;
     const {
       beginMeasuredInvoke,
       beginPageRender,

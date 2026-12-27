@@ -2,7 +2,7 @@
 //!
 //! Sources (priority for reads after refresh):
 //! 1. live CDN (when refresh succeeds)
-//! 2. local cache `~/.aqbot/acp/registry.cache.json`
+//! 2. local cache `~/.rustudio/acp/registry.cache.json`
 //! 3. builtin snapshot embedded in the binary
 
 use crate::paths::{ensure_acp_dirs, registry_cache_path};
@@ -23,7 +23,7 @@ pub(crate) const GROK_AGENT_ID: &str = "grok-build";
 pub(crate) const GROK_NPM_MARKER: &str = "GROK_MANAGED_BY_NPM";
 
 /// Full offline snapshot of the official ACP registry (kept in sync with CDN).
-/// Online refresh still updates `~/.aqbot/acp/registry.cache.json` when available.
+/// Online refresh still updates `~/.rustudio/acp/registry.cache.json` when available.
 pub const BUILTIN_REGISTRY_JSON: &str = include_str!("../resources/registry.builtin.json");
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -64,7 +64,7 @@ pub struct RegistryAgent {
     pub license: Option<String>,
     #[serde(default)]
     pub distribution: Option<RegistryDistribution>,
-    /// Known-broken entry from the official Registry quarantine list. AQBot
+    /// Known-broken entry from the official Registry quarantine list. Rustudio
     /// shows it for completeness but does not allow enabling it.
     #[serde(default)]
     pub quarantine_reason: Option<String>,
@@ -401,7 +401,7 @@ pub(crate) fn resolve_cached_exact_npx(
 /// Reuse a local Grok CLI whenever one is already executable.
 ///
 /// Registry version pins and installer filenames are not authoritative for an
-/// already-installed binary. AQBot must not inject npm-managed markers or
+/// already-installed binary. Rustudio must not inject npm-managed markers or
 /// auto-update flags; Grok's own config remains the source of truth.
 pub(crate) fn resolve_installed_npx_trampoline(
     npx: &NpxDist,
@@ -855,7 +855,7 @@ fn registry_client(
     let mut builder = reqwest::Client::builder()
         .no_proxy()
         .timeout(std::time::Duration::from_secs(20))
-        .user_agent("AQBot ACP Registry");
+        .user_agent("Rustudio ACP Registry");
     if let Some(proxy_url) = proxy_url {
         let configured = match scheme.as_str() {
             "https" => reqwest::Proxy::https(proxy_url),
@@ -918,7 +918,7 @@ impl NpxCacheFixture {
         use std::os::unix::fs::symlink;
 
         let root = std::env::temp_dir().join(format!(
-            "aqbot-exact-npx-cache-test-{}",
+            "rustudio-exact-npx-cache-test-{}",
             uuid::Uuid::new_v4()
         ));
         let npm_cache = root.join("npm-cache");
@@ -1284,7 +1284,7 @@ mod tests {
         let npx = NpxDist {
             package: "@agentclientprotocol/codex-acp@1.1.14".into(),
             args: vec!["--model".into(), "gpt-5".into()],
-            env: HashMap::from([("AQBOT_TEST".into(), "1".into())]),
+            env: HashMap::from([("RUSTUDIO_TEST".into(), "1".into())]),
         };
 
         let launch = resolve_cached_exact_npx(&npx, &fixture.npx_cache)

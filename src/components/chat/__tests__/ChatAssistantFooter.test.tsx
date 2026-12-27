@@ -7,7 +7,8 @@ import { ChatChromeContext } from '@/lib/chatChrome';
 import { useConversationStore } from '@/stores';
 import { AssistantFooter } from '../ChatAssistantFooter';
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 

@@ -14,7 +14,7 @@ import type {
   DrawingSettings,
 } from '@/types';
 
-const DRAWING_SETTINGS_STORAGE_KEY = 'aqbot_drawing_settings';
+const DRAWING_SETTINGS_STORAGE_KEY = 'rustudio_drawing_settings';
 const MIN_BATCH_COUNT = 1;
 const MAX_BATCH_COUNT = 10;
 const MIN_OUTPUT_COMPRESSION = 0;

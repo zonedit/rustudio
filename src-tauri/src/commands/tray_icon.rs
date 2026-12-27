@@ -1,11 +1,11 @@
-use aqbot_core::{file_store::FileStore, repo::tray_icon as repo};
+use rustudio_core::{file_store::FileStore, repo::tray_icon as repo};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::app_icon::AppIconState;
 use crate::tray_icon::{self, TrayRuntime};
 
-const CHANGED_EVENT: &str = "aqbot:tray-icon-changed";
+const CHANGED_EVENT: &str = "rustudio:tray-icon-changed";
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -77,9 +77,9 @@ pub async fn set_tray_icon_app_scope(
     enabled: bool,
 ) -> Result<TrayIconStatus, String> {
     let mut runtime = tray_icon::runtime().lock().await;
-    let _file_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let _file_guard = rustudio_core::repo::stored_file::lock_file_references().await;
     let state = app.state::<crate::AppState>();
-    let settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| error.to_string())?;
     let icon = match settings.tray_icon_file_id.as_deref() {
@@ -114,13 +114,13 @@ pub async fn set_tray_icon_app_scope(
 // locks cover native rollback, database rollback, and physical-file cleanup.
 async fn change(app: &AppHandle, png: Option<Vec<u8>>) -> Result<TrayIconStatus, String> {
     let mut runtime = tray_icon::runtime().lock().await;
-    let _file_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let _file_guard = rustudio_core::repo::stored_file::lock_file_references().await;
     let state = app.state::<crate::AppState>();
-    let settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| error.to_string())?;
     let store = FileStore::new();
-    let id = aqbot_core::utils::gen_id();
+    let id = rustudio_core::utils::gen_id();
     let name = format!("tray-icon-{id}.png");
     let desired = match &png {
         Some(bytes) => tray_icon::custom(bytes, &id)?,
@@ -187,7 +187,7 @@ async fn change(app: &AppHandle, png: Option<Vec<u8>>) -> Result<TrayIconStatus,
             if let Some(saved) = saved.filter(|saved| saved.created) {
                 let cleanup = async {
                     let references =
-                        aqbot_core::repo::stored_file::count_stored_files_with_storage_path(
+                        rustudio_core::repo::stored_file::count_stored_files_with_storage_path(
                             &state.sea_db,
                             &saved.storage_path,
                         )
@@ -195,7 +195,7 @@ async fn change(app: &AppHandle, png: Option<Vec<u8>>) -> Result<TrayIconStatus,
                     if references == 0 {
                         store.delete_file(&saved.storage_path)?;
                     }
-                    Ok::<(), aqbot_core::error::AQBotError>(())
+                    Ok::<(), rustudio_core::error::RustudioError>(())
                 }
                 .await;
                 if let Err(cleanup) = cleanup {
@@ -236,7 +236,7 @@ fn publish(app: &AppHandle, mut result: TrayIconStatus) -> Result<TrayIconStatus
 
 fn restore_after_error(
     app: &AppHandle,
-    settings: &aqbot_core::types::AppSettings,
+    settings: &rustudio_core::types::AppSettings,
     runtime: &mut TrayRuntime,
     error: String,
 ) -> String {

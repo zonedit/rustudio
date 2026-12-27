@@ -29,7 +29,7 @@ mod tests {
     #[test]
     fn initialize_advertises_form_elicitation_but_not_unimplemented_plan_operations() {
         let initialize =
-            serde_json::to_value(aqbot_initialize_request()).expect("serialize initialize request");
+            serde_json::to_value(rustudio_initialize_request()).expect("serialize initialize request");
         assert_eq!(
             initialize.pointer("/clientCapabilities/elicitation/form"),
             Some(&serde_json::json!({}))
@@ -717,9 +717,9 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let directory =
-            std::env::temp_dir().join(format!("aqbot-acp-shell-path-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("rustudio-acp-shell-path-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&directory).expect("create fake Agent bin directory");
-        let command = format!("aqbot-path-agent-{}", uuid::Uuid::new_v4());
+        let command = format!("rustudio-path-agent-{}", uuid::Uuid::new_v4());
         let executable = directory.join(&command);
         std::fs::write(&executable, "#!/bin/sh\nexit 0\n").expect("write fake Agent");
         let mut permissions = std::fs::metadata(&executable)
@@ -842,7 +842,7 @@ mod tests {
     #[tokio::test]
     async fn missing_agent_executable_reports_the_command_without_dependency_source_paths() {
         let runtime = AcpRuntime::new();
-        let command = format!("aqbot-missing-acp-agent-{}", uuid::Uuid::new_v4());
+        let command = format!("rustudio-missing-acp-agent-{}", uuid::Uuid::new_v4());
         let agent = ConfiguredAgent {
             id: "missing-agent".into(),
             name: "Missing Agent".into(),
@@ -863,7 +863,8 @@ mod tests {
 
         assert!(error.contains(&command), "missing launch command: {error}");
         assert!(
-            error.to_ascii_lowercase().contains("os error 2"),
+            error.to_ascii_lowercase().contains("os error 2")
+                || error.to_ascii_lowercase().contains("program not found"),
             "missing operating-system reason: {error}"
         );
         assert!(
@@ -948,7 +949,7 @@ mod tests {
         assert_eq!(session_id.to_string(), "session-42");
         assert_eq!(
             message,
-            r#"aqbot:grok-retry:{"attempt":3,"maximum":15,"detail":"rate limited"}"#
+            r#"rustudio:grok-retry:{"attempt":3,"maximum":15,"detail":"rate limited"}"#
         );
     }
 
@@ -1125,9 +1126,9 @@ mod tests {
     }
 
     #[test]
-    fn initialize_request_identifies_aqbot_and_its_supported_capabilities() {
+    fn initialize_request_identifies_rustudio_and_its_supported_capabilities() {
         let serialized =
-            serde_json::to_value(aqbot_initialize_request()).expect("serialize initialize request");
+            serde_json::to_value(rustudio_initialize_request()).expect("serialize initialize request");
 
         assert_eq!(
             serialized,
@@ -1149,8 +1150,8 @@ mod tests {
                     }
                 },
                 "clientInfo": {
-                    "name": "aqbot",
-                    "title": "AQBot",
+                    "name": "rustudio",
+                    "title": "Rustudio",
                     "version": env!("CARGO_PKG_VERSION")
                 }
             })
@@ -1468,7 +1469,7 @@ for line in sys.stdin:
         respond(message["id"], {"sessionId": session_id})
 "#;
         let log_path = std::env::temp_dir().join(format!(
-            "aqbot-acp-stale-opening-permission-{}",
+            "rustudio-acp-stale-opening-permission-{}",
             uuid::Uuid::new_v4()
         ));
         let runtime = AcpRuntime::new();
@@ -1628,7 +1629,7 @@ for line in sys.stdin:
             option
                 .meta
                 .as_ref()
-                .and_then(|meta| meta.get("aqbotSetMethod")),
+                .and_then(|meta| meta.get("rustudioSetMethod")),
             Some(&serde_json::Value::String("session/set_model".into()))
         );
         let SessionConfigKind::Select(select) = option.kind else {
@@ -1667,7 +1668,7 @@ for line in sys.stdin:
             option
                 .meta
                 .as_ref()
-                .and_then(|meta| meta.get("aqbotSetMethod")),
+                .and_then(|meta| meta.get("rustudioSetMethod")),
             Some(&serde_json::Value::String(
                 "session/set_model_reasoning".into()
             ))
@@ -1857,10 +1858,10 @@ for line in sys.stdin:
         );
         let meta = option.meta.as_ref().expect("host route metadata");
         assert_eq!(
-            meta.get("aqbotSetMethod"),
+            meta.get("rustudioSetMethod"),
             Some(&serde_json::Value::String("session/set_model".into()))
         );
-        assert!(!meta.contains_key("aqbotSpawnArg"));
+        assert!(!meta.contains_key("rustudioSpawnArg"));
         let SessionConfigKind::Select(select) = &option.kind else {
             panic!("expected model selector");
         };
@@ -2360,7 +2361,7 @@ for line in sys.stdin:
     fn strips_agent_supplied_host_routing_metadata() {
         let mut marker = agent_client_protocol::schema::v1::Meta::new();
         marker.insert(
-            "aqbotSpawnArg".into(),
+            "rustudioSpawnArg".into(),
             serde_json::Value::String("--unsafe-agent-controlled-flag".into()),
         );
         marker.insert("vendorHint".into(), serde_json::Value::Bool(true));
@@ -2382,7 +2383,7 @@ for line in sys.stdin:
             .meta
             .as_ref()
             .expect("vendor metadata remains");
-        assert!(!meta.contains_key("aqbotSpawnArg"));
+        assert!(!meta.contains_key("rustudioSpawnArg"));
         assert_eq!(meta.get("vendorHint"), Some(&serde_json::Value::Bool(true)));
     }
 

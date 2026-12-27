@@ -6,7 +6,7 @@
 //! while the pointer is still over that application, and only when the user's
 //! app filter allows the toolbar there.
 
-use aqbot_core::types::SelectionToolbarSettings;
+use rustudio_core::types::SelectionToolbarSettings;
 
 /// Pointer travel (in physical pixels) that turns a press into a drag-select.
 pub(super) const SELECTION_GESTURE_DISTANCE_THRESHOLD: f64 = 4.0;
@@ -279,7 +279,7 @@ mod tests {
         ClipboardFallbackCandidate, ClipboardFallbackDecision, DoubleClickLimits, GesturePoint,
         PreservedFormatSelector, SelectionGestureTracker, SELECTION_GESTURE_DISTANCE_THRESHOLD,
     };
-    use aqbot_core::types::{
+    use rustudio_core::types::{
         SelectionToolbarAppEntry, SelectionToolbarAppFilterMode, SelectionToolbarSettings,
     };
 

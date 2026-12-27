@@ -1,10 +1,10 @@
 # 제공업체 설정
 
-AQBot은 동시에 여러 AI 제공업체에 연결할 수 있습니다. 각 제공업체는 자체 API 키, 모델 목록, 매개변수 기본값을 갖습니다.
+Rustudio은 동시에 여러 AI 제공업체에 연결할 수 있습니다. 각 제공업체는 자체 API 키, 모델 목록, 매개변수 기본값을 갖습니다.
 
 ## 지원되는 제공업체
 
-AQBot은 다음 제공업체를 최우선으로 지원합니다. OpenAI 호환 API를 공개하는 모든 서비스도 즉시 사용 가능합니다.
+Rustudio은 다음 제공업체를 최우선으로 지원합니다. OpenAI 호환 API를 공개하는 모든 서비스도 즉시 사용 가능합니다.
 
 | 제공업체 | 모델 예시 |
 |---------|---------|
@@ -42,46 +42,46 @@ AQBot은 다음 제공업체를 최우선으로 지원합니다. OpenAI 호환 A
 
 ## 웹사이트 링크에서 가져오기
 
-제공업체 웹사이트, 릴레이 서비스 대시보드, 프라이빗 모델 플랫폼, 로컬 게이트웨이 관리 페이지는 **AQBot에서 열기** 링크를 제공할 수 있습니다. 사용자가 클릭하면 브라우저가 AQBot 데스크톱 앱을 열고, AQBot은 **설정 → 제공업체**로 이동해 확인 대화상자를 표시합니다. 가져오기는 사용자가 확인한 뒤에만 실행됩니다.
+제공업체 웹사이트, 릴레이 서비스 대시보드, 프라이빗 모델 플랫폼, 로컬 게이트웨이 관리 페이지는 **Rustudio에서 열기** 링크를 제공할 수 있습니다. 사용자가 클릭하면 브라우저가 Rustudio 데스크톱 앱을 열고, Rustudio은 **설정 → 제공업체**로 이동해 확인 대화상자를 표시합니다. 가져오기는 사용자가 확인한 뒤에만 실행됩니다.
 
 ### 사용자 흐름
 
-1. 제공업체 링크 가져오기를 지원하는 AQBot 버전을 설치하고 엽니다.
-2. 브라우저에서 제공업체가 제공한 **AQBot에서 열기** 링크를 클릭합니다.
-3. AQBot 확인 대화상자에서 제공업체 이름, Base URL, 제공업체 유형, API 키 접두사를 확인합니다.
-4. AQBot은 같은 **Base URL + 유형**의 기존 제공업체를 재사용합니다. 없으면 새 제공업체를 만들고, API 키가 아직 없을 때만 추가합니다.
+1. 제공업체 링크 가져오기를 지원하는 Rustudio 버전을 설치하고 엽니다.
+2. 브라우저에서 제공업체가 제공한 **Rustudio에서 열기** 링크를 클릭합니다.
+3. Rustudio 확인 대화상자에서 제공업체 이름, Base URL, 제공업체 유형, API 키 접두사를 확인합니다.
+4. Rustudio은 같은 **Base URL + 유형**의 기존 제공업체를 재사용합니다. 없으면 새 제공업체를 만들고, API 키가 아직 없을 때만 추가합니다.
 
-AQBot은 API 키를 자동으로 검증하거나 모델 목록을 자동으로 가져오지 않습니다. 가져온 뒤 **모델 가져오기**를 클릭하거나 모델 ID를 수동으로 추가하세요.
+Rustudio은 API 키를 자동으로 검증하거나 모델 목록을 자동으로 가져오지 않습니다. 가져온 뒤 **모델 가져오기**를 클릭하거나 모델 ID를 수동으로 추가하세요.
 
 ### 링크 형식
 
 ```text
-aqbot://providers?name=<name>&baseurl=<base-url>&apikey=<api-key>&type=<provider-type>
+rustudio://providers?name=<name>&baseurl=<base-url>&apikey=<api-key>&type=<provider-type>
 ```
 
 예:
 
 ```text
-aqbot://providers?name=OpenAI&baseurl=https%3A%2F%2Fapi.openai.com&apikey=sk-xxx&type=openai
+rustudio://providers?name=OpenAI&baseurl=https%3A%2F%2Fapi.openai.com&apikey=sk-xxx&type=openai
 ```
 
 ### 매개변수
 
 | 매개변수 | 필수 | 설명 |
 |----------|------|------|
-| `name` | 예 | AQBot에 표시할 이름. 예: `OpenAI`, `My Relay` |
+| `name` | 예 | Rustudio에 표시할 이름. 예: `OpenAI`, `My Relay` |
 | `baseurl` | 예 | URL 인코딩된 Base URL. `http` / `https`만 허용되며 query와 hash는 거부됩니다. |
-| `apikey` | 예 | AQBot에 저장할 API 키. 확인 대화상자에는 접두사만 표시됩니다. |
+| `apikey` | 예 | Rustudio에 저장할 API 키. 확인 대화상자에는 접두사만 표시됩니다. |
 | `type` | 예 | 제공업체 유형. 허용 값: `openai`, `openai_responses`, `anthropic`, `gemini`, `custom`. |
 
-`baseurl`은 AQBot의 기존 강제 접미사도 사용할 수 있습니다(예: `https://example.com!`). 링크로 가져올 때는 `api_path`가 설정되지 않으며, 선택한 제공업체 유형의 기본 경로가 계속 사용됩니다.
+`baseurl`은 Rustudio의 기존 강제 접미사도 사용할 수 있습니다(예: `https://example.com!`). 링크로 가져올 때는 `api_path`가 설정되지 않으며, 선택한 제공업체 유형의 기본 경로가 계속 사용됩니다.
 
 ### 웹사이트 설정
 
 모든 동적 값은 `encodeURIComponent` 또는 `URLSearchParams`로 인코딩하세요:
 
 ```html
-<a id="open-aqbot" href="#">AQBot에서 열기</a>
+<a id="open-rustudio" href="#">Rustudio에서 열기</a>
 
 <script>
   const provider = {
@@ -98,7 +98,7 @@ aqbot://providers?name=OpenAI&baseurl=https%3A%2F%2Fapi.openai.com&apikey=sk-xxx
     type: provider.type,
   });
 
-  document.getElementById('open-aqbot').href = `aqbot://providers?${params.toString()}`;
+  document.getElementById('open-rustudio').href = `rustudio://providers?${params.toString()}`;
 </script>
 ```
 
@@ -109,22 +109,22 @@ URL에 포함된 API 키는 브라우저 기록, 로그, 확장 프로그램, �
 :::
 
 ::: tip 테스트
-`aqbot://`는 설치된 데스크톱 앱이 시스템에 등록하는 사용자 지정 프로토콜입니다. 웹사이트나 Vite 개발 서버만 실행해서는 등록되지 않습니다. 클릭해도 AQBot이 열리지 않으면 최신 AQBot 데스크톱 앱을 먼저 설치하거나 다시 빌드하세요.
+`rustudio://`는 설치된 데스크톱 앱이 시스템에 등록하는 사용자 지정 프로토콜입니다. 웹사이트나 Vite 개발 서버만 실행해서는 등록되지 않습니다. 클릭해도 Rustudio이 열리지 않으면 최신 Rustudio 데스크톱 앱을 먼저 설치하거나 다시 빌드하세요.
 :::
 
 ---
 
 ## CC Switch에서 가져오기
 
-Settings -> Providers에서 CC Switch provider configurations를 스캔할 수 있습니다. 후보를 검토하고 importable rows를 선택하면 providers, Base URLs, API keys, model lists를 AQBot으로 가져옵니다. OAuth-only entries나 reusable keys가 없는 항목은 이유와 함께 건너뜁니다.
+Settings -> Providers에서 CC Switch provider configurations를 스캔할 수 있습니다. 후보를 검토하고 importable rows를 선택하면 providers, Base URLs, API keys, model lists를 Rustudio으로 가져옵니다. OAuth-only entries나 reusable keys가 없는 항목은 이유와 함께 건너뜁니다.
 
 ## 고급 모델 요청 본문
 
-각 모델은 extra_body JSON object를 정의할 수 있으며 OpenAI-compatible Chat Completions requests에 flatten되어 추가됩니다. enable_thinking 같은 vendor-specific options에 유용합니다. AQBot은 JSON을 검증하고 model, messages, stream, tools, base sampling fields 덮어쓰기를 차단합니다.
+각 모델은 extra_body JSON object를 정의할 수 있으며 OpenAI-compatible Chat Completions requests에 flatten되어 추가됩니다. enable_thinking 같은 vendor-specific options에 유용합니다. Rustudio은 JSON을 검증하고 model, messages, stream, tools, base sampling fields 덮어쓰기를 차단합니다.
 
 ## 멀티 키 로테이션
 
-AQBot은 부하 분산과 속도 제한 회피를 위해 제공업체별로 여러 API 키를 지원합니다.
+Rustudio은 부하 분산과 속도 제한 회피를 위해 제공업체별로 여러 API 키를 지원합니다.
 
 ### 키 추가
 
@@ -132,7 +132,7 @@ AQBot은 부하 분산과 속도 제한 회피를 위해 제공업체별로 여�
 
 ### 로테이션 작동 방식
 
-AQBot은 라운드 로빈 인덱스를 사용하여 활성화된 키를 자동으로 로테이션합니다. 요청이 완료되면 로테이션 인덱스가 다음 키로 진행됩니다. 키가 비활성화되거나 검증에 실패하면 건너뜁니다.
+Rustudio은 라운드 로빈 인덱스를 사용하여 활성화된 키를 자동으로 로테이션합니다. 요청이 완료되면 로테이션 인덱스가 다음 키로 진행됩니다. 키가 비활성화되거나 검증에 실패하면 건너뜁니다.
 
 ### 키 검증
 
@@ -164,18 +164,18 @@ API에서 반환되지 않는 모델(예: 파인튜닝된 모델이나 새 릴�
 
 ### 모델 능력
 
-AQBot은 모델별로 **비전**, **함수 호출**, **추론** 등의 능력을 추적하고 태그로 표시합니다. 이러한 능력은 대화 중에 사용 가능한 기능에 영향을 미칩니다.
+Rustudio은 모델별로 **비전**, **함수 호출**, **추론** 등의 능력을 추적하고 태그로 표시합니다. 이러한 능력은 대화 중에 사용 가능한 기능에 영향을 미칩니다.
 
 ---
 
 ## 사용자 지정 및 로컬 엔드포인트
 
-AQBot은 OpenAI 채팅 완성 API를 구현하는 모든 엔드포인트와 작동합니다.
+Rustudio은 OpenAI 채팅 완성 API를 구현하는 모든 엔드포인트와 작동합니다.
 
 ### Ollama (로컬 모델)
 
 1. [Ollama](https://ollama.com/)를 설치하고 시작합니다.
-2. AQBot에서 유형 **OpenAI**로 새 제공업체를 만듭니다.
+2. Rustudio에서 유형 **OpenAI**로 새 제공업체를 만듭니다.
 3. **Base URL**을 `http://localhost:11434`로 설정합니다.
 4. **모델 가져오기**를 클릭하여 로컬에 다운로드한 모델을 검색합니다.
 
@@ -197,7 +197,7 @@ AQBot은 OpenAI 채팅 완성 API를 구현하는 모든 엔드포인트와 작�
 
 ### 주제 명명 모델
 
-AQBot은 각 대화의 제목을 자동으로 생성할 수 있습니다. 기본 모델 설정에서 제목 생성의 비용과 지연을 절약하기 위해 주제 명명 전용 경량 모델을 할당할 수 있습니다. 제목 생성을 위한 사용자 지정 프롬프트와 컨텍스트 창 크기를 구성할 수 있습니다.
+Rustudio은 각 대화의 제목을 자동으로 생성할 수 있습니다. 기본 모델 설정에서 제목 생성의 비용과 지연을 절약하기 위해 주제 명명 전용 경량 모델을 할당할 수 있습니다. 제목 생성을 위한 사용자 지정 프롬프트와 컨텍스트 창 크기를 구성할 수 있습니다.
 
 ---
 

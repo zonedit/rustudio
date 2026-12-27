@@ -86,9 +86,9 @@ fn require_window_presentation(
     minimized: Result<bool, String>,
 ) -> Result<bool, String> {
     let visible = visibility
-        .map_err(|error| format!("Could not verify AQBot main window visibility: {error}"))?;
+        .map_err(|error| format!("Could not verify Rustudio main window visibility: {error}"))?;
     let minimized = minimized
-        .map_err(|error| format!("Could not verify AQBot main window minimization: {error}"))?;
+        .map_err(|error| format!("Could not verify Rustudio main window minimization: {error}"))?;
     let matches = match mode {
         StartupWindowMode::Hidden => !visible,
         StartupWindowMode::Visible => visible,
@@ -99,7 +99,7 @@ fn require_window_presentation(
     if matches {
         Ok(visible)
     } else {
-        Err(format!("AQBot main window does not match {mode:?} startup presentation: visible={visible}, minimized={minimized}"))
+        Err(format!("Rustudio main window does not match {mode:?} startup presentation: visible={visible}, minimized={minimized}"))
     }
 }
 

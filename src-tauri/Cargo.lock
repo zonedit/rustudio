@@ -249,226 +249,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "aqbot"
-version = "0.0.1"
-dependencies = [
- "aqbot-acp-client",
- "aqbot-agent",
- "aqbot-core",
- "aqbot-gateway",
- "aqbot-process",
- "aqbot-providers",
- "async-trait",
- "atspi",
- "axuielement",
- "base64 0.22.1",
- "block2 0.6.2",
- "chrono",
- "core-foundation 0.10.1",
- "core-foundation-sys",
- "core-graphics 0.25.0",
- "csv",
- "dirs 5.0.1",
- "flate2",
- "font-kit",
- "futures",
- "hex",
- "image",
- "ndarray",
- "objc2 0.6.4",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "open",
- "open-agent-sdk",
- "ort",
- "plist",
- "rcgen",
- "reqwest 0.12.28",
- "rustls 0.23.37",
- "sea-orm",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tar",
- "tauri",
- "tauri-build",
- "tauri-nspanel",
- "tauri-plugin-autostart",
- "tauri-plugin-clipboard-manager",
- "tauri-plugin-deep-link",
- "tauri-plugin-dialog",
- "tauri-plugin-fs",
- "tauri-plugin-global-shortcut",
- "tauri-plugin-mcp-bridge",
- "tauri-plugin-opener",
- "tauri-plugin-process",
- "tauri-plugin-single-instance",
- "tauri-plugin-updater",
- "tempfile",
- "tokenizers",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "uiautomation",
- "urlencoding",
- "uuid",
- "webkit2gtk",
- "windows 0.62.2",
- "windows-sys 0.59.0",
- "x11rb",
- "zip 2.4.2",
-]
-
-[[package]]
-name = "aqbot-acp-client"
-version = "0.1.0"
-dependencies = [
- "agent-client-protocol",
- "anyhow",
- "aqbot-process",
- "async-trait",
- "chrono",
- "dirs 5.0.1",
- "futures",
- "indexmap 2.13.0",
- "regex",
- "reqwest 0.12.28",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "system-configuration",
- "tempfile",
- "thiserror 2.0.18",
- "tokio",
- "toml 0.8.2",
- "tracing",
- "url",
- "uuid",
- "windows-sys 0.59.0",
-]
-
-[[package]]
-name = "aqbot-agent"
-version = "0.1.0"
-dependencies = [
- "aqbot-core",
- "aqbot-providers",
- "async-trait",
- "futures",
- "open-agent-sdk",
- "serde",
- "serde_json",
- "tauri",
- "tempfile",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "aqbot-core"
-version = "0.0.1"
-dependencies = [
- "aes-gcm",
- "anyhow",
- "aqbot-migration",
- "aqbot-process",
- "async-trait",
- "aws-config",
- "aws-credential-types",
- "aws-sdk-s3",
- "base64 0.22.1",
- "chrono",
- "dirs 5.0.1",
- "futures",
- "gethostname",
- "hex",
- "libsqlite3-sys",
- "litchi",
- "pdf-extract",
- "regex",
- "reqwest 0.13.2",
- "rmcp",
- "sea-orm",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "sqlite-vec",
- "tempfile",
- "thiserror 2.0.18",
- "tokio",
- "tokio-util",
- "toml_edit 0.22.27",
- "tracing",
- "unicode-normalization",
- "urlencoding",
- "uuid",
- "zip 2.4.2",
-]
-
-[[package]]
-name = "aqbot-gateway"
-version = "0.0.1"
-dependencies = [
- "aqbot-core",
- "aqbot-providers",
- "async-trait",
- "axum",
- "axum-server",
- "futures",
- "reqwest 0.12.28",
- "sea-orm",
- "serde",
- "serde_json",
- "tokio",
- "tokio-stream",
- "tower",
- "tower-http",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "aqbot-migration"
-version = "0.0.1"
-dependencies = [
- "async-trait",
- "sea-orm-migration",
- "tokio",
-]
-
-[[package]]
-name = "aqbot-process"
-version = "0.1.0"
-dependencies = [
- "tempfile",
- "tokio",
-]
-
-[[package]]
-name = "aqbot-providers"
-version = "0.0.1"
-dependencies = [
- "aqbot-core",
- "async-trait",
- "aws-config",
- "aws-credential-types",
- "aws-sdk-bedrock",
- "aws-sdk-bedrockruntime",
- "aws-smithy-http-client",
- "aws-smithy-types",
- "base64 0.22.1",
- "futures",
- "image",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "tokio",
- "tokio-tungstenite 0.26.2",
- "tracing",
-]
-
-[[package]]
 name = "arbitrary"
 version = "1.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7288,6 +7068,226 @@ dependencies = [
  "ring",
  "rustls-pki-types",
  "untrusted",
+]
+
+[[package]]
+name = "rustudio"
+version = "0.0.1"
+dependencies = [
+ "async-trait",
+ "atspi",
+ "axuielement",
+ "base64 0.22.1",
+ "block2 0.6.2",
+ "chrono",
+ "core-foundation 0.10.1",
+ "core-foundation-sys",
+ "core-graphics 0.25.0",
+ "csv",
+ "dirs 5.0.1",
+ "flate2",
+ "font-kit",
+ "futures",
+ "hex",
+ "image",
+ "ndarray",
+ "objc2 0.6.4",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "open",
+ "open-agent-sdk",
+ "ort",
+ "plist",
+ "rcgen",
+ "reqwest 0.12.28",
+ "rustls 0.23.37",
+ "rustudio-acp-client",
+ "rustudio-agent",
+ "rustudio-core",
+ "rustudio-gateway",
+ "rustudio-process",
+ "rustudio-providers",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tar",
+ "tauri",
+ "tauri-build",
+ "tauri-nspanel",
+ "tauri-plugin-autostart",
+ "tauri-plugin-clipboard-manager",
+ "tauri-plugin-deep-link",
+ "tauri-plugin-dialog",
+ "tauri-plugin-fs",
+ "tauri-plugin-global-shortcut",
+ "tauri-plugin-mcp-bridge",
+ "tauri-plugin-opener",
+ "tauri-plugin-process",
+ "tauri-plugin-single-instance",
+ "tauri-plugin-updater",
+ "tempfile",
+ "tokenizers",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "uiautomation",
+ "urlencoding",
+ "uuid",
+ "webkit2gtk",
+ "windows 0.62.2",
+ "windows-sys 0.59.0",
+ "x11rb",
+ "zip 2.4.2",
+]
+
+[[package]]
+name = "rustudio-acp-client"
+version = "0.1.0"
+dependencies = [
+ "agent-client-protocol",
+ "anyhow",
+ "async-trait",
+ "chrono",
+ "dirs 5.0.1",
+ "futures",
+ "indexmap 2.13.0",
+ "regex",
+ "reqwest 0.12.28",
+ "rustudio-process",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "system-configuration",
+ "tempfile",
+ "thiserror 2.0.18",
+ "tokio",
+ "toml 0.8.2",
+ "tracing",
+ "url",
+ "uuid",
+ "windows-sys 0.59.0",
+]
+
+[[package]]
+name = "rustudio-agent"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "futures",
+ "open-agent-sdk",
+ "rustudio-core",
+ "rustudio-providers",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tempfile",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "rustudio-core"
+version = "0.0.1"
+dependencies = [
+ "aes-gcm",
+ "anyhow",
+ "async-trait",
+ "aws-config",
+ "aws-credential-types",
+ "aws-sdk-s3",
+ "base64 0.22.1",
+ "chrono",
+ "dirs 5.0.1",
+ "futures",
+ "gethostname",
+ "hex",
+ "libsqlite3-sys",
+ "litchi",
+ "pdf-extract",
+ "regex",
+ "reqwest 0.13.2",
+ "rmcp",
+ "rustudio-migration",
+ "rustudio-process",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sqlite-vec",
+ "tempfile",
+ "thiserror 2.0.18",
+ "tokio",
+ "tokio-util",
+ "toml_edit 0.22.27",
+ "tracing",
+ "unicode-normalization",
+ "urlencoding",
+ "uuid",
+ "zip 2.4.2",
+]
+
+[[package]]
+name = "rustudio-gateway"
+version = "0.0.1"
+dependencies = [
+ "async-trait",
+ "axum",
+ "axum-server",
+ "futures",
+ "reqwest 0.12.28",
+ "rustudio-core",
+ "rustudio-providers",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tokio-stream",
+ "tower",
+ "tower-http",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "rustudio-migration"
+version = "0.0.1"
+dependencies = [
+ "async-trait",
+ "sea-orm-migration",
+ "tokio",
+]
+
+[[package]]
+name = "rustudio-process"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "rustudio-providers"
+version = "0.0.1"
+dependencies = [
+ "async-trait",
+ "aws-config",
+ "aws-credential-types",
+ "aws-sdk-bedrock",
+ "aws-sdk-bedrockruntime",
+ "aws-smithy-http-client",
+ "aws-smithy-types",
+ "base64 0.22.1",
+ "futures",
+ "image",
+ "reqwest 0.12.28",
+ "rustudio-core",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tokio-tungstenite 0.26.2",
+ "tracing",
 ]
 
 [[package]]

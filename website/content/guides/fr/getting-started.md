@@ -2,54 +2,54 @@
 
 ## Installation
 
-Téléchargez le dernier installateur depuis la [page de téléchargement](/fr/download) ou [GitHub Releases](https://github.com/AQBot-Desktop/AQBot/releases).
+Rustudio · Pre-release
 
 ### macOS
 
 | Puce | Fichier |
 |------|---------|
-| Apple Silicon (M1 / M2 / M3 / M4) | `AQBot_x.x.x_aarch64.dmg` |
-| Intel | `AQBot_x.x.x_x64.dmg` |
+| Apple Silicon (M1 / M2 / M3 / M4) | `Rustudio_x.x.x_aarch64.dmg` |
+| Intel | `Rustudio_x.x.x_x64.dmg` |
 
-1. Ouvrez le `.dmg` et faites glisser **AQBot** dans le dossier **Applications**.
-2. Lancez AQBot depuis le dossier **Applications**.
+1. Ouvrez le `.dmg` et faites glisser **Rustudio** dans le dossier **Applications**.
+2. Lancez Rustudio depuis le dossier **Applications**.
 
 ::: tip Signé et notarié
-AQBot pour macOS est signé avec un certificat Apple Developer ID et notarié par Apple : il s'ouvre directement, sans modifier les réglages de Gatekeeper.
+Rustudio pour macOS est signé avec un certificat Apple Developer ID et notarié par Apple : il s'ouvre directement, sans modifier les réglages de Gatekeeper.
 
-Pour utiliser la barre d'outils de sélection de texte, activez aussi AQBot dans **Réglages Système → Confidentialité et sécurité → Accessibilité** lorsque l'app vous y invite. Si la barre d'outils ne fonctionne plus après une mise à jour depuis une ancienne version, supprimez l'ancienne entrée AQBot de cette liste et accordez de nouveau l'autorisation.
+Pour utiliser la barre d'outils de sélection de texte, activez aussi Rustudio dans **Réglages Système → Confidentialité et sécurité → Accessibilité** lorsque l'app vous y invite. Si la barre d'outils ne fonctionne plus après une mise à jour depuis une ancienne version, supprimez l'ancienne entrée Rustudio de cette liste et accordez de nouveau l'autorisation.
 :::
 
 ### Windows
 
 | Architecture | Fichier |
 |-------------|---------|
-| x64 (la plupart des PC) | `AQBot_x.x.x_x64-setup.exe` |
-| ARM64 | `AQBot_x.x.x_arm64-setup.exe` |
+| x64 (la plupart des PC) | `Rustudio_x.x.x_x64-setup.exe` |
+| ARM64 | `Rustudio_x.x.x_arm64-setup.exe` |
 
-Exécutez l'installateur et suivez l'assistant. Lancez AQBot depuis le menu Démarrer ou le raccourci bureau.
+Exécutez l'installateur et suivez l'assistant. Lancez Rustudio depuis le menu Démarrer ou le raccourci bureau.
 
 ### Linux
 
 | Format | Architecture | Fichier |
 |--------|-------------|---------|
-| Debian / Ubuntu | x64 | `AQBot_x.x.x_amd64.deb` |
-| Debian / Ubuntu | ARM64 | `AQBot_x.x.x_arm64.deb` |
-| Fedora / openSUSE | x64 | `AQBot_x.x.x_x86_64.rpm` |
-| Fedora / openSUSE | ARM64 | `AQBot_x.x.x_aarch64.rpm` |
-| Toute distro | x64 | `AQBot_x.x.x_amd64.AppImage` |
-| Toute distro | ARM64 | `AQBot_x.x.x_aarch64.AppImage` |
+| Debian / Ubuntu | x64 | `Rustudio_x.x.x_amd64.deb` |
+| Debian / Ubuntu | ARM64 | `Rustudio_x.x.x_arm64.deb` |
+| Fedora / openSUSE | x64 | `Rustudio_x.x.x_x86_64.rpm` |
+| Fedora / openSUSE | ARM64 | `Rustudio_x.x.x_aarch64.rpm` |
+| Toute distro | x64 | `Rustudio_x.x.x_amd64.AppImage` |
+| Toute distro | ARM64 | `Rustudio_x.x.x_aarch64.AppImage` |
 
 ```bash
 # Debian / Ubuntu
-sudo dpkg -i AQBot_x.x.x_amd64.deb
+sudo dpkg -i Rustudio_x.x.x_amd64.deb
 
 # Fedora / openSUSE
-sudo rpm -i AQBot_x.x.x_x86_64.rpm
+sudo rpm -i Rustudio_x.x.x_x86_64.rpm
 
 # AppImage (toute distro)
-chmod +x AQBot_x.x.x_amd64.AppImage
-./AQBot_x.x.x_amd64.AppImage
+chmod +x Rustudio_x.x.x_amd64.AppImage
+./Rustudio_x.x.x_amd64.AppImage
 ```
 
 ---
@@ -58,7 +58,7 @@ chmod +x AQBot_x.x.x_amd64.AppImage
 
 ### 1. Ouvrir les paramètres
 
-Lancez AQBot et cliquez sur l'**icône d'engrenage** en bas de la barre latérale, ou appuyez sur <kbd>Cmd/Ctrl</kbd>+<kbd>,</kbd>.
+Lancez Rustudio et cliquez sur l'**icône d'engrenage** en bas de la barre latérale, ou appuyez sur <kbd>Cmd/Ctrl</kbd>+<kbd>,</kbd>.
 
 ### 2. Ajouter un fournisseur
 
@@ -88,7 +88,7 @@ Allez dans **Paramètres → Modèle par défaut** et choisissez le fournisseur 
 1. Cliquez sur **Nouveau chat** dans la barre latérale (ou appuyez sur <kbd>Cmd/Ctrl</kbd>+<kbd>N</kbd>).
 2. Sélectionnez un modèle depuis le sélecteur de modèles en haut du chat.
 3. Tapez un message et appuyez sur <kbd>Entrée</kbd>.
-4. AQBot diffuse la réponse en temps réel. Les modèles qui supportent les blocs de réflexion (ex. Claude, DeepSeek R1) affichent le processus de raisonnement dans une section repliable.
+4. Rustudio diffuse la réponse en temps réel. Les modèles qui supportent les blocs de réflexion (ex. Claude, DeepSeek R1) affichent le processus de raisonnement dans une section repliable.
 
 ---
 
@@ -112,12 +112,12 @@ Voici les raccourcis clavier par défaut. Tous les raccourcis peuvent être pers
 
 ### Répertoires de données
 
-AQBot stocke les données dans deux emplacements :
+Rustudio stocke les données dans deux emplacements :
 
 | Chemin | Contenu |
 |--------|---------|
-| `~/.aqbot/` | État de l'application — base de données, clés de chiffrement, base vectorielle, certificats SSL |
-| `~/Documents/aqbot/` | Fichiers utilisateur — images, documents, sauvegardes |
+| `~/.rustudio/` | État de l'application — base de données, clés de chiffrement, base vectorielle, certificats SSL |
+| `~/Documents/rustudio/` | Fichiers utilisateur — images, documents, sauvegardes |
 
 ### Sauvegarde automatique
 

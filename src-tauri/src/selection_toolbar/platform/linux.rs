@@ -1,6 +1,6 @@
 use std::{thread, time::Instant};
 
-use aqbot_core::types::SelectionToolbarSettings;
+use rustudio_core::types::SelectionToolbarSettings;
 use atspi::{
     events::{
         focus::FocusEvent,

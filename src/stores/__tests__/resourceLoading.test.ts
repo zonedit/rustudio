@@ -232,7 +232,7 @@ describe('light module resource loading', () => {
     const disabledSkill = {
       name: 'demo',
       description: 'Demo skill',
-      source: 'aqbot' as const,
+      source: 'rustudio' as const,
       sourcePath: '/skills/demo',
       enabled: false,
       hasUpdate: false,

@@ -10,8 +10,8 @@ import {
 } from '@/lib/systemFonts';
 import type { FontSmoothing } from '@/types';
 
-const UI_FONT_FACE_STYLE_ID = 'aqbot-ui-font-faces';
-const CHAT_FONT_FACE_STYLE_ID = 'aqbot-chat-font-faces';
+const UI_FONT_FACE_STYLE_ID = 'rustudio-ui-font-faces';
+const CHAT_FONT_FACE_STYLE_ID = 'rustudio-chat-font-faces';
 
 export interface ApplyAppFontsInput {
   fontFamily: string;

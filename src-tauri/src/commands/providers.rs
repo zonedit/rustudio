@@ -1,6 +1,6 @@
 use crate::AppState;
-use aqbot_core::repo::provider_import::{ProviderImportBatchResult, ProviderImportCandidate};
-use aqbot_core::types::*;
+use rustudio_core::repo::provider_import::{ProviderImportBatchResult, ProviderImportCandidate};
+use rustudio_core::types::*;
 use std::collections::{BTreeMap, BTreeSet};
 use tauri::State;
 
@@ -31,7 +31,7 @@ async fn load_model_catalog(
         return state.model_catalog.load_builtin();
     }
     let proxy = ProviderProxyConfig::resolve(&None, settings);
-    match aqbot_providers::build_http_client(proxy.as_ref()) {
+    match rustudio_providers::build_http_client(proxy.as_ref()) {
         Ok(client) => state.model_catalog.load_online(&client, now).await,
         Err(error) => {
             state
@@ -44,7 +44,7 @@ async fn load_model_catalog(
 
 #[tauri::command]
 pub async fn list_providers(state: State<'_, AppState>) -> Result<Vec<ProviderConfig>, String> {
-    aqbot_core::repo::provider::list_providers_merged(&state.sea_db)
+    rustudio_core::repo::provider::list_providers_merged(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
 }
@@ -54,7 +54,7 @@ pub async fn create_provider(
     state: State<'_, AppState>,
     input: CreateProviderInput,
 ) -> Result<ProviderConfig, String> {
-    aqbot_core::repo::provider::create_provider(&state.sea_db, input)
+    rustudio_core::repo::provider::create_provider(&state.sea_db, input)
         .await
         .map_err(|e| e.to_string())
 }
@@ -64,7 +64,7 @@ pub async fn import_provider_from_deep_link(
     state: State<'_, AppState>,
     input: DeepLinkProviderImportInput,
 ) -> Result<DeepLinkProviderImportResult, String> {
-    aqbot_core::repo::provider::import_provider_from_deep_link(
+    rustudio_core::repo::provider::import_provider_from_deep_link(
         &state.sea_db,
         &state.master_key,
         input,
@@ -77,7 +77,7 @@ pub async fn import_provider_from_deep_link(
 pub async fn scan_cc_switch_provider_imports(
     state: State<'_, AppState>,
 ) -> Result<Vec<ProviderImportCandidate>, String> {
-    aqbot_core::repo::provider_import::scan_cc_switch_provider_imports(
+    rustudio_core::repo::provider_import::scan_cc_switch_provider_imports(
         &state.sea_db,
         &state.master_key,
     )
@@ -91,7 +91,7 @@ pub async fn import_cc_switch_provider_configs(
     candidate_ids: Vec<String>,
 ) -> Result<ProviderImportBatchResult, String> {
     let before = provider_model_inventory(state.inner()).await?;
-    let result = aqbot_core::repo::provider_import::import_cc_switch_provider_configs(
+    let result = rustudio_core::repo::provider_import::import_cc_switch_provider_configs(
         &state.sea_db,
         &state.master_key,
         candidate_ids,
@@ -105,7 +105,7 @@ pub async fn import_cc_switch_provider_configs(
 pub(crate) async fn provider_model_inventory(
     state: &AppState,
 ) -> Result<BTreeMap<String, BTreeSet<String>>, String> {
-    let providers = aqbot_core::repo::provider::list_providers_merged(&state.sea_db)
+    let providers = rustudio_core::repo::provider::list_providers_merged(&state.sea_db)
         .await
         .map_err(|error| error.to_string())?;
     Ok(providers
@@ -127,7 +127,7 @@ pub(crate) async fn adapt_imported_models(
     state: &AppState,
     before: &BTreeMap<String, BTreeSet<String>>,
 ) -> Result<(), String> {
-    let settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .unwrap_or_default();
     let catalog = state
@@ -137,7 +137,7 @@ pub(crate) async fn adapt_imported_models(
             chrono::Utc::now().timestamp(),
         )
         .await;
-    let providers = aqbot_core::repo::provider::list_providers_merged(&state.sea_db)
+    let providers = rustudio_core::repo::provider::list_providers_merged(&state.sea_db)
         .await
         .map_err(|error| error.to_string())?;
     for mut provider in providers {
@@ -166,7 +166,7 @@ pub(crate) async fn adapt_imported_models(
             changed = true;
         }
         if changed {
-            aqbot_core::repo::provider::save_models_from_user_selection(
+            rustudio_core::repo::provider::save_models_from_user_selection(
                 &state.sea_db,
                 &provider.id,
                 &provider.models,
@@ -184,10 +184,10 @@ pub async fn update_provider(
     id: String,
     input: UpdateProviderInput,
 ) -> Result<ProviderConfig, String> {
-    let real_id = aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, &id)
+    let real_id = rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, &id)
         .await
         .map_err(|e| e.to_string())?;
-    aqbot_core::repo::provider::update_provider(&state.sea_db, &real_id, input)
+    rustudio_core::repo::provider::update_provider(&state.sea_db, &real_id, input)
         .await
         .map_err(|e| e.to_string())
 }
@@ -198,7 +198,7 @@ pub async fn delete_provider(state: State<'_, AppState>, id: String) -> Result<(
     if id.starts_with("builtin_") {
         return Ok(());
     }
-    aqbot_core::repo::provider::delete_provider(&state.sea_db, &id)
+    rustudio_core::repo::provider::delete_provider(&state.sea_db, &id)
         .await
         .map_err(|e| e.to_string())
 }
@@ -209,10 +209,10 @@ pub async fn toggle_provider(
     id: String,
     enabled: bool,
 ) -> Result<(), String> {
-    let real_id = aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, &id)
+    let real_id = rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, &id)
         .await
         .map_err(|e| e.to_string())?;
-    aqbot_core::repo::provider::toggle_provider(&state.sea_db, &real_id, enabled)
+    rustudio_core::repo::provider::toggle_provider(&state.sea_db, &real_id, enabled)
         .await
         .map_err(|e| e.to_string())
 }
@@ -223,23 +223,23 @@ pub async fn add_provider_key(
     provider_id: String,
     raw_key: String,
 ) -> Result<ProviderKey, String> {
-    let real_id = aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
+    let real_id = rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
         .await
         .map_err(|e| e.to_string())?;
-    let provider = aqbot_core::repo::provider::get_provider(&state.sea_db, &real_id)
+    let provider = rustudio_core::repo::provider::get_provider(&state.sea_db, &real_id)
         .await
         .map_err(|e| e.to_string())?;
     if provider.provider_type == ProviderType::Bedrock {
         return Err("Use AWS credentials for Bedrock providers".into());
     }
     let encrypted =
-        aqbot_core::crypto::encrypt_key(&raw_key, &state.master_key).map_err(|e| e.to_string())?;
+        rustudio_core::crypto::encrypt_key(&raw_key, &state.master_key).map_err(|e| e.to_string())?;
     let prefix = if raw_key.len() >= 8 {
         format!("{}...", &raw_key[..8])
     } else {
         raw_key.clone()
     };
-    aqbot_core::repo::provider::add_provider_key(&state.sea_db, &real_id, &encrypted, &prefix)
+    rustudio_core::repo::provider::add_provider_key(&state.sea_db, &real_id, &encrypted, &prefix)
         .await
         .map_err(|e| e.to_string())
 }
@@ -250,23 +250,23 @@ pub async fn update_provider_key(
     key_id: String,
     raw_key: String,
 ) -> Result<ProviderKey, String> {
-    let key = aqbot_core::repo::provider::get_provider_key(&state.sea_db, &key_id)
+    let key = rustudio_core::repo::provider::get_provider_key(&state.sea_db, &key_id)
         .await
         .map_err(|e| e.to_string())?;
-    let provider = aqbot_core::repo::provider::get_provider(&state.sea_db, &key.provider_id)
+    let provider = rustudio_core::repo::provider::get_provider(&state.sea_db, &key.provider_id)
         .await
         .map_err(|e| e.to_string())?;
     if provider.provider_type == ProviderType::Bedrock {
         return Err("Use AWS credentials for Bedrock providers".into());
     }
     let encrypted =
-        aqbot_core::crypto::encrypt_key(&raw_key, &state.master_key).map_err(|e| e.to_string())?;
+        rustudio_core::crypto::encrypt_key(&raw_key, &state.master_key).map_err(|e| e.to_string())?;
     let prefix = if raw_key.len() >= 8 {
         format!("{}...", &raw_key[..8])
     } else {
         raw_key.clone()
     };
-    aqbot_core::repo::provider::update_provider_key(&state.sea_db, &key_id, &encrypted, &prefix)
+    rustudio_core::repo::provider::update_provider_key(&state.sea_db, &key_id, &encrypted, &prefix)
         .await
         .map_err(|e| e.to_string())
 }
@@ -277,23 +277,23 @@ pub async fn add_bedrock_credentials(
     provider_id: String,
     credentials: BedrockCredentialInput,
 ) -> Result<ProviderKey, String> {
-    let real_id = aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
+    let real_id = rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
         .await
         .map_err(|e| e.to_string())?;
-    let provider = aqbot_core::repo::provider::get_provider(&state.sea_db, &real_id)
+    let provider = rustudio_core::repo::provider::get_provider(&state.sea_db, &real_id)
         .await
         .map_err(|e| e.to_string())?;
     if provider.provider_type != ProviderType::Bedrock {
         return Err("AWS credentials can only be added to Bedrock providers".into());
     }
     let credentials =
-        aqbot_core::bedrock_credentials::normalize(credentials).map_err(|e| e.to_string())?;
+        rustudio_core::bedrock_credentials::normalize(credentials).map_err(|e| e.to_string())?;
     let serialized =
-        aqbot_core::bedrock_credentials::serialize(&credentials).map_err(|e| e.to_string())?;
-    let encrypted = aqbot_core::crypto::encrypt_key(&serialized, &state.master_key)
+        rustudio_core::bedrock_credentials::serialize(&credentials).map_err(|e| e.to_string())?;
+    let encrypted = rustudio_core::crypto::encrypt_key(&serialized, &state.master_key)
         .map_err(|e| e.to_string())?;
-    let prefix = aqbot_core::bedrock_credentials::key_prefix(&credentials.access_key_id);
-    aqbot_core::repo::provider::add_provider_key(&state.sea_db, &real_id, &encrypted, &prefix)
+    let prefix = rustudio_core::bedrock_credentials::key_prefix(&credentials.access_key_id);
+    rustudio_core::repo::provider::add_provider_key(&state.sea_db, &real_id, &encrypted, &prefix)
         .await
         .map_err(|e| e.to_string())
 }
@@ -304,30 +304,30 @@ pub async fn update_bedrock_credentials(
     key_id: String,
     credentials: BedrockCredentialInput,
 ) -> Result<ProviderKey, String> {
-    let key = aqbot_core::repo::provider::get_provider_key(&state.sea_db, &key_id)
+    let key = rustudio_core::repo::provider::get_provider_key(&state.sea_db, &key_id)
         .await
         .map_err(|e| e.to_string())?;
-    let provider = aqbot_core::repo::provider::get_provider(&state.sea_db, &key.provider_id)
+    let provider = rustudio_core::repo::provider::get_provider(&state.sea_db, &key.provider_id)
         .await
         .map_err(|e| e.to_string())?;
     if provider.provider_type != ProviderType::Bedrock {
         return Err("AWS credentials can only update Bedrock providers".into());
     }
     let credentials =
-        aqbot_core::bedrock_credentials::normalize(credentials).map_err(|e| e.to_string())?;
+        rustudio_core::bedrock_credentials::normalize(credentials).map_err(|e| e.to_string())?;
     let serialized =
-        aqbot_core::bedrock_credentials::serialize(&credentials).map_err(|e| e.to_string())?;
-    let encrypted = aqbot_core::crypto::encrypt_key(&serialized, &state.master_key)
+        rustudio_core::bedrock_credentials::serialize(&credentials).map_err(|e| e.to_string())?;
+    let encrypted = rustudio_core::crypto::encrypt_key(&serialized, &state.master_key)
         .map_err(|e| e.to_string())?;
-    let prefix = aqbot_core::bedrock_credentials::key_prefix(&credentials.access_key_id);
-    aqbot_core::repo::provider::update_provider_key(&state.sea_db, &key_id, &encrypted, &prefix)
+    let prefix = rustudio_core::bedrock_credentials::key_prefix(&credentials.access_key_id);
+    rustudio_core::repo::provider::update_provider_key(&state.sea_db, &key_id, &encrypted, &prefix)
         .await
         .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn delete_provider_key(state: State<'_, AppState>, key_id: String) -> Result<(), String> {
-    aqbot_core::repo::provider::delete_provider_key(&state.sea_db, &key_id)
+    rustudio_core::repo::provider::delete_provider_key(&state.sea_db, &key_id)
         .await
         .map_err(|e| e.to_string())
 }
@@ -338,7 +338,7 @@ pub async fn toggle_provider_key(
     key_id: String,
     enabled: bool,
 ) -> Result<(), String> {
-    aqbot_core::repo::provider::toggle_provider_key(&state.sea_db, &key_id, enabled)
+    rustudio_core::repo::provider::toggle_provider_key(&state.sea_db, &key_id, enabled)
         .await
         .map_err(|e| e.to_string())
 }
@@ -348,16 +348,16 @@ pub async fn get_decrypted_provider_key(
     state: State<'_, AppState>,
     key_id: String,
 ) -> Result<String, String> {
-    let key_row = aqbot_core::repo::provider::get_provider_key(&state.sea_db, &key_id)
+    let key_row = rustudio_core::repo::provider::get_provider_key(&state.sea_db, &key_id)
         .await
         .map_err(|e| e.to_string())?;
-    let provider = aqbot_core::repo::provider::get_provider(&state.sea_db, &key_row.provider_id)
+    let provider = rustudio_core::repo::provider::get_provider(&state.sea_db, &key_row.provider_id)
         .await
         .map_err(|e| e.to_string())?;
     if provider.provider_type == ProviderType::Bedrock {
         return Err("Use the AWS credential editor for Bedrock providers".into());
     }
-    aqbot_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
+    rustudio_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
         .map_err(|e| e.to_string())
 }
 
@@ -366,18 +366,18 @@ pub async fn get_decrypted_bedrock_credentials(
     state: State<'_, AppState>,
     key_id: String,
 ) -> Result<BedrockCredentialInput, String> {
-    let key = aqbot_core::repo::provider::get_provider_key(&state.sea_db, &key_id)
+    let key = rustudio_core::repo::provider::get_provider_key(&state.sea_db, &key_id)
         .await
         .map_err(|e| e.to_string())?;
-    let provider = aqbot_core::repo::provider::get_provider(&state.sea_db, &key.provider_id)
+    let provider = rustudio_core::repo::provider::get_provider(&state.sea_db, &key.provider_id)
         .await
         .map_err(|e| e.to_string())?;
     if provider.provider_type != ProviderType::Bedrock {
         return Err("AWS credentials are only available for Bedrock providers".into());
     }
-    let decrypted = aqbot_core::crypto::decrypt_key(&key.key_encrypted, &state.master_key)
+    let decrypted = rustudio_core::crypto::decrypt_key(&key.key_encrypted, &state.master_key)
         .map_err(|e| e.to_string())?;
-    aqbot_core::bedrock_credentials::parse(&decrypted).map_err(|e| e.to_string())
+    rustudio_core::bedrock_credentials::parse(&decrypted).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -385,30 +385,30 @@ pub async fn validate_provider_key(
     state: State<'_, AppState>,
     key_id: String,
 ) -> Result<bool, String> {
-    let key_row = aqbot_core::repo::provider::get_provider_key(&state.sea_db, &key_id)
+    let key_row = rustudio_core::repo::provider::get_provider_key(&state.sea_db, &key_id)
         .await
         .map_err(|e| e.to_string())?;
-    let decrypted = aqbot_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
+    let decrypted = rustudio_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
         .map_err(|e| e.to_string())?;
-    let provider = aqbot_core::repo::provider::get_provider(&state.sea_db, &key_row.provider_id)
+    let provider = rustudio_core::repo::provider::get_provider(&state.sea_db, &key_row.provider_id)
         .await
         .map_err(|e| e.to_string())?;
     // Use the registry to validate by listing models
-    let registry = aqbot_providers::registry::ProviderRegistry::create_default();
+    let registry = rustudio_providers::registry::ProviderRegistry::create_default();
     let provider_type_str = provider_registry_key(&provider.provider_type);
     let adapter = registry
         .get(provider_type_str)
         .ok_or_else(|| format!("No adapter for provider type: {}", provider_type_str))?;
-    let global_settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let global_settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .unwrap_or_default();
     let resolved_proxy =
-        aqbot_core::types::ProviderProxyConfig::resolve(&provider.proxy_config, &global_settings);
-    let ctx = aqbot_providers::ProviderRequestContext {
+        rustudio_core::types::ProviderProxyConfig::resolve(&provider.proxy_config, &global_settings);
+    let ctx = rustudio_providers::ProviderRequestContext {
         api_key: decrypted,
         key_id: key_id.clone(),
         provider_id: provider.id.clone(),
-        base_url: Some(aqbot_providers::resolve_base_url_for_type(
+        base_url: Some(rustudio_providers::resolve_base_url_for_type(
             &provider.api_host,
             &provider.provider_type,
         )),
@@ -426,13 +426,13 @@ pub async fn validate_provider_key(
             tracing::warn!("Key validation failed for key {}: {}", key_id, e);
             // Update as invalid, then return the error
             let _ =
-                aqbot_core::repo::provider::update_key_validation(&state.sea_db, &key_id, false)
+                rustudio_core::repo::provider::update_key_validation(&state.sea_db, &key_id, false)
                     .await;
             return Err(e.to_string());
         }
     };
     // Update validation timestamp
-    aqbot_core::repo::provider::update_key_validation(&state.sea_db, &key_id, valid)
+    rustudio_core::repo::provider::update_key_validation(&state.sea_db, &key_id, valid)
         .await
         .map_err(|e| e.to_string())?;
     Ok(valid)
@@ -444,10 +444,10 @@ pub async fn save_models(
     provider_id: String,
     models: Vec<Model>,
 ) -> Result<(), String> {
-    let real_id = aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
+    let real_id = rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
         .await
         .map_err(|e| e.to_string())?;
-    aqbot_core::repo::provider::save_models_from_user_selection(&state.sea_db, &real_id, &models)
+    rustudio_core::repo::provider::save_models_from_user_selection(&state.sea_db, &real_id, &models)
         .await
         .map_err(|e| e.to_string())
 }
@@ -459,10 +459,10 @@ pub async fn toggle_model(
     model_id: String,
     enabled: bool,
 ) -> Result<Model, String> {
-    let real_id = aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
+    let real_id = rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
         .await
         .map_err(|e| e.to_string())?;
-    aqbot_core::repo::provider::toggle_model(&state.sea_db, &real_id, &model_id, enabled)
+    rustudio_core::repo::provider::toggle_model(&state.sea_db, &real_id, &model_id, enabled)
         .await
         .map_err(|e| e.to_string())
 }
@@ -474,10 +474,10 @@ pub async fn update_model_params(
     model_id: String,
     overrides: ModelParamOverrides,
 ) -> Result<Model, String> {
-    let real_id = aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
+    let real_id = rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
         .await
         .map_err(|e| e.to_string())?;
-    aqbot_core::repo::provider::update_model_params(&state.sea_db, &real_id, &model_id, overrides)
+    rustudio_core::repo::provider::update_model_params(&state.sea_db, &real_id, &model_id, overrides)
         .await
         .map_err(|e| e.to_string())
 }
@@ -487,33 +487,33 @@ pub async fn fetch_remote_models(
     state: State<'_, AppState>,
     provider_id: String,
 ) -> Result<crate::model_catalog::RemoteModelSyncResult, String> {
-    let real_id = aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
+    let real_id = rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
         .await
         .map_err(|e| e.to_string())?;
-    let provider = aqbot_core::repo::provider::get_provider(&state.sea_db, &real_id)
+    let provider = rustudio_core::repo::provider::get_provider(&state.sea_db, &real_id)
         .await
         .map_err(|e| e.to_string())?;
     // Get an enabled key for the provider
-    let key_row = aqbot_core::repo::provider::get_active_key(&state.sea_db, &real_id)
+    let key_row = rustudio_core::repo::provider::get_active_key(&state.sea_db, &real_id)
         .await
         .map_err(|e| e.to_string())?;
-    let decrypted = aqbot_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
+    let decrypted = rustudio_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
         .map_err(|e| e.to_string())?;
-    let registry = aqbot_providers::registry::ProviderRegistry::create_default();
+    let registry = rustudio_providers::registry::ProviderRegistry::create_default();
     let provider_type_str = provider_registry_key(&provider.provider_type);
     let adapter = registry
         .get(provider_type_str)
         .ok_or_else(|| format!("No adapter for provider type: {}", provider_type_str))?;
-    let global_settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let global_settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .unwrap_or_default();
     let resolved_proxy =
-        aqbot_core::types::ProviderProxyConfig::resolve(&provider.proxy_config, &global_settings);
-    let ctx = aqbot_providers::ProviderRequestContext {
+        rustudio_core::types::ProviderProxyConfig::resolve(&provider.proxy_config, &global_settings);
+    let ctx = rustudio_providers::ProviderRequestContext {
         api_key: decrypted,
         key_id: key_row.id.clone(),
         provider_id: provider.id.clone(),
-        base_url: Some(aqbot_providers::resolve_base_url_for_type(
+        base_url: Some(rustudio_providers::resolve_base_url_for_type(
             &provider.api_host,
             &provider.provider_type,
         )),
@@ -541,11 +541,11 @@ pub async fn infer_model_metadata(
     model: Model,
     automatic_only: Option<bool>,
 ) -> Result<crate::model_catalog::ModelSyncCandidate, String> {
-    let provider = match aqbot_core::repo::provider::get_provider(&state.sea_db, &provider_id).await
+    let provider = match rustudio_core::repo::provider::get_provider(&state.sea_db, &provider_id).await
     {
         Ok(provider) => provider,
         Err(error) if provider_id.starts_with("builtin_") => {
-            aqbot_core::repo::provider::list_providers_merged(&state.sea_db)
+            rustudio_core::repo::provider::list_providers_merged(&state.sea_db)
                 .await
                 .map_err(|error| error.to_string())?
                 .into_iter()
@@ -554,7 +554,7 @@ pub async fn infer_model_metadata(
         }
         Err(error) => return Err(error.to_string()),
     };
-    let settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .unwrap_or_default();
     let catalog = state
@@ -578,10 +578,10 @@ pub async fn apply_model_sync(
     provider_id: String,
     models: Vec<Model>,
 ) -> Result<(), String> {
-    let real_id = aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
+    let real_id = rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
         .await
         .map_err(|error| error.to_string())?;
-    aqbot_core::repo::provider::save_models_from_user_selection(&state.sea_db, &real_id, &models)
+    rustudio_core::repo::provider::save_models_from_user_selection(&state.sea_db, &real_id, &models)
         .await
         .map_err(|error| error.to_string())
 }
@@ -596,12 +596,12 @@ pub async fn update_model_metadata(
 ) -> Result<Model, String> {
     let automatic_fields = automatic_fields.unwrap_or_default();
     validate_metadata_field_updates(&model, &user_fields, &automatic_fields)?;
-    let real_id = aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
+    let real_id = rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
         .await
         .map_err(|error| error.to_string())?;
     model.provider_id = real_id.clone();
     mark_model_metadata_as_user(&mut model, &user_fields);
-    let mut provider = aqbot_core::repo::provider::get_provider(&state.sea_db, &real_id)
+    let mut provider = rustudio_core::repo::provider::get_provider(&state.sea_db, &real_id)
         .await
         .map_err(|error| error.to_string())?;
     if let Some(existing) = provider
@@ -613,7 +613,7 @@ pub async fn update_model_metadata(
     } else {
         provider.models.push(model.clone());
     }
-    aqbot_core::repo::provider::save_models_from_user_selection(
+    rustudio_core::repo::provider::save_models_from_user_selection(
         &state.sea_db,
         &real_id,
         &provider.models,
@@ -691,13 +691,13 @@ pub async fn reset_model_metadata(
     model_ids: Vec<String>,
     fields: Option<Vec<String>>,
 ) -> Result<Vec<Model>, String> {
-    let real_id = aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
+    let real_id = rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id)
         .await
         .map_err(|error| error.to_string())?;
-    let mut provider = aqbot_core::repo::provider::get_provider(&state.sea_db, &real_id)
+    let mut provider = rustudio_core::repo::provider::get_provider(&state.sea_db, &real_id)
         .await
         .map_err(|error| error.to_string())?;
-    let settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .unwrap_or_default();
     let catalog =
@@ -723,7 +723,7 @@ pub async fn reset_model_metadata(
             }
         }
     }
-    aqbot_core::repo::provider::save_models_from_user_selection(
+    rustudio_core::repo::provider::save_models_from_user_selection(
         &state.sea_db,
         &real_id,
         &provider.models,
@@ -922,12 +922,12 @@ pub async fn reorder_providers(
     // Materialize any virtual built-in providers so sort_order can be persisted
     let mut real_ids = Vec::with_capacity(provider_ids.len());
     for id in &provider_ids {
-        let real_id = aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, id)
+        let real_id = rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, id)
             .await
             .map_err(|e| e.to_string())?;
         real_ids.push(real_id);
     }
-    aqbot_core::repo::provider::reorder_providers(&state.sea_db, &real_ids)
+    rustudio_core::repo::provider::reorder_providers(&state.sea_db, &real_ids)
         .await
         .map_err(|e| e.to_string())
 }

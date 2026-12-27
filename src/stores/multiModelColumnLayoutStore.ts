@@ -7,7 +7,7 @@ import {
   type MultiModelColumnLayoutView,
 } from '@/lib/multiModelColumnLayout';
 
-export const MULTI_MODEL_COLUMN_LAYOUT_EVENT = 'aqbot:multi-model-column-layout';
+export const MULTI_MODEL_COLUMN_LAYOUT_EVENT = 'rustudio:multi-model-column-layout';
 
 interface MultiModelColumnLayoutState {
   layout: MultiModelColumnLayout;

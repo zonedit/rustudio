@@ -1,6 +1,6 @@
 //! Shared SSE framing for HTTP chat streams.
 
-use aqbot_core::error::{AQBotError, Result};
+use rustudio_core::error::{RustudioError, Result};
 use futures::{Stream, StreamExt};
 use std::collections::VecDeque;
 
@@ -97,8 +97,8 @@ impl SseParser {
     }
 }
 
-fn invalid_utf8() -> AQBotError {
-    AQBotError::Provider("Invalid UTF-8 in stream event".into())
+fn invalid_utf8() -> RustudioError {
+    RustudioError::Provider("Invalid UTF-8 in stream event".into())
 }
 
 /// EOF-flushed events use exactly the same consumer path as framed events.
@@ -119,7 +119,7 @@ where
                 }
                 let result = match stream.next().await {
                     Some(Ok(bytes)) => parser.push(bytes.as_ref()),
-                    Some(Err(error)) => Err(AQBotError::Provider(format!(
+                    Some(Err(error)) => Err(RustudioError::Provider(format!(
                         "Stream error: {}",
                         error.without_url()
                     ))),
@@ -214,7 +214,7 @@ mod tests {
 mod adapter_tests {
     use super::*;
     use crate::{ProviderAdapter, ProviderRequestContext};
-    use aqbot_core::types::{ChatFinishReason, ChatRequest, ChatStreamChunk, ProviderProxyConfig};
+    use rustudio_core::types::{ChatFinishReason, ChatRequest, ChatStreamChunk, ProviderProxyConfig};
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
     fn adapter(name: &str) -> Box<dyn ProviderAdapter> {

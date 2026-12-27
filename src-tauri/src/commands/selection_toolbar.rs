@@ -134,7 +134,7 @@ pub async fn selection_toolbar_register_screenshot_shortcut(
     if window.label() != "main" {
         return Err("Only the main window can register shortcuts".into());
     }
-    let settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| error.to_string())?;
     if !settings.global_shortcuts_enabled
@@ -340,13 +340,13 @@ pub async fn selection_toolbar_set_translate_target(
     state: State<'_, AppState>,
     language: Option<String>,
 ) -> Result<(), String> {
-    let mut settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let mut settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| error.to_string())?;
     settings.selection_toolbar.translate_target_language =
         language.filter(|value| !value.trim().is_empty());
     settings.selection_toolbar.validate()?;
-    aqbot_core::repo::settings::save_settings(&state.sea_db, &settings)
+    rustudio_core::repo::settings::save_settings(&state.sea_db, &settings)
         .await
         .map_err(|error| error.to_string())
 }
@@ -416,7 +416,7 @@ pub async fn selection_toolbar_search_selection(
             return Err("The selected text is no longer active".to_string());
         }
     };
-    let settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| {
             state.selection_toolbar.unlock_interaction();
@@ -429,8 +429,8 @@ pub async fn selection_toolbar_search_selection(
     let search_enabled = settings.selection_toolbar.tools.iter().any(|tool| {
         matches!(
             tool,
-            aqbot_core::types::SelectionToolbarTool::BuiltinAction {
-                builtin_key: aqbot_core::types::SelectionToolbarBuiltinActionKey::Search,
+            rustudio_core::types::SelectionToolbarTool::BuiltinAction {
+                builtin_key: rustudio_core::types::SelectionToolbarBuiltinActionKey::Search,
                 enabled: true,
             }
         )
@@ -439,7 +439,7 @@ pub async fn selection_toolbar_search_selection(
         state.selection_toolbar.unlock_interaction();
         return Err("The search tool is disabled".into());
     }
-    let url = match aqbot_core::types::render_selection_toolbar_search_url(
+    let url = match rustudio_core::types::render_selection_toolbar_search_url(
         &settings.selection_toolbar.search_url,
         &text,
     ) {
@@ -498,7 +498,7 @@ mod tests {
         );
         assert_eq!(
             strip_think_content_for_copy(
-                "partial answer\n\n<think data-aqbot=\"1\">\nstill thinking"
+                "partial answer\n\n<think data-rustudio=\"1\">\nstill thinking"
             ),
             "partial answer"
         );

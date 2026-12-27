@@ -11,7 +11,7 @@ pub struct AcpGitInfo {
 }
 
 fn git_output(cwd: &std::path::Path, args: &[&str]) -> Result<String, String> {
-    let output = aqbot_process::std_command("git")
+    let output = rustudio_process::std_command("git")
         .args(args)
         .current_dir(cwd)
         .output()
@@ -68,8 +68,8 @@ mod git_checkout_tests {
         let repository = tempfile::tempdir().expect("create temporary repository");
         let cwd = repository.path();
         run_git(cwd, &["init"]);
-        run_git(cwd, &["config", "user.name", "AQBot Test"]);
-        run_git(cwd, &["config", "user.email", "aqbot@example.invalid"]);
+        run_git(cwd, &["config", "user.name", "Rustudio Test"]);
+        run_git(cwd, &["config", "user.email", "rustudio@example.invalid"]);
         std::fs::write(cwd.join("tracked.txt"), "committed\n").expect("write tracked file");
         run_git(cwd, &["add", "tracked.txt"]);
         run_git(cwd, &["commit", "-m", "initial"]);
@@ -131,7 +131,7 @@ pub async fn acp_git_info(
     let cwd = PathBuf::from(&project.root_path);
 
     // Not a git repo → soft empty result
-    let is_repo = aqbot_process::std_command("git")
+    let is_repo = rustudio_process::std_command("git")
         .args(["rev-parse", "--is-inside-work-tree"])
         .current_dir(&cwd)
         .output()

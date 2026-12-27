@@ -39,7 +39,7 @@ describe('sideBySideColumnLayout', () => {
 
   it('keeps three or more columns at a readable two-column width instead of 1/n', () => {
     const layout = sideBySideColumnLayout(4);
-    expect(layout.className).toBe('aqbot-multi-model-card');
+    expect(layout.className).toBe('rustudio-multi-model-card');
     expect(layout.style.flex).toBe('0 0 auto');
     expect(layout.style.minWidth).toBe(MULTI_MODEL_COLUMN_MIN_WIDTH_PX);
     expect(layout.style.width).toBeUndefined();

@@ -6,7 +6,7 @@ import { ResolvedModelIcon } from '@/lib/providerIcons';
 import { useConversationStore, useProviderStore, useSettingsStore } from '@/stores';
 import { useUserProfileStore } from '@/stores/userProfileStore';
 import { useResolvedAvatarSrc } from '@/hooks/useResolvedAvatarSrc';
-import { stripAqbotTags } from '@/lib/chatMarkdown';
+import { stripRustudioTags } from '@/lib/chatMarkdown';
 import { invoke } from '@/lib/invoke';
 import type { Message, MessageSummary } from '@/types';
 
@@ -94,7 +94,7 @@ function scheduleSummaryLoad(callback: () => void): () => void {
 }
 
 function summarize(content: string, maxLen: number, role: 'user' | 'assistant'): string {
-  const stripped = stripAqbotTags(content, { stripThink: role === 'assistant' })
+  const stripped = stripRustudioTags(content, { stripThink: role === 'assistant' })
     .replace(/```[\s\S]*?```/g, '[code]')
     .replace(/\n+/g, ' ')
     .trim();
@@ -241,7 +241,7 @@ function useVirtualEntries<T>(items: T[], itemHeight: number, defaultHeight: num
   };
 }
 
-/** Find the bubble wrapper element for a data-aqbot-msg marker */
+/** Find the bubble wrapper element for a data-rustudio-msg marker */
 function findBubbleEl(marker: Element, scrollBox: HTMLElement): Element {
   let el: Element = marker;
   // Walk up until we find an element whose parent is the scroll box or its first child container
@@ -285,9 +285,9 @@ function useActiveMessageId(entries: MinimapEntry[]): string | null {
       const scrollBox = scrollBoxRef.current;
       if (!scrollBox) return;
       const boxRect = scrollBox.getBoundingClientRect();
-      const loaded = Array.from(scrollBox.querySelectorAll('[data-aqbot-msg]'))
+      const loaded = Array.from(scrollBox.querySelectorAll('[data-rustudio-msg]'))
         .map((marker) => {
-          const id = marker.getAttribute('data-aqbot-msg');
+          const id = marker.getAttribute('data-rustudio-msg');
           const entry = id ? entryById.get(id) : undefined;
           if (!id || !entry) return null;
           const el = findBubbleEl(marker, scrollBox);

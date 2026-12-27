@@ -9,7 +9,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use crate::entity::backup_manifests;
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::types::BackupManifest;
 use crate::utils::gen_id;
 
@@ -30,7 +30,7 @@ fn model_to_manifest(m: backup_manifests::Model) -> BackupManifest {
     }
 }
 
-/// Get the backup directory, using the configured path or defaulting to the AQBot home backups dir.
+/// Get the backup directory, using the configured path or defaulting to the Rustudio home backups dir.
 pub fn resolve_backup_dir(backup_dir_setting: Option<&str>, app_data_dir: &Path) -> PathBuf {
     if let Some(dir) = backup_dir_setting {
         if !dir.is_empty() {
@@ -43,7 +43,7 @@ pub fn resolve_backup_dir(backup_dir_setting: Option<&str>, app_data_dir: &Path)
 /// Ensure the backup directory exists
 pub fn ensure_backup_dir(dir: &Path) -> Result<()> {
     std::fs::create_dir_all(dir)
-        .map_err(|e| AQBotError::Gateway(format!("Failed to create backup directory: {}", e)))
+        .map_err(|e| RustudioError::Gateway(format!("Failed to create backup directory: {}", e)))
 }
 
 /// Create a real backup file (SQLite copy or JSON export)
@@ -71,7 +71,7 @@ async fn create_backup_with_documents_root(
         _ => "json",
     };
     let id_suffix = id.get(..8).unwrap_or(&id);
-    let filename = format!("aqbot-backup-{timestamp}-{id_suffix}.{extension}");
+    let filename = format!("rustudio-backup-{timestamp}-{id_suffix}.{extension}");
     let file_path = backup_dir.join(&filename);
     let object_counts = count_objects(db).await?;
 
@@ -131,8 +131,8 @@ async fn create_sqlite_bundle(
 ) -> Result<()> {
     let _file_reference_guard = crate::repo::stored_file::lock_file_references().await;
     let nonce = gen_id();
-    let snapshot_path = backup_dir.join(format!(".aqbot-db-{nonce}.migrating.db"));
-    let bundle_path = backup_dir.join(format!(".aqbot-bundle-{nonce}.migrating"));
+    let snapshot_path = backup_dir.join(format!(".rustudio-db-{nonce}.migrating.db"));
+    let bundle_path = backup_dir.join(format!(".rustudio-bundle-{nonce}.migrating"));
     let cleanup = BackupPathCleanup(vec![snapshot_path.clone(), bundle_path.clone()]);
 
     create_sqlite_backup(db, &snapshot_path).await?;
@@ -144,7 +144,7 @@ async fn create_sqlite_bundle(
                 storage_path: file.storage_path,
                 sha256: file.hash,
                 size: u64::try_from(file.size_bytes).map_err(|_| {
-                    AQBotError::Validation(format!(
+                    RustudioError::Validation(format!(
                         "Stored-file size is invalid for backup: {}",
                         file.id
                     ))
@@ -164,13 +164,13 @@ async fn create_sqlite_bundle(
         env!("CARGO_PKG_VERSION"),
         object_counts_json,
     )?;
-    std::fs::File::open(&bundle_path)
+    std::fs::OpenOptions::new().write(true).open(&bundle_path)
         .and_then(|file| file.sync_all())
         .map_err(|error| {
-            AQBotError::Gateway(format!("Failed to sync SQLite backup bundle: {error}"))
+            RustudioError::Gateway(format!("Failed to sync SQLite backup bundle: {error}"))
         })?;
     std::fs::rename(&bundle_path, dest).map_err(|error| {
-        AQBotError::Gateway(format!("Failed to publish SQLite backup bundle: {error}"))
+        RustudioError::Gateway(format!("Failed to publish SQLite backup bundle: {error}"))
     })?;
     drop(cleanup);
     Ok(())
@@ -182,7 +182,7 @@ async fn create_sqlite_backup(db: &DatabaseConnection, dest: &Path) -> Result<()
     // Remove existing file if present (VACUUM INTO fails otherwise)
     if dest.exists() {
         std::fs::remove_file(dest).map_err(|e| {
-            AQBotError::Gateway(format!("Failed to remove existing backup file: {}", e))
+            RustudioError::Gateway(format!("Failed to remove existing backup file: {}", e))
         })?;
     }
     db.execute(Statement::from_string(
@@ -190,7 +190,7 @@ async fn create_sqlite_backup(db: &DatabaseConnection, dest: &Path) -> Result<()
         format!("VACUUM INTO '{}'", dest_str.replace('\'', "''")),
     ))
     .await
-    .map_err(|e| AQBotError::Gateway(format!("VACUUM INTO failed: {}", e)))?;
+    .map_err(|e| RustudioError::Gateway(format!("VACUUM INTO failed: {}", e)))?;
     Ok(())
 }
 
@@ -228,15 +228,15 @@ async fn create_json_backup(db: &DatabaseConnection, dest: &Path) -> Result<()> 
     });
 
     let json_str = serde_json::to_string_pretty(&data)
-        .map_err(|e| AQBotError::Gateway(format!("JSON serialization failed: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("JSON serialization failed: {}", e)))?;
     std::fs::write(dest, json_str)
-        .map_err(|e| AQBotError::Gateway(format!("Failed to write backup file: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("Failed to write backup file: {}", e)))?;
     Ok(())
 }
 
 fn compute_file_checksum(path: &Path) -> Result<String> {
     let data = std::fs::read(path)
-        .map_err(|e| AQBotError::Gateway(format!("Failed to read file for checksum: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("Failed to read file for checksum: {}", e)))?;
     let hash = Sha256::digest(&data);
     Ok(format!("{:x}", hash))
 }
@@ -269,7 +269,7 @@ pub async fn get_backup(db: &DatabaseConnection, id: &str) -> Result<BackupManif
     let model = backup_manifests::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("BackupManifest {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("BackupManifest {}", id)))?;
 
     Ok(model_to_manifest(model))
 }
@@ -288,7 +288,7 @@ pub async fn delete_backup(db: &DatabaseConnection, id: &str) -> Result<()> {
     let result = backup_manifests::Entity::delete_by_id(id).exec(db).await?;
 
     if result.rows_affected == 0 {
-        return Err(AQBotError::NotFound(format!("BackupManifest {}", id)));
+        return Err(RustudioError::NotFound(format!("BackupManifest {}", id)));
     }
     Ok(())
 }
@@ -331,29 +331,29 @@ impl StagedCopy {
     fn prepare(source: &Path, target: &Path) -> Result<Self> {
         let parent = target.parent().unwrap_or_else(|| Path::new("."));
         std::fs::create_dir_all(parent).map_err(|error| {
-            AQBotError::Gateway(format!("Failed to create restore directory: {error}"))
+            RustudioError::Gateway(format!("Failed to create restore directory: {error}"))
         })?;
         let file_name = target
             .file_name()
             .and_then(|value| value.to_str())
-            .unwrap_or("aqbot.db");
+            .unwrap_or("rustudio.db");
         let path = parent.join(format!(".{file_name}.{}.migrating", gen_id()));
         let operation = (|| -> Result<()> {
             let mut input = std::fs::File::open(source).map_err(|error| {
-                AQBotError::Gateway(format!("Failed to open restore source: {error}"))
+                RustudioError::Gateway(format!("Failed to open restore source: {error}"))
             })?;
             let mut output = std::fs::OpenOptions::new()
                 .write(true)
                 .create_new(true)
                 .open(&path)
                 .map_err(|error| {
-                    AQBotError::Gateway(format!("Failed to create restore staging file: {error}"))
+                    RustudioError::Gateway(format!("Failed to create restore staging file: {error}"))
                 })?;
             std::io::copy(&mut input, &mut output).map_err(|error| {
-                AQBotError::Gateway(format!("Failed to stage restore file: {error}"))
+                RustudioError::Gateway(format!("Failed to stage restore file: {error}"))
             })?;
             output.sync_all().map_err(|error| {
-                AQBotError::Gateway(format!("Failed to sync restore staging file: {error}"))
+                RustudioError::Gateway(format!("Failed to sync restore staging file: {error}"))
             })?;
             Ok(())
         })();
@@ -371,7 +371,7 @@ impl StagedCopy {
         #[cfg(not(windows))]
         {
             std::fs::rename(&self.path, target).map_err(|error| {
-                AQBotError::Gateway(format!(
+                RustudioError::Gateway(format!(
                     "Failed to publish staged restore file {}: {error}",
                     target.display()
                 ))
@@ -390,13 +390,13 @@ impl StagedCopy {
                     target
                         .file_name()
                         .and_then(|value| value.to_str())
-                        .unwrap_or("aqbot.db"),
+                        .unwrap_or("rustudio.db"),
                     gen_id()
                 ));
             let had_target = target.exists();
             if had_target {
                 std::fs::rename(target, &rollback_path).map_err(|error| {
-                    AQBotError::Gateway(format!(
+                    RustudioError::Gateway(format!(
                         "Failed to stage the existing restore target {}: {error}",
                         target.display()
                     ))
@@ -406,7 +406,7 @@ impl StagedCopy {
                 let rollback_error = had_target
                     .then(|| std::fs::rename(&rollback_path, target).err())
                     .flatten();
-                return Err(AQBotError::Gateway(format!(
+                return Err(RustudioError::Gateway(format!(
                     "Failed to publish staged restore file {}: {publish_error}; rollback error: {}",
                     target.display(),
                     rollback_error
@@ -441,11 +441,11 @@ impl Drop for StagedCopy {
 #[cfg(test)]
 fn is_zip_bundle(path: &Path) -> Result<bool> {
     let mut file = std::fs::File::open(path)
-        .map_err(|error| AQBotError::Gateway(format!("Failed to open backup: {error}")))?;
+        .map_err(|error| RustudioError::Gateway(format!("Failed to open backup: {error}")))?;
     let mut magic = [0_u8; 4];
     let read = file
         .read(&mut magic)
-        .map_err(|error| AQBotError::Gateway(format!("Failed to inspect backup: {error}")))?;
+        .map_err(|error| RustudioError::Gateway(format!("Failed to inspect backup: {error}")))?;
     Ok(read == magic.len()
         && matches!(
             magic,
@@ -459,16 +459,16 @@ fn collect_relative_files(root: &Path, dir: &Path, files: &mut Vec<String>) -> R
         return Ok(());
     }
     for entry in std::fs::read_dir(dir).map_err(|error| {
-        AQBotError::Gateway(format!("Failed to inspect restored documents: {error}"))
+        RustudioError::Gateway(format!("Failed to inspect restored documents: {error}"))
     })? {
         let entry = entry.map_err(|error| {
-            AQBotError::Gateway(format!("Failed to inspect restored document: {error}"))
+            RustudioError::Gateway(format!("Failed to inspect restored document: {error}"))
         })?;
         let file_type = entry.file_type().map_err(|error| {
-            AQBotError::Gateway(format!("Failed to inspect restored document type: {error}"))
+            RustudioError::Gateway(format!("Failed to inspect restored document type: {error}"))
         })?;
         if file_type.is_symlink() {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Restored document cannot be a symlink: {}",
                 entry.path().display()
             )));
@@ -478,7 +478,7 @@ fn collect_relative_files(root: &Path, dir: &Path, files: &mut Vec<String>) -> R
         } else if file_type.is_file() {
             let entry_path = entry.path();
             let relative = entry_path.strip_prefix(root).map_err(|error| {
-                AQBotError::Validation(format!("Invalid restored document path: {error}"))
+                RustudioError::Validation(format!("Invalid restored document path: {error}"))
             })?;
             files.push(relative.to_string_lossy().replace('\\', "/"));
         }
@@ -498,20 +498,20 @@ fn validate_bundle_media(
             .get("media_files")
             .cloned()
             .ok_or_else(|| {
-                AQBotError::Validation(
+                RustudioError::Validation(
                     "SQLite backup bundle is missing its media manifest".to_string(),
                 )
             })?,
     )
     .map_err(|error| {
-        AQBotError::Validation(format!("SQLite backup media manifest is invalid: {error}"))
+        RustudioError::Validation(format!("SQLite backup media manifest is invalid: {error}"))
     })?;
     let expected_paths = entries
         .iter()
         .map(|entry| entry.path.clone())
         .collect::<HashSet<_>>();
     if expected_paths.len() != entries.len() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "SQLite backup media manifest contains duplicate paths".to_string(),
         ));
     }
@@ -524,7 +524,7 @@ fn validate_bundle_media(
     )?;
     let actual_paths = actual_paths.into_iter().collect::<HashSet<_>>();
     if actual_paths != expected_paths {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "SQLite backup document payload does not match its media manifest (expected {}, found {})",
             expected_paths.len(),
             actual_paths.len()
@@ -536,26 +536,26 @@ fn validate_bundle_media(
     for entry in entries {
         let source = extracted_documents.join(&entry.path);
         let metadata = std::fs::metadata(&source).map_err(|error| {
-            AQBotError::Gateway(format!(
+            RustudioError::Gateway(format!(
                 "Failed to inspect bundled media {}: {error}",
                 entry.path
             ))
         })?;
         if metadata.len() != entry.size {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Bundled media size mismatch: {}",
                 entry.path
             )));
         }
         let data = std::fs::read(&source).map_err(|error| {
-            AQBotError::Gateway(format!(
+            RustudioError::Gateway(format!(
                 "Failed to read bundled media {}: {error}",
                 entry.path
             ))
         })?;
         let actual_hash = format!("{:x}", Sha256::digest(&data));
         if actual_hash != entry.sha256 {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Bundled media checksum mismatch: {}",
                 entry.path
             )));
@@ -563,19 +563,19 @@ fn validate_bundle_media(
         let target = target_store.validated_path(&entry.path)?;
         if target.exists() {
             if !target.is_file() {
-                return Err(AQBotError::Validation(format!(
+                return Err(RustudioError::Validation(format!(
                     "Media restore target is not a file: {}",
                     entry.path
                 )));
             }
             let existing = std::fs::read(&target).map_err(|error| {
-                AQBotError::Gateway(format!(
+                RustudioError::Gateway(format!(
                     "Failed to inspect existing media {}: {error}",
                     entry.path
                 ))
             })?;
             if format!("{:x}", Sha256::digest(&existing)) != entry.sha256 {
-                return Err(AQBotError::Validation(format!(
+                return Err(RustudioError::Validation(format!(
                     "Media restore target conflicts with bundled content: {}",
                     entry.path
                 )));
@@ -594,7 +594,7 @@ fn restore_sqlite_backup_with_documents_root(
     documents_root: &Path,
 ) -> Result<()> {
     if !backup_path.is_file() {
-        return Err(AQBotError::NotFound(format!(
+        return Err(RustudioError::NotFound(format!(
             "Backup file not found: {}",
             backup_path.display()
         )));
@@ -605,15 +605,15 @@ fn restore_sqlite_backup_with_documents_root(
 
     let temp_parent = current_db_path.parent().unwrap_or_else(|| Path::new("."));
     std::fs::create_dir_all(temp_parent).map_err(|error| {
-        AQBotError::Gateway(format!(
+        RustudioError::Gateway(format!(
             "Failed to create restore staging directory: {error}"
         ))
     })?;
     let extraction = tempfile::Builder::new()
-        .prefix(".aqbot-restore-")
+        .prefix(".rustudio-restore-")
         .tempdir_in(temp_parent)
         .map_err(|error| {
-            AQBotError::Gateway(format!(
+            RustudioError::Gateway(format!(
                 "Failed to create restore staging directory: {error}"
             ))
         })?;
@@ -623,10 +623,10 @@ fn restore_sqlite_backup_with_documents_root(
         .get("db_checksum")
         .and_then(serde_json::Value::as_str)
         .ok_or_else(|| {
-            AQBotError::Validation("SQLite backup bundle is missing its DB checksum".to_string())
+            RustudioError::Validation("SQLite backup bundle is missing its DB checksum".to_string())
         })?;
     if !crate::webdav::verify_db_checksum(&contents.db_path, expected_db_checksum)? {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "SQLite backup database checksum mismatch".to_string(),
         ));
     }
@@ -683,26 +683,26 @@ mod tests {
     }
 
     #[test]
-    fn resolve_backup_dir_defaults_to_aqbot_backups_subdir() {
-        let aqbot_home = PathBuf::from("/Users/test/.aqbot");
+    fn resolve_backup_dir_defaults_to_rustudio_backups_subdir() {
+        let rustudio_home = PathBuf::from("/Users/test/.rustudio");
 
         assert_eq!(
-            resolve_backup_dir(None, &aqbot_home),
-            aqbot_home.join("backups")
+            resolve_backup_dir(None, &rustudio_home),
+            rustudio_home.join("backups")
         );
         assert_eq!(
-            resolve_backup_dir(Some(""), &aqbot_home),
-            aqbot_home.join("backups")
+            resolve_backup_dir(Some(""), &rustudio_home),
+            rustudio_home.join("backups")
         );
     }
 
     #[test]
     fn resolve_backup_dir_honors_explicit_absolute_override() {
-        let aqbot_home = PathBuf::from("/Users/test/.aqbot");
-        let override_dir = PathBuf::from("/Volumes/external/aqbot-backups");
+        let rustudio_home = PathBuf::from("/Users/test/.rustudio");
+        let override_dir = PathBuf::from("/Volumes/external/rustudio-backups");
 
         assert_eq!(
-            resolve_backup_dir(Some(override_dir.to_str().unwrap()), &aqbot_home),
+            resolve_backup_dir(Some(override_dir.to_str().unwrap()), &rustudio_home),
             override_dir
         );
     }
@@ -853,7 +853,7 @@ mod tests {
         let file = std::fs::File::create(&backup).unwrap();
         let mut archive = zip::ZipWriter::new(file);
         archive
-            .start_file("aqbot.db", zip::write::SimpleFileOptions::default())
+            .start_file("rustudio.db", zip::write::SimpleFileOptions::default())
             .unwrap();
         archive.write_all(db_bytes).unwrap();
         archive

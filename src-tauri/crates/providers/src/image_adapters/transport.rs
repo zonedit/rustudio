@@ -4,7 +4,7 @@ use super::{
 };
 use crate::openai_images::{ImageApiImage, ImageApiOutput};
 use crate::{resolve_chat_url, ProviderRequestContext};
-use aqbot_core::error::{AQBotError, Result};
+use rustudio_core::error::{RustudioError, Result};
 use base64::Engine;
 use futures::StreamExt;
 use reqwest::{RequestBuilder, Response};
@@ -21,15 +21,15 @@ pub(super) async fn parse_http_response(
     let bytes = response
         .bytes()
         .await
-        .map_err(|error| AQBotError::Provider(format!("Failed to read image response: {error}")))?;
+        .map_err(|error| RustudioError::Provider(format!("Failed to read image response: {error}")))?;
     if !status.is_success() {
         let message = String::from_utf8_lossy(&bytes);
-        return Err(AQBotError::Provider(format!(
+        return Err(RustudioError::Provider(format!(
             "Image API error ({status}): {message}"
         )));
     }
     let value: serde_json::Value = serde_json::from_slice(&bytes)
-        .map_err(|error| AQBotError::Provider(format!("Invalid image API response: {error}")))?;
+        .map_err(|error| RustudioError::Provider(format!("Invalid image API response: {error}")))?;
     match parse_response_payload(adapter_id, &value, config)? {
         ParsedResponsePayload::Pending(pending) => Ok(ImageSubmission::Pending(pending)),
         ParsedResponsePayload::Completed(completed) => {
@@ -71,7 +71,7 @@ async fn materialize_image(
                 bytes,
                 declared_mime_type: None,
             })
-            .map_err(|error| AQBotError::Provider(format!("Invalid image base64: {error}"))),
+            .map_err(|error| RustudioError::Provider(format!("Invalid image base64: {error}"))),
         ParsedImageSource::Url(url) => download_image(client, &url).await,
     }
 }
@@ -83,7 +83,7 @@ async fn download_image(client: &reqwest::Client, url: &str) -> Result<Materiali
         .await
         .and_then(Response::error_for_status)
         .map_err(|error| {
-            AQBotError::Provider(format!("Failed to download generated image: {error}"))
+            RustudioError::Provider(format!("Failed to download generated image: {error}"))
         })?;
     let declared_mime_type = response
         .headers()
@@ -96,10 +96,10 @@ async fn download_image(client: &reqwest::Client, url: &str) -> Result<Materiali
     let mut bytes = Vec::new();
     while let Some(chunk) = stream.next().await {
         let chunk = chunk.map_err(|error| {
-            AQBotError::Provider(format!("Failed to read generated image: {error}"))
+            RustudioError::Provider(format!("Failed to read generated image: {error}"))
         })?;
         if bytes.len() + chunk.len() > MAX_IMAGE_DOWNLOAD_BYTES {
-            return Err(AQBotError::Provider("Downloaded image is too large".into()));
+            return Err(RustudioError::Provider("Downloaded image is too large".into()));
         }
         bytes.extend_from_slice(&chunk);
     }
@@ -120,7 +120,7 @@ fn normalize_http_content_type(value: &str) -> Result<Option<String>> {
         return Ok(None);
     }
     if !mime_type.starts_with("image/") {
-        return Err(AQBotError::Provider(format!(
+        return Err(RustudioError::Provider(format!(
             "Generated image URL returned non-image Content-Type {mime_type}"
         )));
     }
@@ -145,7 +145,7 @@ fn merge_declared_mime_types(
     });
     if let (Some(response), Some(http)) = (&response_mime_type, &http_mime_type) {
         if response != http {
-            return Err(AQBotError::Provider(format!(
+            return Err(RustudioError::Provider(format!(
                 "Image response MIME type {response} does not match downloaded Content-Type {http}"
             )));
         }

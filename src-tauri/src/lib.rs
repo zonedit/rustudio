@@ -1,4 +1,4 @@
-use aqbot_core::db;
+use rustudio_core::db;
 use chrono;
 use sea_orm::DatabaseConnection;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -27,7 +27,7 @@ pub struct AgentCancelEntry {
 pub struct AppState {
     pub sea_db: DatabaseConnection,
     pub master_key: [u8; 32],
-    pub mcp_stdio_clients: Arc<aqbot_core::mcp_client::StdioClientManager>,
+    pub mcp_stdio_clients: Arc<rustudio_core::mcp_client::StdioClientManager>,
     pub(crate) gateway: Arc<Mutex<gateway_runtime::GatewayRuntime>>,
     pub close_to_tray: Arc<AtomicBool>,
     pub release_webview_on_tray: Arc<AtomicBool>,
@@ -40,7 +40,7 @@ pub struct AppState {
     pub auto_backup_handle: Arc<Mutex<Option<tokio::task::JoinHandle<()>>>>,
     pub webdav_sync_handle: Arc<Mutex<Option<tokio::task::JoinHandle<()>>>>,
     pub s3_sync_handle: Arc<Mutex<Option<tokio::task::JoinHandle<()>>>>,
-    pub vector_store: Arc<aqbot_core::vector_store::VectorStore>,
+    pub vector_store: Arc<rustudio_core::vector_store::VectorStore>,
     pub knowledge_index_scheduler: Arc<knowledge_index_scheduler::KnowledgeIndexScheduler>,
     pub stream_cancel_flags: Arc<Mutex<std::collections::HashMap<String, StreamCancelEntry>>>,
     pub agent_cancel_tokens: Arc<Mutex<std::collections::HashMap<String, AgentCancelEntry>>>,
@@ -61,6 +61,7 @@ pub struct AppState {
 }
 
 mod app_icon;
+mod brand;
 mod chat_params;
 mod commands;
 mod context_manager;
@@ -90,6 +91,7 @@ mod startup_messages;
 mod tray;
 mod tray_icon;
 mod tray_icon_image;
+mod update_availability;
 mod window_lifecycle;
 mod window_state;
 
@@ -144,12 +146,12 @@ pub fn run() {
             builder,
             "single-instance",
             tauri_plugin_single_instance::init(|app, _args, _cwd| {
-                tracing::info!("AQBot single-instance callback reached");
+                tracing::info!("Rustudio single-instance callback reached");
                 window_lifecycle::restore_main_window(app);
             }),
         );
         builder = builder.plugin(startup_diagnostics::diagnostic_marker_plugin(
-            "aqbot_diag_after_single_instance",
+            "rustudio_diag_after_single_instance",
         ));
 
         builder = startup_diagnostics::register_plugin(
@@ -158,24 +160,24 @@ pub fn run() {
             tauri_plugin_deep_link::init(),
         );
         builder = builder.plugin(startup_diagnostics::diagnostic_marker_plugin(
-            "aqbot_diag_after_deep_link",
+            "rustudio_diag_after_deep_link",
         ));
 
         builder =
             startup_diagnostics::register_plugin(builder, "opener", tauri_plugin_opener::init());
         builder = builder.plugin(startup_diagnostics::diagnostic_marker_plugin(
-            "aqbot_diag_after_opener",
+            "rustudio_diag_after_opener",
         ));
 
         builder =
             startup_diagnostics::register_plugin(builder, "dialog", tauri_plugin_dialog::init());
         builder = builder.plugin(startup_diagnostics::diagnostic_marker_plugin(
-            "aqbot_diag_after_dialog",
+            "rustudio_diag_after_dialog",
         ));
 
         builder = startup_diagnostics::register_plugin(builder, "fs", tauri_plugin_fs::init());
         builder = builder.plugin(startup_diagnostics::diagnostic_marker_plugin(
-            "aqbot_diag_after_fs",
+            "rustudio_diag_after_fs",
         ));
 
         builder = startup_diagnostics::register_plugin(
@@ -184,7 +186,7 @@ pub fn run() {
             tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None),
         );
         builder = builder.plugin(startup_diagnostics::diagnostic_marker_plugin(
-            "aqbot_diag_after_autostart",
+            "rustudio_diag_after_autostart",
         ));
 
         builder = startup_diagnostics::register_plugin(
@@ -193,13 +195,13 @@ pub fn run() {
             tauri_plugin_global_shortcut::Builder::new().build(),
         );
         builder = builder.plugin(startup_diagnostics::diagnostic_marker_plugin(
-            "aqbot_diag_after_global_shortcut",
+            "rustudio_diag_after_global_shortcut",
         ));
 
         builder =
             startup_diagnostics::register_plugin(builder, "process", tauri_plugin_process::init());
         builder = builder.plugin(startup_diagnostics::diagnostic_marker_plugin(
-            "aqbot_diag_after_process",
+            "rustudio_diag_after_process",
         ));
 
         builder = startup_diagnostics::register_plugin(
@@ -208,7 +210,7 @@ pub fn run() {
             tauri_plugin_clipboard_manager::init(),
         );
         builder = builder.plugin(startup_diagnostics::diagnostic_marker_plugin(
-            "aqbot_diag_after_clipboard_manager",
+            "rustudio_diag_after_clipboard_manager",
         ));
 
         #[cfg(target_os = "macos")]
@@ -216,7 +218,7 @@ pub fn run() {
             builder =
                 startup_diagnostics::register_plugin(builder, "nspanel", tauri_nspanel::init());
             builder = builder.plugin(startup_diagnostics::diagnostic_marker_plugin(
-                "aqbot_diag_after_nspanel",
+                "rustudio_diag_after_nspanel",
             ));
         }
 
@@ -226,7 +228,7 @@ pub fn run() {
             tauri_plugin_updater::Builder::new().build(),
         );
         builder = builder.plugin(startup_diagnostics::diagnostic_marker_plugin(
-            "aqbot_diag_after_updater",
+            "rustudio_diag_after_updater",
         ));
     }
 
@@ -238,7 +240,7 @@ pub fn run() {
             tauri_plugin_mcp_bridge::init(),
         );
         builder = builder.plugin(startup_diagnostics::diagnostic_marker_plugin(
-            "aqbot_diag_after_mcp_bridge",
+            "rustudio_diag_after_mcp_bridge",
         ));
     }
 
@@ -270,7 +272,7 @@ pub fn run() {
 
     tracing::info!(
         app_version = %context.package_info().version,
-        "AQBot application version"
+        "Rustudio application version"
     );
 
     tracing::info!("Attaching Tauri invoke handler");
@@ -677,7 +679,7 @@ pub fn run() {
     let builder = builder.setup(|app| {
             let startup_phase = app.state::<startup_diagnostics::StartupPhase>();
             startup_phase.set("setup.storage");
-            tracing::info!("AQBot setup closure entered");
+            tracing::info!("Rustudio setup closure entered");
 
             // Force overlay (auto-hide) scrollbar style on macOS.
             // Apps linked against older SDKs (e.g. macOS 15 CI builds) may
@@ -706,10 +708,10 @@ pub fn run() {
                 }
             }
 
-            // Canonical AQBot home directory (~/.aqbot/ on macOS/Linux,
-            // %USERPROFILE%\.aqbot\ on Windows).
-            let app_dir = paths::aqbot_home();
-            std::fs::create_dir_all(&app_dir).expect("failed to create AQBot home dir");
+            // Canonical Rustudio home directory (~/.rustudio/ on macOS/Linux,
+            // %USERPROFILE%\.rustudio\ on Windows).
+            let app_dir = paths::rustudio_home();
+            std::fs::create_dir_all(&app_dir).expect("failed to create Rustudio home dir");
             app.manage(crash_diagnostics::CrashDiagnosticsState::initialize(
                 &app_dir,
                 app.package_info().version.to_string(),
@@ -717,12 +719,12 @@ pub fn run() {
                 diagnostic_log::path(),
             ));
             startup_phase.set("setup.pending_restore");
-            match aqbot_core::pending_restore::apply_pending_restore(&app_dir) {
-                Ok(aqbot_core::pending_restore::PendingRestoreOutcome::Applied) => {
+            match rustudio_core::pending_restore::apply_pending_restore(&app_dir) {
+                Ok(rustudio_core::pending_restore::PendingRestoreOutcome::Applied) => {
                     tracing::info!("Pending restore applied before database startup")
                 }
-                Ok(aqbot_core::pending_restore::PendingRestoreOutcome::NotPending) => {}
-                Ok(aqbot_core::pending_restore::PendingRestoreOutcome::FailedSafely {
+                Ok(rustudio_core::pending_restore::PendingRestoreOutcome::NotPending) => {}
+                Ok(rustudio_core::pending_restore::PendingRestoreOutcome::FailedSafely {
                     error,
                     quarantine_path,
                     report_path,
@@ -743,20 +745,20 @@ pub fn run() {
             tracing::info!(
                 app_dir = %app_dir.display(),
                 version = %app.package_info().version,
-                "AQBot setup started"
+                "Rustudio setup started"
             );
 
-            // Ensure ~/Documents/aqbot/{images,files,backups}/ exist
+            // Ensure ~/Documents/rustudio/{images,files,backups}/ exist
             startup_phase.set("setup.documents");
-            aqbot_core::storage_paths::ensure_documents_dirs()
+            rustudio_core::storage_paths::ensure_documents_dirs()
                 .expect("failed to create documents storage dirs");
-            tracing::info!("AQBot documents directories ensured");
+            tracing::info!("Rustudio documents directories ensured");
 
-            let db_path = format!("sqlite:{}/aqbot.db", app_dir.display());
-            tracing::info!(db_path = %db_path, "AQBot database path resolved");
+            let db_path = format!("sqlite:{}/rustudio.db", app_dir.display());
+            tracing::info!(db_path = %db_path, "Rustudio database path resolved");
 
             // Load or generate master key BEFORE opening the database.
-            // db::create_pool uses SQLite create mode, which would create aqbot.db
+            // db::create_pool uses SQLite create mode, which would create rustudio.db
             // on first launch — causing the safety guard below to misfire if it ran
             // after the pool is opened.
             startup_phase.set("setup.master_key");
@@ -773,7 +775,7 @@ pub fn run() {
                 key.copy_from_slice(&bytes);
                 // Securely clear the temporary buffer
                 bytes.iter_mut().for_each(|b| *b = 0);
-                tracing::info!("AQBot master key loaded");
+                tracing::info!("Rustudio master key loaded");
                 key
             } else {
                 // Safety guard: refuse to generate a new key when an existing database is
@@ -781,21 +783,21 @@ pub fn run() {
                 // permanently unrecoverable.
                 // Note: we check for the DB file *before* create_pool so that a genuine
                 // fresh install (no db, no key) can proceed normally.
-                let db_file = app_dir.join("aqbot.db");
+                let db_file = app_dir.join("rustudio.db");
                 if db_file.exists() {
                     panic!(
-                        "FATAL: aqbot.db exists at '{}' but master.key is missing from '{}'.\n\
+                        "FATAL: rustudio.db exists at '{}' but master.key is missing from '{}'.\n\
                          Generating a new master key would render all encrypted database \
                          contents permanently unrecoverable.\n\n\
                          Options:\n\
                          • Restore master.key from a backup and restart.\n\
-                         • Remove aqbot.db (and aqbot.db-shm / aqbot.db-wal if present) \
+                         • Remove rustudio.db (and rustudio.db-shm / rustudio.db-wal if present) \
                            to start fresh — ALL DATA WILL BE LOST.",
                         db_file.display(),
                         key_path.display()
                     );
                 }
-                let key = aqbot_core::crypto::generate_master_key();
+                let key = rustudio_core::crypto::generate_master_key();
                 std::fs::write(&key_path, &key).expect("failed to write master key");
                 // Restrict file permissions to owner-only (Unix)
                 #[cfg(unix)]
@@ -804,12 +806,12 @@ pub fn run() {
                     std::fs::set_permissions(&key_path, perms)
                         .expect("failed to set master.key permissions");
                 }
-                tracing::info!("AQBot master key generated");
+                tracing::info!("Rustudio master key generated");
                 key
             };
 
             // Register sqlite-vec extension before any DB connections
-            aqbot_core::vector_store::register_sqlite_vec_extension();
+            rustudio_core::vector_store::register_sqlite_vec_extension();
 
             startup_phase.set("setup.database");
             let rt = tokio::runtime::Runtime::new().unwrap();
@@ -819,7 +821,7 @@ pub fn run() {
                     let msg = format!(
                         "数据库初始化失败: {}\n\n\
                          如果您从新版本回退到旧版本，数据库结构可能不兼容。\n\
-                         请使用最新版本的 AQBot。",
+                         请使用最新版本的 Rustudio。",
                         e
                     );
                     tracing::error!("{}", msg);
@@ -829,7 +831,7 @@ pub fn run() {
                         let escaped = msg.replace('\"', "\\\"").replace('\n', "\\n");
                         let _ = std::process::Command::new("osascript")
                             .args(["-e", &format!(
-                                "display dialog \"{}\" with title \"AQBot\" buttons {{\"OK\"}} default button \"OK\" with icon stop",
+                                "display dialog \"{}\" with title \"Rustudio\" buttons {{\"OK\"}} default button \"OK\" with icon stop",
                                 escaped
                             )])
                             .output();
@@ -841,18 +843,18 @@ pub fn run() {
                     std::process::exit(1);
                 }
             };
-            tracing::info!("AQBot database pool initialized");
+            tracing::info!("Rustudio database pool initialized");
 
             // Initialize vector store (shares the sea-orm SQLite connection)
             let vector_store =
-                aqbot_core::vector_store::VectorStore::new(db_handle.conn.clone());
+                rustudio_core::vector_store::VectorStore::new(db_handle.conn.clone());
 
             // Migrate any hardcoded absolute paths in settings to dynamic variables
             startup_phase.set("setup.settings");
-            rt.block_on(aqbot_core::path_vars::migrate_hardcoded_paths(&db_handle.conn));
+            rt.block_on(rustudio_core::path_vars::migrate_hardcoded_paths(&db_handle.conn));
 
             let app_settings =
-                rt.block_on(aqbot_core::repo::settings::get_settings(&db_handle.conn))?;
+                rt.block_on(rustudio_core::repo::settings::get_settings(&db_handle.conn))?;
             let main_window_startup = window_lifecycle::MainWindowStartup::new(
                 app_settings.show_on_start,
                 app_settings.start_minimized,
@@ -864,29 +866,29 @@ pub fn run() {
 
             // Apply custom documents root (if configured) before anything
             // that reads documents_root().
-            aqbot_core::storage_paths::init_documents_root(
+            rustudio_core::storage_paths::init_documents_root(
                 app_settings.documents_root_override.as_ref().map(PathBuf::from),
             );
 
             // Re-ensure documents dirs under the (possibly custom) root
-            aqbot_core::storage_paths::ensure_documents_dirs()
+            rustudio_core::storage_paths::ensure_documents_dirs()
                 .expect("failed to create documents storage dirs (custom root)");
 
             // One-time, idempotent migration of historical assistant images that were
             // embedded directly in message Markdown/HTML. Never mutate a candidate
             // unless a pre-migration SQLite backup succeeds.
             startup_phase.set("setup.inline_media");
-            match rt.block_on(aqbot_core::inline_media::pending_inline_media_message_ids(
+            match rt.block_on(rustudio_core::inline_media::pending_inline_media_message_ids(
                 &db_handle.conn,
                 None,
             )) {
                 Ok(message_ids) if !message_ids.is_empty() => {
-                    let backup_dir = aqbot_core::path_vars::decode_path_opt(&app_settings.backup_dir)
+                    let backup_dir = rustudio_core::path_vars::decode_path_opt(&app_settings.backup_dir)
                         .map(PathBuf::from)
                         .unwrap_or_else(|| {
-                            aqbot_core::storage_paths::documents_root().join("backups")
+                            rustudio_core::storage_paths::documents_root().join("backups")
                         });
-                    match rt.block_on(aqbot_core::repo::backup::create_backup(
+                    match rt.block_on(rustudio_core::repo::backup::create_backup(
                         &db_handle.conn,
                         "sqlite",
                         &backup_dir,
@@ -897,9 +899,9 @@ pub fn run() {
                                 candidate_count = message_ids.len(),
                                 "Created backup before inline media migration"
                             );
-                            let file_store = aqbot_core::file_store::FileStore::new();
+                            let file_store = rustudio_core::file_store::FileStore::new();
                             match rt.block_on(
-                                aqbot_core::inline_media::materialize_inline_media_messages(
+                                rustudio_core::inline_media::materialize_inline_media_messages(
                                     &db_handle.conn,
                                     &file_store,
                                     &message_ids,
@@ -944,7 +946,7 @@ pub fn run() {
                 sea_db: db_handle.conn,
                 master_key,
                 mcp_stdio_clients: Arc::new(
-                    aqbot_core::mcp_client::StdioClientManager::new(),
+                    rustudio_core::mcp_client::StdioClientManager::new(),
                 ),
                 gateway: Arc::new(Mutex::new(gateway_runtime::GatewayRuntime::default())),
                 close_to_tray: Arc::new(AtomicBool::new(app_settings.minimize_to_tray)),
@@ -1010,8 +1012,8 @@ pub fn run() {
             startup_phase.set("setup.session_recovery");
             {
                 let sea_db = app.state::<AppState>().sea_db.clone();
-                let _ = rt.block_on(aqbot_core::repo::agent_session::reset_running_sessions(&sea_db));
-                match rt.block_on(aqbot_core::repo::message::mark_stale_partial_assistant_messages_failed(&sea_db)) {
+                let _ = rt.block_on(rustudio_core::repo::agent_session::reset_running_sessions(&sea_db));
+                match rt.block_on(rustudio_core::repo::message::mark_stale_partial_assistant_messages_failed(&sea_db)) {
                     Ok(count) if count > 0 => {
                         tracing::info!(
                             count,
@@ -1026,7 +1028,7 @@ pub fn run() {
                         );
                     }
                 }
-                match rt.block_on(aqbot_core::repo::acp::interrupt_all_streaming_messages(
+                match rt.block_on(rustudio_core::repo::acp::interrupt_all_streaming_messages(
                     &sea_db,
                     "The previous Agent turn was interrupted",
                 )) {
@@ -1044,11 +1046,11 @@ pub fn run() {
             if let Err(err) = window_lifecycle::ensure_main_window_for_setup(app.handle()) {
                 tracing::error!(
                     error = %err,
-                    "Failed to ensure AQBot main window during setup"
+                    "Failed to ensure Rustudio main window during setup"
                 );
                 #[cfg(target_os = "linux")]
                 diagnostics::show_linux_startup_error_dialog(&format!(
-                    "AQBot 主窗口创建失败：{}",
+                    "Rustudio 主窗口创建失败：{}",
                     err
                 ));
                 return Err(std::io::Error::new(std::io::ErrorKind::Other, err).into());
@@ -1062,9 +1064,9 @@ pub fn run() {
                 let app_data = app_dir.clone();
                 let handle = state.auto_backup_handle.clone();
                 tauri::async_runtime::spawn(async move {
-                    if let Ok(settings) = aqbot_core::repo::settings::get_settings(&db).await {
+                    if let Ok(settings) = rustudio_core::repo::settings::get_settings(&db).await {
                         if settings.auto_backup_enabled && settings.auto_backup_interval_hours > 0 {
-                            let backup_dir_setting = aqbot_core::path_vars::decode_path_opt(&settings.backup_dir);
+                            let backup_dir_setting = rustudio_core::path_vars::decode_path_opt(&settings.backup_dir);
                             let interval = settings.auto_backup_interval_hours;
                             let max_count = settings.auto_backup_max_count;
                             let interval_secs = interval as u64 * 3600;
@@ -1072,7 +1074,7 @@ pub fn run() {
                             let app_dir2 = app_data.clone();
 
                             // Calculate initial delay: catch up if overdue
-                            let initial_delay_secs = match aqbot_core::repo::backup::list_backups(&db).await {
+                            let initial_delay_secs = match rustudio_core::repo::backup::list_backups(&db).await {
                                 Ok(backups) if !backups.is_empty() => {
                                     let last_ts = &backups[0].created_at;
                                     if let Ok(last_time) = chrono::NaiveDateTime::parse_from_str(last_ts, "%Y-%m-%d %H:%M:%S") {
@@ -1094,17 +1096,17 @@ pub fn run() {
                                 // Initial wait (may be shorter if overdue)
                                 tokio::time::sleep(std::time::Duration::from_secs(initial_delay_secs)).await;
                                 loop {
-                                    let backup_dir = aqbot_core::repo::backup::resolve_backup_dir(
+                                    let backup_dir = rustudio_core::repo::backup::resolve_backup_dir(
                                         backup_dir_setting.as_deref(),
                                         &app_dir2,
                                     );
-                                    if let Err(e) = aqbot_core::repo::backup::create_backup(
+                                    if let Err(e) = rustudio_core::repo::backup::create_backup(
                                         &db2, "sqlite", &backup_dir,
                                     ).await {
                                         tracing::warn!("Auto-backup failed: {}", e);
                                     } else {
                                         tracing::info!("Auto-backup created");
-                                        let _ = aqbot_core::repo::backup::cleanup_old_backups(
+                                        let _ = rustudio_core::repo::backup::cleanup_old_backups(
                                             &db2, max_count,
                                         ).await;
                                     }
@@ -1125,7 +1127,7 @@ pub fn run() {
                 let app_data_dir = app_dir.clone();
                 let handle = state.webdav_sync_handle.clone();
                 tauri::async_runtime::spawn(async move {
-                    if let Ok(settings) = aqbot_core::repo::settings::get_settings(&db).await {
+                    if let Ok(settings) = rustudio_core::repo::settings::get_settings(&db).await {
                         if settings.webdav_sync_enabled && settings.webdav_sync_interval_minutes > 0 {
                             let db2 = db.clone();
                             let dir2 = app_data_dir.clone();
@@ -1133,7 +1135,7 @@ pub fn run() {
                             let interval_secs = interval as u64 * 60;
 
                             // Calculate initial delay: catch up if overdue
-                            let initial_delay_secs = match aqbot_core::repo::settings::get_setting(&db, "webdav_last_sync_time").await {
+                            let initial_delay_secs = match rustudio_core::repo::settings::get_setting(&db, "webdav_last_sync_time").await {
                                 Ok(Some(ts)) => {
                                     if let Ok(last_time) = chrono::DateTime::parse_from_rfc3339(&ts) {
                                         let elapsed = chrono::Utc::now()
@@ -1165,14 +1167,14 @@ pub fn run() {
                 let app_data_dir = app_dir.clone();
                 let handle = state.s3_sync_handle.clone();
                 tauri::async_runtime::spawn(async move {
-                    if let Ok(settings) = aqbot_core::repo::settings::get_settings(&db).await {
+                    if let Ok(settings) = rustudio_core::repo::settings::get_settings(&db).await {
                         if settings.s3_sync_enabled && settings.s3_sync_interval_minutes > 0 {
                             let db2 = db.clone();
                             let dir2 = app_data_dir.clone();
                             let interval = settings.s3_sync_interval_minutes;
                             let interval_secs = interval as u64 * 60;
 
-                            let initial_delay_secs = match aqbot_core::repo::settings::get_setting(&db, "s3_last_sync_time").await {
+                            let initial_delay_secs = match rustudio_core::repo::settings::get_setting(&db, "s3_last_sync_time").await {
                                 Ok(Some(ts)) => {
                                     if let Ok(last_time) = chrono::DateTime::parse_from_rfc3339(&ts) {
                                         let elapsed = chrono::Utc::now()
@@ -1215,7 +1217,7 @@ pub fn run() {
                 .state::<window_lifecycle::MainWindowStartup>()
                 .require_reachable_window(tray_available)
             {
-                tracing::error!(%error, "Could not reconcile AQBot startup window with tray availability");
+                tracing::error!(%error, "Could not reconcile Rustudio startup window with tray availability");
             }
 
             startup_phase.set("frontend.bootstrap");
@@ -1233,7 +1235,7 @@ pub fn run() {
                         Ok(true) => {}
                         Ok(false) => return,
                         Err(error) => {
-                            tracing::error!(%error, "Could not inspect AQBot window before saving geometry");
+                            tracing::error!(%error, "Could not inspect Rustudio window before saving geometry");
                             return;
                         }
                     }
@@ -1275,7 +1277,7 @@ pub fn run() {
                 }
                 tauri::WindowEvent::Focused(true) => {
                     if let Err(error) = window_lifecycle::on_main_window_focus(window) {
-                        tracing::error!(%error, "Could not finish AQBot window restore");
+                        tracing::error!(%error, "Could not finish Rustudio window restore");
                     }
                 }
                 tauri::WindowEvent::CloseRequested { api, .. } => {
@@ -1327,7 +1329,7 @@ pub fn run() {
 
             #[cfg(target_os = "linux")]
             diagnostics::show_linux_startup_error_dialog(&format!(
-                "AQBot 启动失败：{}\n\n请使用 AQBOT_LOG_FILE 和 RUST_LOG=debug 启动后回传日志。",
+                "Rustudio 启动失败：{}\n\n请使用 RUSTUDIO_LOG_FILE 和 RUST_LOG=debug 启动后回传日志。",
                 error_chain
             ));
 
@@ -1361,7 +1363,7 @@ pub fn run() {
                 .state::<crash_diagnostics::CrashDiagnosticsState>()
                 .finish_clean()
             {
-                tracing::error!(%error, "Could not clear AQBot clean-exit session marker");
+                tracing::error!(%error, "Could not clear Rustudio clean-exit session marker");
             }
         }
 

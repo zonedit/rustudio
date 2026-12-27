@@ -105,24 +105,24 @@ def _build_assets(entries: list[tuple[str, str, int | None]]) -> list[Asset]:
 def _fallback_names(version: str) -> list[str]:
     v = version
     return [
-        f"AQBot_{v}_aarch64.dmg",
-        f"AQBot_{v}_x64.dmg",
-        f"AQBot_{v}_x64-setup.exe",
-        f"AQBot_{v}_arm64-setup.exe",
-        f"AQBot_{v}_x64_en-US.msi",
-        f"AQBot_{v}_arm64_en-US.msi",
-        f"AQBot_v{v}_windows-x64-portable.zip",
-        f"AQBot_v{v}_windows-arm64-portable.zip",
-        f"AQBot_{v}_amd64.AppImage",
-        f"AQBot_{v}_amd64.deb",
-        f"AQBot-{v}-1.x86_64.rpm",
-        f"AQBot_{v}_arm64.deb",
-        f"AQBot-{v}-1.aarch64.rpm",
+        f"Rustudio_{v}_aarch64.dmg",
+        f"Rustudio_{v}_x64.dmg",
+        f"Rustudio_{v}_x64-setup.exe",
+        f"Rustudio_{v}_arm64-setup.exe",
+        f"Rustudio_{v}_x64_en-US.msi",
+        f"Rustudio_{v}_arm64_en-US.msi",
+        f"Rustudio_v{v}_windows-x64-portable.zip",
+        f"Rustudio_v{v}_windows-arm64-portable.zip",
+        f"Rustudio_{v}_amd64.AppImage",
+        f"Rustudio_{v}_amd64.deb",
+        f"Rustudio-{v}-1.x86_64.rpm",
+        f"Rustudio_{v}_arm64.deb",
+        f"Rustudio-{v}-1.aarch64.rpm",
     ]
 
 
 def _fetch_json(url: str) -> dict:
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "aqbot-website-build"}
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "rustudio-website-build"}
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"

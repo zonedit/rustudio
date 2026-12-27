@@ -1,5 +1,5 @@
-export const DEV_BUNDLE_IDENTIFIER = "top.aqbot.desktop.dev";
-export const DEV_URL_SCHEME = "aqbot";
+export const DEV_BUNDLE_IDENTIFIER = "top.rustudio.desktop.dev";
+export const DEV_URL_SCHEME = "rustudio";
 
 export function devAppInfoPlist(version) {
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -9,9 +9,9 @@ export function devAppInfoPlist(version) {
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>AQBot Dev</string>
+  <string>Rustudio Dev</string>
   <key>CFBundleExecutable</key>
-  <string>AQBot</string>
+  <string>Rustudio</string>
   <key>CFBundleIconFile</key>
   <string>icon.icns</string>
   <key>CFBundleIdentifier</key>
@@ -19,7 +19,7 @@ export function devAppInfoPlist(version) {
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>AQBot Dev</string>
+  <string>Rustudio Dev</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -29,7 +29,7 @@ export function devAppInfoPlist(version) {
   <key>LSMinimumSystemVersion</key>
   <string>11.0</string>
   <key>NSMicrophoneUsageDescription</key>
-  <string>AQBot uses the microphone for voice chat.</string>
+  <string>Rustudio uses the microphone for voice chat.</string>
   <key>NSHighResolutionCapable</key>
   <true/>
   <key>NSPrincipalClass</key>

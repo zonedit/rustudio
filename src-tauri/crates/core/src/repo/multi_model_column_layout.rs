@@ -5,7 +5,7 @@ use sea_query::OnConflict;
 use serde::{Deserialize, Serialize};
 
 use crate::entity::settings;
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::types::MultiModelSideBySideWidthMode;
 
 pub const MAIN_WIDTH_MODE_KEY: &str = "multi_model_side_by_side_width_mode";
@@ -50,7 +50,7 @@ fn parse_mode(value: Option<String>) -> Result<MultiModelSideBySideWidthMode> {
     match value.as_deref() {
         None | Some("scroll") => Ok(MultiModelSideBySideWidthMode::Scroll),
         Some("fit") => Ok(MultiModelSideBySideWidthMode::Fit),
-        Some(other) => Err(AQBotError::Validation(format!(
+        Some(other) => Err(RustudioError::Validation(format!(
             "invalid multi-model width mode: {other}"
         ))),
     }
@@ -65,12 +65,12 @@ fn mode_value(mode: MultiModelSideBySideWidthMode) -> &'static str {
 
 fn column_width_key(provider_id: &str, model_id: &str) -> Result<String> {
     if provider_id.is_empty() || model_id.is_empty() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "provider_id and model_id are required".to_string(),
         ));
     }
     if provider_id.contains(':') {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "provider_id must not contain ':'".to_string(),
         ));
     }
@@ -86,9 +86,9 @@ fn parse_column_width_key(key: &str) -> Option<String> {
 fn parse_width_px(raw: &str) -> Result<i32> {
     let width = raw
         .parse::<i32>()
-        .map_err(|_| AQBotError::Validation(format!("invalid column width: {raw}")))?;
+        .map_err(|_| RustudioError::Validation(format!("invalid column width: {raw}")))?;
     if width < CUSTOM_MIN_WIDTH_PX || width > CUSTOM_MAX_WIDTH_PX {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "column width must be {CUSTOM_MIN_WIDTH_PX}..={CUSTOM_MAX_WIDTH_PX}"
         )));
     }
@@ -181,7 +181,7 @@ pub async fn set_column_width(
 
 fn parse_width_px_value(width: i32) -> Result<i32> {
     if width < CUSTOM_MIN_WIDTH_PX || width > CUSTOM_MAX_WIDTH_PX {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "column width must be {CUSTOM_MIN_WIDTH_PX}..={CUSTOM_MAX_WIDTH_PX}"
         )));
     }

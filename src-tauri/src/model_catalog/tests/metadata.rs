@@ -1,7 +1,7 @@
 use super::*;
 use crate::model_catalog::metadata::model_type_for_mode;
 use crate::model_catalog::types::ModelSyncStatus;
-use aqbot_core::types::{
+use rustudio_core::types::{
     Model, ModelCapability, ModelMetadataSource, ModelMetadataState, ModelParamOverrides,
     ModelType, ProviderConfig, ProviderType,
 };

@@ -17,7 +17,7 @@ function item(partial: Partial<SkillInspectItem>): SkillInspectItem {
   return {
     name: 'demo',
     description: '',
-    source: 'aqbot',
+    source: 'rustudio',
     sourcePath: '/tmp/demo/SKILL.md',
     enabled: true,
     disableModelInvocation: false,

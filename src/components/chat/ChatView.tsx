@@ -139,7 +139,7 @@ import {
 import {
   closeStreamingThinkBlock,
   getStreamingLoadingState,
-  hasAqbotDisplayContent,
+  hasRustudioDisplayContent,
   hasModelVisibleContent,
   isAssistantStreamingForRender,
   shouldRenderAssistantMarkdownFromContent,
@@ -163,8 +163,8 @@ import {
   StreamingAssistantContent,
   USER_SCROLL_INTENT_GRACE_MS,
   shouldDeferAssistantMarkdownParse,
-  stripAssistantAqbotTags,
-  stripUserAqbotTags,
+  stripAssistantRustudioTags,
+  stripUserRustudioTags,
 } from './ChatAssistantMarkdown';
 
 import { useChatShareExport } from './useChatShareExport';
@@ -295,10 +295,10 @@ export function ChatView() {
 
   // Pre-load Shiki themes into the singleton highlighter when theme settings change
   useEffect(() => {
-    console.log('[AQBot Theme Debug] themes changed:', { codeBlockDarkTheme, codeBlockLightTheme, codeBlockThemes, isDarkMode });
+    console.log('[Rustudio Theme Debug] themes changed:', { codeBlockDarkTheme, codeBlockLightTheme, codeBlockThemes, isDarkMode });
     if (codeBlockThemes.length > 0) {
       registerHighlight({ themes: codeBlockThemes as any }).catch((err) => {
-        console.error('[AQBot Theme Debug] registerHighlight failed:', err);
+        console.error('[Rustudio Theme Debug] registerHighlight failed:', err);
       });
     }
   }, [codeBlockThemes, codeBlockDarkTheme, codeBlockLightTheme, isDarkMode]);
@@ -664,7 +664,7 @@ export function ChatView() {
         if (scrollBox) scrollBoxRef.current = scrollBox;
       }
       if (!scrollBox) return false;
-      const marker = scrollBox.querySelector(`[data-aqbot-msg="${messageId}"]`);
+      const marker = scrollBox.querySelector(`[data-rustudio-msg="${messageId}"]`);
       if (!marker) return false;
       // Walk up from marker to find the bubble wrapper (near-child of scrollBox)
       let el: Element = marker;
@@ -1625,7 +1625,7 @@ export function ChatView() {
       contentRender: attachments.length > 0
         ? (content: string) => wrapShareSelectableContent(msg?.id, (
             <div style={{ textAlign: 'right' }}>
-              <span data-aqbot-msg={msg?.id} style={{ height: 0, overflow: 'hidden', lineHeight: 0 }} />
+              <span data-rustudio-msg={msg?.id} style={{ height: 0, overflow: 'hidden', lineHeight: 0 }} />
               {renderUserContent(content, 'right')}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: content ? 8 : 0, justifyContent: 'flex-end' }}>
                 {attachments.map((att, i) => (
@@ -1640,7 +1640,7 @@ export function ChatView() {
           ))
         : (content: string) => wrapShareSelectableContent(msg?.id, (
             <>
-              <span data-aqbot-msg={msg?.id} style={{ height: 0, overflow: 'hidden', lineHeight: 0 }} />
+              <span data-rustudio-msg={msg?.id} style={{ height: 0, overflow: 'hidden', lineHeight: 0 }} />
               {renderUserContent(content)}
             </>
           )),
@@ -1668,10 +1668,10 @@ export function ChatView() {
           items={[
             {
               key: 'copy',
-              icon: (() => { const ct = stripUserAqbotTags(String(bubbleData.content ?? '')); return isUserMsgCopied(ct) ? <Check size={14} style={{ color: token.colorSuccess }} /> : <Copy size={14} />; })(),
+              icon: (() => { const ct = stripUserRustudioTags(String(bubbleData.content ?? '')); return isUserMsgCopied(ct) ? <Check size={14} style={{ color: token.colorSuccess }} /> : <Copy size={14} />; })(),
               label: t('chat.copy'),
               onItemClick: () => {
-                void copyMessage(stripUserAqbotTags(String(bubbleData.content ?? ''))).then(ok => {
+                void copyMessage(stripUserRustudioTags(String(bubbleData.content ?? ''))).then(ok => {
                   if (ok) messageApi.success(t('chat.copied'));
                 });
               },
@@ -1716,7 +1716,7 @@ export function ChatView() {
                   cancelText={t('common.cancel')}
                 >
                   <Tooltip title={t('chat.delete')}>
-                    <span className="aqbot-action-item" style={{ color: token.colorError }}>
+                    <span className="rustudio-action-item" style={{ color: token.colorError }}>
                       <Trash2 size={14} />
                     </span>
                   </Tooltip>
@@ -1765,7 +1765,7 @@ export function ChatView() {
       isStreaming,
       Boolean(msg?.id && contentRendererMessageIdsRef.current.has(msg.id)),
     );
-    const assistantCopyText = stripAssistantAqbotTags(msg?.content ?? (typeof bubbleData.content === 'string' ? bubbleData.content : ''));
+    const assistantCopyText = stripAssistantRustudioTags(msg?.content ?? (typeof bubbleData.content === 'string' ? bubbleData.content : ''));
     const searchDisplayPrefix = msg?.id ? searchDisplayByMessageId[msg.id] : undefined;
     const ragDisplayPrefix = msg?.id ? ragDisplayByMessageId[msg.id] : undefined;
     const displayPrefix = `${searchDisplayPrefix ?? ''}${ragDisplayPrefix ?? ''}` || undefined;
@@ -1784,7 +1784,7 @@ export function ChatView() {
     );
     const hasModelText = hasModelVisibleContent(
       column ? laneDisplayContent : bubbleData.content,
-      stripAssistantAqbotTags,
+      stripAssistantRustudioTags,
     );
     const footerLoading = rawFooterLoading && hasModelText;
     // Never let Ant Design Bubble's loading state replace AI content while a
@@ -1818,7 +1818,7 @@ export function ChatView() {
         if (versionMessage.status === 'error') {
           return <Alert type="error" message={versionContent} showIcon />;
         }
-        if (shouldShowInitialStreamingDots(versionIsStreaming, versionContent, stripAssistantAqbotTags)) {
+        if (shouldShowInitialStreamingDots(versionIsStreaming, versionContent, stripAssistantRustudioTags)) {
           return (
             <StreamingStatusIndicator messageId={versionMessage.id} hasModelText={false} />
           );
@@ -1861,11 +1861,11 @@ export function ChatView() {
           ? laneDisplayContent
           : (typeof content === 'string' && content.length > 0 ? content : (msg?.content ?? ''));
         const renderContentNode = (renderContent: string) => {
-          const renderContentHasSearchDisplay = /<(?:web-search-query|web-search)\b[^>]*data-aqbot=["']1["'][^>]*>/i.test(renderContent);
+          const renderContentHasSearchDisplay = /<(?:web-search-query|web-search)\b[^>]*data-rustudio=["']1["'][^>]*>/i.test(renderContent);
           const effectiveDisplayPrefix = `${renderContentHasSearchDisplay ? '' : searchDisplayPrefix ?? ''}${ragDisplayPrefix ?? ''}` || undefined;
           const renderLoadingState = getStreamingLoadingState(isStreaming, renderContent);
-          const hasDisplayContent = hasAqbotDisplayContent(renderContent) || Boolean(effectiveDisplayPrefix);
-          const hasRenderedModelText = hasModelVisibleContent(renderContent, stripAssistantAqbotTags);
+          const hasDisplayContent = hasRustudioDisplayContent(renderContent) || Boolean(effectiveDisplayPrefix);
+          const hasRenderedModelText = hasModelVisibleContent(renderContent, stripAssistantRustudioTags);
           const shouldShowInitialDots = renderLoadingState.bubbleLoading && !hasDisplayContent;
           const hasActiveThinkingOnly = Boolean(msg?.id && thinkingActiveMessageIds.has(msg.id) && !hasRenderedModelText);
           const shouldShowInlineStatus = shouldShowInlineStreamingStatus({
@@ -1874,7 +1874,7 @@ export function ChatView() {
             hasActiveThinkingOnly,
             hasRenderedModelText,
           });
-          const msgMarker = <span data-aqbot-msg={msg?.id} style={{ height: 0, overflow: 'hidden', lineHeight: 0 }} />;
+          const msgMarker = <span data-rustudio-msg={msg?.id} style={{ height: 0, overflow: 'hidden', lineHeight: 0 }} />;
           // Multi-model non-tabs mode: render all versions in side-by-side or stacked layout
           if (isNonTabsMultiModel && parentId && activeConversationId) {
             const allVersions = renderableVersionsByParentId[parentId] ?? [];
@@ -2277,7 +2277,7 @@ export function ChatView() {
     <div className="flex flex-col h-full min-h-0 min-w-0">
       {/* Bubble style overrides */}
       <style>{`
-        @keyframes aqbot-think-spin {
+        @keyframes rustudio-think-spin {
           from {
             transform: rotate(0deg);
           }
@@ -2285,7 +2285,7 @@ export function ChatView() {
             transform: rotate(360deg);
           }
         }
-        @keyframes aqbot-stream-dot-bounce {
+        @keyframes rustudio-stream-dot-bounce {
           0%, 80%, 100% {
             transform: translateY(0);
             opacity: 0.45;
@@ -2392,32 +2392,32 @@ export function ChatView() {
           margin-block: 0;
           padding: 4px 0;
         }
-        .aqbot-streaming-dots {
+        .rustudio-streaming-dots {
           display: inline-flex;
           align-items: center;
           gap: 4px;
           min-height: 16px;
         }
-        .aqbot-streaming-status {
+        .rustudio-streaming-status {
           display: inline-flex;
           align-items: center;
           gap: 8px;
           min-height: 18px;
         }
-        .aqbot-streaming-dots span {
+        .rustudio-streaming-dots span {
           width: 6px;
           height: 6px;
           border-radius: 999px;
           background: currentColor;
-          animation: aqbot-stream-dot-bounce 1s ease-in-out infinite;
+          animation: rustudio-stream-dot-bounce 1s ease-in-out infinite;
         }
-        .aqbot-streaming-dots span:nth-child(2) {
+        .rustudio-streaming-dots span:nth-child(2) {
           animation-delay: 0.15s;
         }
-        .aqbot-streaming-dots span:nth-child(3) {
+        .rustudio-streaming-dots span:nth-child(3) {
           animation-delay: 0.3s;
         }
-        .aqbot-chat-title-shell {
+        .rustudio-chat-title-shell {
           display: inline-flex;
           align-items: center;
           gap: 4px;
@@ -2426,7 +2426,7 @@ export function ChatView() {
           flex: 0 1 auto;
           cursor: pointer;
         }
-        .aqbot-chat-title-text {
+        .rustudio-chat-title-text {
           min-width: 0;
           max-width: 100%;
         }
@@ -2440,7 +2440,7 @@ export function ChatView() {
             {renderChatSidebarToggle()}
             {renderConvIconForChat(24)}
             {editingTitle ? (
-              <div className="aqbot-chat-title-shell" style={{ cursor: 'default' }}>
+              <div className="rustudio-chat-title-shell" style={{ cursor: 'default' }}>
                 <Input
                   ref={titleInputRef}
                   value={titleDraft}
@@ -2463,11 +2463,11 @@ export function ChatView() {
               </div>
             ) : (
               <span
-                className="aqbot-chat-title-shell select-none"
+                className="rustudio-chat-title-shell select-none"
                 onClick={handleTitleClick}
               >
                 <Typography.Text
-                  className="aqbot-chat-title-text"
+                  className="rustudio-chat-title-text"
                   ellipsis={{ tooltip: activeConversation.title }}
                 >
                   {activeConversation.title}

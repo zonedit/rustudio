@@ -272,7 +272,7 @@ function RoleAvatar({ role }: { role: Pick<Role | MarketplaceRole, 'name' | 'ava
     const direct = avatar.value.slice(0, 64).toLowerCase().startsWith('data:image/')
       || avatar.value.startsWith('http://')
       || avatar.value.startsWith('https://')
-      || avatar.value.startsWith('aqbot-media://');
+      || avatar.value.startsWith('rustudio-media://');
     const src = avatar.type === 'file'
       ? (resolvedSrc ?? (direct ? avatar.value : undefined))
       : avatar.value;

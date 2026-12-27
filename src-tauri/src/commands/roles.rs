@@ -1,5 +1,5 @@
 use crate::AppState;
-use aqbot_core::types::*;
+use rustudio_core::types::*;
 use serde::Deserialize;
 use tauri::State;
 
@@ -22,7 +22,7 @@ mod tests {
         assert_eq!(sources[0].id, "prompts-chat");
         assert_eq!(sources[0].name, "prompts.chat");
         assert!(sources[0].default);
-        assert!(!sources.iter().any(|source| source.id == "aqbot"));
+        assert!(!sources.iter().any(|source| source.id == "rustudio"));
         assert!(!sources.iter().any(|source| source.id == "lobehub"));
     }
 
@@ -182,7 +182,7 @@ struct RoleMarketplaceEntry {
     description: Option<String>,
     system_prompt: Option<String>,
     opening_message: Option<String>,
-    opening_questions: Option<Vec<aqbot_core::types::RoleOpeningQuestion>>,
+    opening_questions: Option<Vec<rustudio_core::types::RoleOpeningQuestion>>,
     tags: Option<Vec<String>>,
     avatar: Option<String>,
     avatar_type: Option<String>,
@@ -345,7 +345,7 @@ fn plexpt_entries_from_json(text: &str) -> Result<Vec<RoleMarketplaceEntry>, Str
 async fn fetch_text(url: &str) -> Result<String, String> {
     let response = reqwest::Client::new()
         .get(url)
-        .header("User-Agent", "AQBot")
+        .header("User-Agent", "Rustudio")
         .send()
         .await
         .map_err(|err| format!("Fetch failed: {err}"))?;
@@ -480,7 +480,7 @@ async fn marketplace_entries_or_fallback(
 async fn installed_role_refs_or_empty(
     db: &sea_orm::DatabaseConnection,
 ) -> std::collections::HashSet<String> {
-    match aqbot_core::repo::role::list_roles(db).await {
+    match rustudio_core::repo::role::list_roles(db).await {
         Ok(roles) => roles
             .into_iter()
             .filter_map(|role| role.source_ref)
@@ -499,14 +499,14 @@ pub fn list_role_marketplace_sources() -> Vec<RoleMarketplaceSource> {
 
 #[tauri::command]
 pub async fn list_roles(state: State<'_, AppState>) -> Result<Vec<Role>, String> {
-    aqbot_core::repo::role::list_roles(&state.sea_db)
+    rustudio_core::repo::role::list_roles(&state.sea_db)
         .await
         .map_err(|err| err.to_string())
 }
 
 #[tauri::command]
 pub async fn get_role(state: State<'_, AppState>, id: String) -> Result<Role, String> {
-    aqbot_core::repo::role::get_role(&state.sea_db, &id)
+    rustudio_core::repo::role::get_role(&state.sea_db, &id)
         .await
         .map_err(|err| err.to_string())
 }
@@ -516,7 +516,7 @@ pub async fn create_role(
     state: State<'_, AppState>,
     input: CreateRoleInput,
 ) -> Result<Role, String> {
-    aqbot_core::repo::role::create_role(&state.sea_db, input)
+    rustudio_core::repo::role::create_role(&state.sea_db, input)
         .await
         .map_err(|err| err.to_string())
 }
@@ -527,14 +527,14 @@ pub async fn update_role(
     id: String,
     input: UpdateRoleInput,
 ) -> Result<Role, String> {
-    aqbot_core::repo::role::update_role(&state.sea_db, &id, input)
+    rustudio_core::repo::role::update_role(&state.sea_db, &id, input)
         .await
         .map_err(|err| err.to_string())
 }
 
 #[tauri::command]
 pub async fn delete_role(state: State<'_, AppState>, id: String) -> Result<(), String> {
-    aqbot_core::repo::role::delete_role(&state.sea_db, &id)
+    rustudio_core::repo::role::delete_role(&state.sea_db, &id)
         .await
         .map_err(|err| err.to_string())
 }
@@ -590,7 +590,7 @@ pub async fn install_role(
         _ => return Err(format!("Unsupported role source kind: {source_kind}")),
     };
 
-    aqbot_core::repo::role::create_role(&state.sea_db, input)
+    rustudio_core::repo::role::create_role(&state.sea_db, input)
         .await
         .map_err(|err| err.to_string())
 }

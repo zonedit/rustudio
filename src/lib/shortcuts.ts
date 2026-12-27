@@ -300,7 +300,7 @@ export function detectShortcutConflicts(bindings: Partial<Record<ShortcutAction,
 }
 
 /**
- * Known external app shortcuts that commonly conflict with AQBot.
+ * Known external app shortcuts that commonly conflict with Rustudio.
  * Each entry maps a canonical accelerator (lowercase) to a list of
  * app names that use the same shortcut.
  */

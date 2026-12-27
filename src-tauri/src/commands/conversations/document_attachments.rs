@@ -14,7 +14,7 @@ fn attachment_effective_mime_type(attachment: &Attachment) -> String {
     if !attachment.file_type.is_empty() && attachment.file_type != "application/octet-stream" {
         return attachment.file_type.clone();
     }
-    aqbot_core::document_parser::mime_from_extension(std::path::Path::new(&attachment.file_name))
+    rustudio_core::document_parser::mime_from_extension(std::path::Path::new(&attachment.file_name))
         .to_string()
 }
 
@@ -46,9 +46,9 @@ fn truncate_to_char_limit(text: &str, limit: usize) -> (String, bool) {
 }
 
 fn read_document_attachment_text(
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     attachment: &Attachment,
-) -> aqbot_core::error::Result<Option<String>> {
+) -> rustudio_core::error::Result<Option<String>> {
     let mime_type = attachment_effective_mime_type(attachment);
     if attachment.file_path.is_empty() {
         let Some(data) = attachment.data.as_ref() else {
@@ -57,7 +57,7 @@ fn read_document_attachment_text(
         let bytes = base64::engine::general_purpose::STANDARD
             .decode(data)
             .map_err(|e| {
-                aqbot_core::error::AQBotError::Validation(format!(
+                rustudio_core::error::RustudioError::Validation(format!(
                     "Invalid attachment base64 for {}: {}",
                     attachment.file_name, e
                 ))
@@ -67,12 +67,12 @@ fn read_document_attachment_text(
             .and_then(|e| e.to_str())
             .unwrap_or("tmp");
         let temp_path = std::env::temp_dir().join(format!(
-            "aqbot-doc-{}.{}",
-            aqbot_core::utils::gen_id(),
+            "rustudio-doc-{}.{}",
+            rustudio_core::utils::gen_id(),
             extension
         ));
         std::fs::write(&temp_path, bytes)?;
-        let result = aqbot_core::document_parser::extract_text(&temp_path, &mime_type);
+        let result = rustudio_core::document_parser::extract_text(&temp_path, &mime_type);
         let _ = std::fs::remove_file(&temp_path);
         return result.map(Some);
     }
@@ -81,16 +81,16 @@ fn read_document_attachment_text(
     if !path.exists() {
         return Ok(None);
     }
-    aqbot_core::document_parser::extract_text(&path, &mime_type).map(Some)
+    rustudio_core::document_parser::extract_text(&path, &mime_type).map(Some)
 }
 
 pub(crate) fn append_document_attachment_context(
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     content: &str,
     attachments: &[Attachment],
     document_attachment_reading_enabled: bool,
     model_context_window: Option<u32>,
-) -> aqbot_core::error::Result<String> {
+) -> rustudio_core::error::Result<String> {
     if !document_attachment_reading_enabled {
         return Ok(content.to_string());
     }

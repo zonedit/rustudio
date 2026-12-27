@@ -17,7 +17,8 @@ vi.mock('@/lib/conversationPopout', () => ({
   openConversationPopout,
 }));
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({
     t: (key: string) => key,
   }),
@@ -618,10 +619,10 @@ describe('MultiModelDisplay', () => {
     render(renderDisplay(versions));
 
     const card = screen.getByTestId('multi-model-card-assistant-a');
-    expect(card).toHaveClass('aqbot-multi-model-card');
+    expect(card).toHaveClass('rustudio-multi-model-card');
     expect(card.style.width).toBe('');
     expect(card).toHaveStyle({ flex: '0 0 auto', minWidth: '420px' });
-    expect(card.closest('.aqbot-multi-model-track')).not.toBeNull();
+    expect(card.closest('.rustudio-multi-model-track')).not.toBeNull();
   });
 
   it('lets fit mode share the workspace instead of keeping a two-column width', () => {
@@ -644,9 +645,9 @@ describe('MultiModelDisplay', () => {
     render(renderDisplay(versions));
 
     const card = screen.getByTestId('multi-model-card-assistant-a');
-    expect(card).toHaveClass('aqbot-multi-model-card-fit');
+    expect(card).toHaveClass('rustudio-multi-model-card-fit');
     expect(card).toHaveStyle({ flex: '1 1 0', minWidth: '0px', width: 'auto' });
-    expect(card.closest('.aqbot-multi-model-track')).toBeNull();
+    expect(card.closest('.rustudio-multi-model-track')).toBeNull();
   });
 
   it('focuses the current answer card without changing the shared context', () => {

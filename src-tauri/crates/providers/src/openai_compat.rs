@@ -1,5 +1,5 @@
-use aqbot_core::error::{AQBotError, Result};
-use aqbot_core::types::*;
+use rustudio_core::error::{RustudioError, Result};
+use rustudio_core::types::*;
 use async_trait::async_trait;
 use futures::Stream;
 use futures::StreamExt;
@@ -637,8 +637,8 @@ fn local_tool_call_id(response_id: Option<&str>, index: usize) -> String {
         .filter(|id| !id.is_empty());
 
     match prefix {
-        Some(prefix) => format!("call_aqbot_{prefix}_{index}"),
-        None => format!("call_aqbot_{index}"),
+        Some(prefix) => format!("call_rustudio_{prefix}_{index}"),
+        None => format!("call_rustudio_{index}"),
     }
 }
 
@@ -663,7 +663,7 @@ fn normalize_response_tool_calls(
         .map(|(fallback_index, tc)| {
             let index = tc.index.max(fallback_index);
             let function = tc.function.as_ref().ok_or_else(|| {
-                AQBotError::Provider("Tool call response missing function payload".into())
+                RustudioError::Provider("Tool call response missing function payload".into())
             })?;
             let name = function
                 .name
@@ -671,7 +671,7 @@ fn normalize_response_tool_calls(
                 .map(str::trim)
                 .filter(|name| !name.is_empty())
                 .ok_or_else(|| {
-                    AQBotError::Provider("Tool call response missing function.name".into())
+                    RustudioError::Provider("Tool call response missing function.name".into())
                 })?;
             let call_type = tc
                 .call_type
@@ -703,7 +703,7 @@ fn normalize_stream_tool_calls(
     for (index, (id, call_type, name, arguments)) in pending_tool_calls.iter().enumerate() {
         let name = name.trim();
         if name.is_empty() {
-            return Err(AQBotError::Provider(
+            return Err(RustudioError::Provider(
                 "Tool call stream missing function.name".into(),
             ));
         }
@@ -1577,10 +1577,10 @@ mod tests {
             role: "assistant".to_string(),
             content: ChatContent::Text(String::new()),
             reasoning_content: Some("hidden thinking".to_string()),
-            tool_calls: Some(vec![aqbot_core::types::ToolCall {
+            tool_calls: Some(vec![rustudio_core::types::ToolCall {
                 id: "call-1".to_string(),
                 call_type: "function".to_string(),
-                function: aqbot_core::types::ToolCallFunction {
+                function: rustudio_core::types::ToolCallFunction {
                     name: "write_file".to_string(),
                     arguments: "{\"path\":\"index.html\"}".to_string(),
                 },
@@ -1610,10 +1610,10 @@ mod tests {
             role: "assistant".to_string(),
             content: ChatContent::Text("visible answer".to_string()),
             reasoning_content: Some("hidden thinking".to_string()),
-            tool_calls: Some(vec![aqbot_core::types::ToolCall {
+            tool_calls: Some(vec![rustudio_core::types::ToolCall {
                 id: String::new(),
                 call_type: "function".to_string(),
-                function: aqbot_core::types::ToolCallFunction {
+                function: rustudio_core::types::ToolCallFunction {
                     name: "write_file".to_string(),
                     arguments: "{\"path\":\"index.html\"}".to_string(),
                 },
@@ -1646,7 +1646,7 @@ mod tests {
         .unwrap()
         .unwrap();
 
-        assert_eq!(tool_calls[0].id, "call_aqbot_0");
+        assert_eq!(tool_calls[0].id, "call_rustudio_0");
         assert_eq!(tool_calls[0].function.name, "read_file");
     }
 
@@ -1714,7 +1714,7 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(tool_calls[0].id, "call_aqbot_resp-abc_0");
+        assert_eq!(tool_calls[0].id, "call_rustudio_resp-abc_0");
         assert_eq!(tool_calls[0].function.name, "read_file");
     }
 
@@ -1949,12 +1949,12 @@ where
         )
         .send()
         .await
-        .map_err(|e| AQBotError::Provider(format!("Request failed: {e}")))?;
+        .map_err(|e| RustudioError::Provider(format!("Request failed: {e}")))?;
 
         if !resp.status().is_success() {
             let status = resp.status();
             let text = resp.text().await.unwrap_or_default();
-            return Err(AQBotError::Provider(
+            return Err(RustudioError::Provider(
                 self.policy.format_error(status, &text),
             ));
         }
@@ -1962,16 +1962,16 @@ where
         let oai: OpenAIResponse = resp
             .json()
             .await
-            .map_err(|e| AQBotError::Provider(format!("Parse error: {e}")))?;
+            .map_err(|e| RustudioError::Provider(format!("Parse error: {e}")))?;
 
         let choice = oai
             .choices
             .first()
-            .ok_or_else(|| AQBotError::Provider("No choices in response".into()))?;
+            .ok_or_else(|| RustudioError::Provider("No choices in response".into()))?;
         let msg = choice
             .message
             .as_ref()
-            .ok_or_else(|| AQBotError::Provider("No message in choice".into()))?;
+            .ok_or_else(|| RustudioError::Provider("No message in choice".into()))?;
 
         let usage = oai
             .usage
@@ -2031,12 +2031,12 @@ where
                     let s = r.status();
                     let t = r.text().await.unwrap_or_default();
                     let _ =
-                        tx.unbounded_send(Err(AQBotError::Provider(policy.format_error(s, &t))));
+                        tx.unbounded_send(Err(RustudioError::Provider(policy.format_error(s, &t))));
                     return;
                 }
                 Err(e) => {
                     let _ = tx
-                        .unbounded_send(Err(AQBotError::Provider(format!("Request failed: {e}"))));
+                        .unbounded_send(Err(RustudioError::Provider(format!("Request failed: {e}"))));
                     return;
                 }
             };
@@ -2087,7 +2087,7 @@ where
                     }
                 }
                 if let Some(message) = openai_stream_error_message(data) {
-                    let _ = tx.unbounded_send(Err(AQBotError::Provider(message)));
+                    let _ = tx.unbounded_send(Err(RustudioError::Provider(message)));
                     return;
                 }
                 let parsed = match serde_json::from_str::<OpenAIResponse>(data) {
@@ -2102,7 +2102,7 @@ where
                             let _ = tx.unbounded_send(Ok(chunk));
                             continue;
                         }
-                        let _ = tx.unbounded_send(Err(AQBotError::Provider(
+                        let _ = tx.unbounded_send(Err(RustudioError::Provider(
                             "Malformed stream event".into(),
                         )));
                         return;
@@ -2237,12 +2237,12 @@ where
         )
         .send()
         .await
-        .map_err(|e| AQBotError::Provider(format!("Request failed: {e}")))?;
+        .map_err(|e| RustudioError::Provider(format!("Request failed: {e}")))?;
 
         if !resp.status().is_success() {
             let s = resp.status();
             let t = resp.text().await.unwrap_or_default();
-            return Err(AQBotError::Provider(format!(
+            return Err(RustudioError::Provider(format!(
                 "{} error {s}: {t}",
                 self.policy.error_label()
             )));
@@ -2251,7 +2251,7 @@ where
         let body = resp
             .text()
             .await
-            .map_err(|e| AQBotError::Provider(format!("Read error: {e}")))?;
+            .map_err(|e| RustudioError::Provider(format!("Read error: {e}")))?;
 
         let convert = |models: Vec<OpenAIModel>| -> Vec<Model> {
             models
@@ -2295,7 +2295,7 @@ where
             return Ok(convert(models));
         }
 
-        Err(AQBotError::Provider(format!(
+        Err(RustudioError::Provider(format!(
             "Unsupported models response format (body: {})",
             if body.len() > 200 {
                 &body[..200]
@@ -2320,7 +2320,7 @@ where
         )
         .send()
         .await
-        .map_err(|e| AQBotError::Provider(format!("Request failed: {e}")))?;
+        .map_err(|e| RustudioError::Provider(format!("Request failed: {e}")))?;
         let status = resp.status().as_u16();
         Ok(status != 401 && status != 403)
     }
@@ -2346,12 +2346,12 @@ where
         )
         .send()
         .await
-        .map_err(|e| AQBotError::Provider(format!("Embed request failed: {e}")))?;
+        .map_err(|e| RustudioError::Provider(format!("Embed request failed: {e}")))?;
 
         if !resp.status().is_success() {
             let s = resp.status();
             let t = resp.text().await.unwrap_or_default();
-            return Err(AQBotError::Provider(format!(
+            return Err(RustudioError::Provider(format!(
                 "{} embed error {s}: {t}",
                 self.policy.error_label()
             )));
@@ -2360,7 +2360,7 @@ where
         let result: OpenAIEmbedResponse = resp
             .json()
             .await
-            .map_err(|e| AQBotError::Provider(format!("Embed parse error: {e}")))?;
+            .map_err(|e| RustudioError::Provider(format!("Embed parse error: {e}")))?;
 
         let dimensions = result.data.first().map(|d| d.embedding.len()).unwrap_or(0);
         let embeddings: Vec<Vec<f32>> = result.data.into_iter().map(|d| d.embedding).collect();

@@ -5,7 +5,7 @@
 //! input including cached portions, and `cache_read_tokens` /
 //! `cache_write_tokens` are subsets of it.
 
-use aqbot_core::types::TokenUsage;
+use rustudio_core::types::TokenUsage;
 use serde_json::Value;
 
 /// Read a non-negative integer from an arbitrary JSON value, tolerating

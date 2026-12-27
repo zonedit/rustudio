@@ -106,7 +106,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: 'AQBot Test ${{ github.ref_name }}'
+          releaseName: 'Rustudio Test ${{ github.ref_name }}'
           releaseDraft: true
           prerelease: true
           tauriScript: pnpm tauri
@@ -116,15 +116,15 @@ jobs:
       - name: Package Windows portable (zip)
         shell: pwsh
         run: |
-          $exe = "src-tauri/target/${{ matrix.target }}/release/AQBot.exe"
-          $zipName = "AQBot_${{ github.ref_name }}_windows-${{ matrix.archive-arch }}-portable.zip"
+          $exe = "src-tauri/target/${{ matrix.target }}/release/Rustudio.exe"
+          $zipName = "Rustudio_${{ github.ref_name }}_windows-${{ matrix.archive-arch }}-portable.zip"
           Compress-Archive -Path $exe -DestinationPath $zipName
 
       - name: Smoke-test Windows x64 portable ZIP
         if: matrix.target == 'x86_64-pc-windows-msvc'
         shell: pwsh
         run: |
-          ./scripts/windows/smoke-portable.ps1 -ArchivePath "AQBot_${{ github.ref_name }}_windows-x64-portable.zip" -OutputDirectory "$env:RUNNER_TEMP/aqbot-windows-smoke"
+          ./scripts/windows/smoke-portable.ps1 -ArchivePath "Rustudio_${{ github.ref_name }}_windows-x64-portable.zip" -OutputDirectory "$env:RUNNER_TEMP/rustudio-windows-smoke"
 
       - name: Upload Windows startup diagnostics
         if: always() && matrix.target == 'x86_64-pc-windows-msvc'
@@ -132,8 +132,8 @@ jobs:
         with:
           name: windows-x64-startup-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/aqbot-windows-smoke/*.log
-            ${{ runner.temp }}/aqbot-windows-smoke/result.json
+            ${{ runner.temp }}/rustudio-windows-smoke/*.log
+            ${{ runner.temp }}/rustudio-windows-smoke/result.json
           if-no-files-found: warn
 
       - name: Upload Windows portable to release
@@ -142,4 +142,4 @@ jobs:
           tag_name: ${{ github.ref_name }}
           draft: true
           token: ${{ secrets.GITHUB_TOKEN }}
-          files: AQBot_${{ github.ref_name }}_windows-${{ matrix.archive-arch }}-portable.zip
+          files: Rustudio_${{ github.ref_name }}_windows-${{ matrix.archive-arch }}-portable.zip

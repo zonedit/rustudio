@@ -21,7 +21,7 @@ fn spawn_stream_task(
     thinking_budget: Option<u32>,
     thinking_level: Option<String>,
     mcp_server_ids: Vec<String>,
-    memory_tool_scope: Option<aqbot_core::context_engine::MemoryToolScope>,
+    memory_tool_scope: Option<rustudio_core::context_engine::MemoryToolScope>,
     override_created_at: Option<i64>,
     use_max_completion_tokens: Option<bool>,
     force_max_tokens: Option<bool>,
@@ -80,7 +80,7 @@ fn spawn_stream_task(
         // Early create: persist a placeholder message so it survives crash/refresh
         // Skip if the caller already created the placeholder before spawning.
         if !skip_placeholder_create {
-            if let Err(e) = (aqbot_core::entity::messages::ActiveModel {
+            if let Err(e) = (rustudio_core::entity::messages::ActiveModel {
                 id: Set(assistant_message_id.clone()),
                 conversation_id: Set(conversation_id.clone()),
                 role: Set("assistant".to_string()),
@@ -92,7 +92,7 @@ fn spawn_stream_task(
                 completion_tokens: Set(None),
                 attachments: Set("[]".to_string()),
                 thinking: Set(None),
-                created_at: Set(override_created_at.unwrap_or_else(aqbot_core::utils::now_ts)),
+                created_at: Set(override_created_at.unwrap_or_else(rustudio_core::utils::now_ts)),
                 branch_id: Set(None),
                 parent_message_id: Set(Some(parent_message_id.clone())),
                 version_index: Set(version_index),
@@ -114,7 +114,7 @@ fn spawn_stream_task(
 
         let registry = ProviderRegistry::create_default();
         let registry_key = provider_type_to_registry_key(&provider.provider_type);
-        let adapter: &dyn aqbot_providers::ProviderAdapter = match registry.get(registry_key) {
+        let adapter: &dyn rustudio_providers::ProviderAdapter = match registry.get(registry_key) {
             Some(a) => a,
             None => {
                 let provider_error = format!("Unsupported provider type: {}", registry_key);
@@ -342,7 +342,7 @@ fn spawn_stream_task(
             // Persist the intermediate assistant message with tool_calls
             // Returns the generated ID so tool results can reference it as parent
             let intermediate_msg_id =
-                aqbot_core::repo::message::create_assistant_tool_call_message(
+                rustudio_core::repo::message::create_assistant_tool_call_message(
                     &db,
                     &conversation_id,
                     &content,
@@ -352,7 +352,7 @@ fn spawn_stream_task(
                     &parent_message_id,
                 )
                 .await
-                .unwrap_or_else(|_| aqbot_core::utils::gen_id());
+                .unwrap_or_else(|_| rustudio_core::utils::gen_id());
 
             // Execute each tool call
             for tc in &tool_calls {
@@ -361,7 +361,7 @@ fn spawn_stream_task(
                 }
 
                 // Look up server name for events
-                let server_name = match aqbot_core::repo::mcp_server::find_server_for_tool(
+                let server_name = match rustudio_core::repo::mcp_server::find_server_for_tool(
                     &db,
                     &tc.function.name,
                     &mcp_server_ids,
@@ -402,7 +402,7 @@ fn spawn_stream_task(
                 );
 
                 // Create execution record
-                let server_id_for_exec = match aqbot_core::repo::mcp_server::find_server_for_tool(
+                let server_id_for_exec = match rustudio_core::repo::mcp_server::find_server_for_tool(
                     &db,
                     &tc.function.name,
                     &mcp_server_ids,
@@ -412,7 +412,7 @@ fn spawn_stream_task(
                     Ok(Some((srv, _))) => srv.id.clone(),
                     _ => String::new(),
                 };
-                let exec = aqbot_core::repo::tool_execution::create_tool_execution(
+                let exec = rustudio_core::repo::tool_execution::create_tool_execution(
                     &db,
                     &conversation_id,
                     Some(&assistant_message_id),
@@ -438,7 +438,7 @@ fn spawn_stream_task(
 
                 // Update execution record
                 if let Ok(ref exec) = exec {
-                    let _ = aqbot_core::repo::tool_execution::update_tool_execution_status(
+                    let _ = rustudio_core::repo::tool_execution::update_tool_execution_status(
                         &db,
                         &exec.id,
                         if is_error { "failed" } else { "success" },
@@ -479,7 +479,7 @@ fn spawn_stream_task(
                 );
 
                 // Persist tool result message to DB (parent is the intermediate assistant message)
-                let _ = aqbot_core::repo::message::create_tool_result_message(
+                let _ = rustudio_core::repo::message::create_tool_result_message(
                     &db,
                     &conversation_id,
                     &filter_complete_inline_data_event_text(&tc.id),
@@ -547,14 +547,14 @@ fn spawn_stream_task(
         };
         if had_stream_error || was_cancelled {
             streamed_inline_images.clear();
-            saved_content = aqbot_core::inline_media::replace_pending_inline_media_tokens(
+            saved_content = rustudio_core::inline_media::replace_pending_inline_media_tokens(
                 &saved_content,
                 "[图片接收失败]",
             );
         }
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let media_result = if streamed_inline_images.is_empty() {
-            aqbot_core::inline_media::materialize_message_inline_images(
+            rustudio_core::inline_media::materialize_message_inline_images(
                 &db,
                 &file_store,
                 &assistant_message_id,
@@ -562,7 +562,7 @@ fn spawn_stream_task(
             )
             .await
         } else {
-            aqbot_core::inline_media::materialize_streamed_inline_images(
+            rustudio_core::inline_media::materialize_streamed_inline_images(
                 &db,
                 &file_store,
                 &assistant_message_id,
@@ -585,8 +585,8 @@ fn spawn_stream_task(
             );
         }
         let mut persistence_errors = Vec::new();
-        if let Err(e) = aqbot_core::entity::messages::Entity::update(
-            aqbot_core::entity::messages::ActiveModel {
+        if let Err(e) = rustudio_core::entity::messages::Entity::update(
+            rustudio_core::entity::messages::ActiveModel {
                 id: Set(assistant_message_id.clone()),
                 token_count: Set(token_count.map(|v| v as i64)),
                 prompt_tokens: Set(prompt_tokens.map(|v| v as i64)),
@@ -610,7 +610,7 @@ fn spawn_stream_task(
 
         // Increment message count for the assistant message
         if let Err(e) =
-            aqbot_core::repo::conversation::increment_message_count(&db, &conversation_id).await
+            rustudio_core::repo::conversation::increment_message_count(&db, &conversation_id).await
         {
             tracing::error!("Failed to increment message count: {}", e);
             persistence_errors.push(format!("Failed to persist assistant message count: {e}"));
@@ -726,7 +726,7 @@ fn spawn_stream_task(
             // Set truncated title immediately for instant feedback
             let fallback_title = normalize_auto_conversation_title(&user_content);
 
-            if let Err(e) = aqbot_core::repo::conversation::update_conversation_title(
+            if let Err(e) = rustudio_core::repo::conversation::update_conversation_title(
                 &db,
                 &conversation_id,
                 &fallback_title,
@@ -769,7 +769,7 @@ fn spawn_stream_task(
 
             match ai_title {
                 Ok(title) => {
-                    if let Err(e) = aqbot_core::repo::conversation::update_conversation_title(
+                    if let Err(e) = rustudio_core::repo::conversation::update_conversation_title(
                         &db,
                         &conversation_id,
                         &title,
@@ -867,12 +867,12 @@ pub async fn send_message(
     );
     if content_prefix
         .as_deref()
-        .is_some_and(aqbot_core::inline_media::contains_inline_image_data)
+        .is_some_and(rustudio_core::inline_media::contains_inline_image_data)
     {
         return Err("Assistant content prefix contains inline image data".to_string());
     }
     let prepared_inline_media =
-        aqbot_core::inline_media::prepare_message_inline_images(&content)
+        rustudio_core::inline_media::prepare_message_inline_images(&content)
             .map_err(|error| format!("Message content rejected before persistence: {error}"))?;
 
     let persisted_attachments = persist_attachments(&state, &conversation_id, &attachments)
@@ -884,7 +884,7 @@ pub async fn send_message(
         .unwrap_or(&content);
 
     // 1. Save user message to DB
-    let user_message = match aqbot_core::repo::message::create_message(
+    let user_message = match rustudio_core::repo::message::create_message(
         &state.sea_db,
         &conversation_id,
         MessageRole::User,
@@ -915,7 +915,7 @@ pub async fn send_message(
 
     // Increment the persisted message count
     if let Err(error) =
-        aqbot_core::repo::conversation::increment_message_count(&state.sea_db, &conversation_id)
+        rustudio_core::repo::conversation::increment_message_count(&state.sea_db, &conversation_id)
             .await
     {
         let rollback_errors =
@@ -934,7 +934,7 @@ pub async fn send_message(
 
     // 2. Get conversation details (provider_id, model_id)
     let conversation =
-        aqbot_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
+        rustudio_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
             .await
             .map_err(|e| e.to_string())?;
 
@@ -943,14 +943,14 @@ pub async fn send_message(
 
     // 3. Get provider config + decrypt key
     let provider =
-        aqbot_core::repo::provider::get_provider(&state.sea_db, &conversation.provider_id)
+        rustudio_core::repo::provider::get_provider(&state.sea_db, &conversation.provider_id)
             .await
             .map_err(|e| e.to_string())?;
     let key_row =
-        aqbot_core::repo::provider::get_active_key(&state.sea_db, &conversation.provider_id)
+        rustudio_core::repo::provider::get_active_key(&state.sea_db, &conversation.provider_id)
             .await
             .map_err(|e| e.to_string())?;
-    let decrypted_key = aqbot_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
+    let decrypted_key = rustudio_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
         .map_err(|e| e.to_string())?;
 
     // Get model info for param overrides and token budget
@@ -983,13 +983,13 @@ pub async fn send_message(
     let model_max_output_tokens = resolved_model
         .as_ref()
         .and_then(|model| model.max_output_tokens);
-    let global_settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let global_settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| format!("Failed to load app settings: {error}"))?;
     let document_attachment_reading_enabled = global_settings.document_attachment_reading_enabled;
 
     // 4. Build ChatRequest from conversation messages
-    let db_messages = aqbot_core::repo::message::list_messages_for_continuation(
+    let db_messages = rustudio_core::repo::message::list_messages_for_continuation(
         &state.sea_db,
         &conversation_id,
         history_mode,
@@ -998,7 +998,7 @@ pub async fn send_message(
     )
     .await
     .map_err(|e| e.to_string())?;
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
 
     let mut chat_messages: Vec<ChatMessage> = Vec::new();
 
@@ -1041,7 +1041,7 @@ pub async fn send_message(
 
     // 5. Generate assistant message ID upfront so early RAG events can target
     // the same assistant row that the stream will later update.
-    let assistant_message_id = aqbot_core::utils::gen_id();
+    let assistant_message_id = rustudio_core::utils::gen_id();
     let setup_failure = StreamSetupFailure::ReleaseOnly;
 
     let user_query_content = strip_search_enrichment(&user_message.content);
@@ -1440,7 +1440,7 @@ async fn deactivate_assistant_versions(
     parent_message_id: &str,
     preserved_message_id: Option<&str>,
 ) -> Result<(), String> {
-    use aqbot_core::entity::messages as msg_entity;
+    use rustudio_core::entity::messages as msg_entity;
     use sea_orm::sea_query::Expr;
 
     let mut update = msg_entity::Entity::update_many()
@@ -1494,7 +1494,7 @@ pub async fn regenerate_message(
     );
 
     // 1. Get all active messages for the conversation
-    let messages = aqbot_core::repo::message::list_messages(&state.sea_db, &conversation_id)
+    let messages = rustudio_core::repo::message::list_messages(&state.sea_db, &conversation_id)
         .await
         .map_err(|e| e.to_string())?;
 
@@ -1515,7 +1515,7 @@ pub async fn regenerate_message(
     };
 
     // 2. Count existing AI reply versions for this user message
-    let existing_versions = aqbot_core::repo::message::list_message_versions(
+    let existing_versions = rustudio_core::repo::message::list_message_versions(
         &state.sea_db,
         &conversation_id,
         &last_user_msg.id,
@@ -1535,7 +1535,7 @@ pub async fn regenerate_message(
     // 3. Get conversation details. Existing versions stay active until the
     // complete replacement context has passed strategy and budget validation.
     let mut conversation =
-        aqbot_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
+        rustudio_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
             .await
             .map_err(|e| e.to_string())?;
 
@@ -1549,16 +1549,16 @@ pub async fn regenerate_message(
 
     // 5. Get provider config + decrypt key
     let provider =
-        aqbot_core::repo::provider::get_provider(&state.sea_db, &conversation.provider_id)
+        rustudio_core::repo::provider::get_provider(&state.sea_db, &conversation.provider_id)
             .await
             .map_err(|e| e.to_string())?;
     let key_row =
-        aqbot_core::repo::provider::get_active_key(&state.sea_db, &conversation.provider_id)
+        rustudio_core::repo::provider::get_active_key(&state.sea_db, &conversation.provider_id)
             .await
             .map_err(|e| e.to_string())?;
-    let decrypted_key = aqbot_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
+    let decrypted_key = rustudio_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
         .map_err(|e| e.to_string())?;
-    let global_settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let global_settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| format!("Failed to load app settings: {error}"))?;
     let resolved_regen_model = get_optional_model(
@@ -1574,7 +1574,7 @@ pub async fn regenerate_message(
     let document_attachment_reading_enabled = global_settings.document_attachment_reading_enabled;
 
     // 6. Rebuild chat messages from the selected or per-model projected history.
-    let remaining_messages = aqbot_core::repo::message::list_messages_for_continuation(
+    let remaining_messages = rustudio_core::repo::message::list_messages_for_continuation(
         &state.sea_db,
         &conversation_id,
         history_mode,
@@ -1583,7 +1583,7 @@ pub async fn regenerate_message(
     )
     .await
     .map_err(|e| e.to_string())?;
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
 
     let mut chat_messages: Vec<ChatMessage> = Vec::new();
 
@@ -1610,7 +1610,7 @@ pub async fn regenerate_message(
     push_l1_system_message(&mut chat_messages, &prepared_turn);
 
     // 7. Spawn streaming with new version
-    let assistant_message_id = aqbot_core::utils::gen_id();
+    let assistant_message_id = rustudio_core::utils::gen_id();
     let target_user_content = strip_search_enrichment(&last_user_msg.content);
 
     // RAG retrieval for regeneration
@@ -1656,7 +1656,7 @@ pub async fn regenerate_message(
                     model_id: &conversation.model_id,
                     content: &tag,
                     version_index: new_version_index,
-                    created_at: original_created_at.unwrap_or_else(aqbot_core::utils::now_ts),
+                    created_at: original_created_at.unwrap_or_else(rustudio_core::utils::now_ts),
                     deactivate_existing_versions: true,
                     increment_message_count: true,
                     is_active: true,
@@ -1720,7 +1720,7 @@ pub async fn regenerate_message(
             model_id: &conversation.model_id,
             content: &memory_tag,
             version_index: new_version_index,
-            created_at: original_created_at.unwrap_or_else(aqbot_core::utils::now_ts),
+            created_at: original_created_at.unwrap_or_else(rustudio_core::utils::now_ts),
             deactivate_existing_versions: true,
             increment_message_count: false,
             is_active: true,
@@ -2027,7 +2027,7 @@ async fn start_target_stream(
         return Err(ACTIVE_STREAM_EXISTS_ERROR.to_string());
     }
 
-    let messages = aqbot_core::repo::message::list_messages(&state.sea_db, &conversation_id)
+    let messages = rustudio_core::repo::message::list_messages(&state.sea_db, &conversation_id)
         .await
         .map_err(|e| e.to_string())?;
 
@@ -2037,14 +2037,14 @@ async fn start_target_stream(
         .ok_or_else(|| format!("User message {} not found", user_message_id))?
         .clone();
 
-    let existing_versions = aqbot_core::repo::message::list_message_versions(
+    let existing_versions = rustudio_core::repo::message::list_message_versions(
         &state.sea_db,
         &conversation_id,
         &user_msg.id,
     )
     .await
     .map_err(|e| e.to_string())?;
-    let existing_max = aqbot_core::repo::message::max_assistant_version_index(
+    let existing_max = rustudio_core::repo::message::max_assistant_version_index(
         &state.sea_db,
         &conversation_id,
         &user_msg.id,
@@ -2054,17 +2054,17 @@ async fn start_target_stream(
     let new_version_index = if let Some(forced_version_index) = forced_version_index {
         forced_version_index
     } else {
-        aqbot_core::types::resolve_regenerate_version_index(
+        rustudio_core::types::resolve_regenerate_version_index(
             existing_max,
             companion,
             target_version_index,
         )?
     };
     let original_created_at = existing_versions.first().map(|v| v.created_at);
-    let assistant_message_id = aqbot_core::utils::gen_id();
+    let assistant_message_id = rustudio_core::utils::gen_id();
     // Get conversation, but override model_id and provider_id to target values
     let mut conversation =
-        aqbot_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
+        rustudio_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
             .await
             .map_err(|e| e.to_string())?;
     let is_first_message =
@@ -2073,15 +2073,15 @@ async fn start_target_stream(
     conversation.provider_id = target_provider_id.clone();
 
     // Use target provider instead of conversation's default
-    let provider = aqbot_core::repo::provider::get_provider(&state.sea_db, &target_provider_id)
+    let provider = rustudio_core::repo::provider::get_provider(&state.sea_db, &target_provider_id)
         .await
         .map_err(|e| e.to_string())?;
-    let key_row = aqbot_core::repo::provider::get_active_key(&state.sea_db, &target_provider_id)
+    let key_row = rustudio_core::repo::provider::get_active_key(&state.sea_db, &target_provider_id)
         .await
         .map_err(|e| e.to_string())?;
-    let decrypted_key = aqbot_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
+    let decrypted_key = rustudio_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
         .map_err(|e| e.to_string())?;
-    let global_settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let global_settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| format!("Failed to load app settings: {error}"))?;
     let resolved_target_model = get_optional_model(
@@ -2099,7 +2099,7 @@ async fn start_target_stream(
     let document_attachment_reading_enabled = global_settings.document_attachment_reading_enabled;
 
     // Build context messages (same logic as regenerate_message)
-    let remaining_messages = aqbot_core::repo::message::list_messages_for_continuation(
+    let remaining_messages = rustudio_core::repo::message::list_messages_for_continuation(
         &state.sea_db,
         &conversation_id,
         history_mode,
@@ -2108,7 +2108,7 @@ async fn start_target_stream(
     )
     .await
     .map_err(|e| e.to_string())?;
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
     let mut chat_messages: Vec<ChatMessage> = Vec::new();
 
     // Resolve effective system prompt: conversation → category → global default
@@ -2164,7 +2164,7 @@ async fn start_target_stream(
             model_id: &conversation.model_id,
             content: "",
             version_index: new_version_index,
-            created_at: original_created_at.unwrap_or_else(aqbot_core::utils::now_ts),
+            created_at: original_created_at.unwrap_or_else(rustudio_core::utils::now_ts),
             deactivate_existing_versions: !companion,
             increment_message_count: false,
             is_active: !companion,
@@ -2544,8 +2544,8 @@ mod message_streaming_activation_tests {
 
     #[tokio::test]
     async fn new_active_version_survives_deactivating_older_versions() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "Stopped stream",
             "model-1",
@@ -2554,7 +2554,7 @@ mod message_streaming_activation_tests {
         )
         .await
         .unwrap();
-        let user = aqbot_core::repo::message::create_message(
+        let user = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::User,
@@ -2565,7 +2565,7 @@ mod message_streaming_activation_tests {
         )
         .await
         .unwrap();
-        let previous = aqbot_core::repo::message::create_message(
+        let previous = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::Assistant,
@@ -2576,7 +2576,7 @@ mod message_streaming_activation_tests {
         )
         .await
         .unwrap();
-        let current = aqbot_core::repo::message::create_message(
+        let current = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::Assistant,
@@ -2593,7 +2593,7 @@ mod message_streaming_activation_tests {
             .unwrap();
 
         let versions =
-            aqbot_core::repo::message::list_message_versions(&db, &conversation.id, &user.id)
+            rustudio_core::repo::message::list_message_versions(&db, &conversation.id, &user.id)
                 .await
                 .unwrap();
         assert!(

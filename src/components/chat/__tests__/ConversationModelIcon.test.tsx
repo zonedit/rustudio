@@ -20,7 +20,7 @@ describe('ConversationModelIcon', () => {
     render(<ConversationModelIcon model="deepseek-chat" size={20} />);
 
     const wrapper = screen.getByTestId('model-icon').parentElement;
-    expect(wrapper).toHaveClass('aqbot-conversation-model-icon');
+    expect(wrapper).toHaveClass('rustudio-conversation-model-icon');
     expect(wrapper).toHaveStyle({
       width: '20px',
       height: '20px',
@@ -43,8 +43,8 @@ describe('ConversationModelIcon', () => {
 
     expect(screen.queryByTestId('model-icon')).not.toBeInTheDocument();
 
-    const avatar = screen.getByTestId('brain-icon').closest('.aqbot-conversation-model-icon');
-    expect(avatar).toHaveClass('aqbot-conversation-model-icon');
+    const avatar = screen.getByTestId('brain-icon').closest('.rustudio-conversation-model-icon');
+    expect(avatar).toHaveClass('rustudio-conversation-model-icon');
     expect(avatar).toHaveStyle({
       width: '20px',
       height: '20px',

@@ -102,7 +102,7 @@ function getDirectDeleteShortcutLabel(): string {
 
 /** Same title ellipsis shell as ChatSidebar ConversationTitleText */
 function ThreadTitleText({ title, className = '' }: { title: string; className?: string }) {
-  const mergedClassName = ['aqbot-chat-conversation-title', className].filter(Boolean).join(' ');
+  const mergedClassName = ['rustudio-chat-conversation-title', className].filter(Boolean).join(' ');
   return (
     <span
       className={mergedClassName}
@@ -314,7 +314,7 @@ function SortableThreadLabel({
   return (
     <span
       ref={mergedRef}
-      className="aqbot-chat-conversation-label"
+      className="rustudio-chat-conversation-label"
       data-conv-id={thread.id}
       style={{ opacity: isDragging ? 0.35 : 1, cursor: 'grab', width: '100%' }}
       {...attributes}
@@ -933,7 +933,7 @@ export function AcpSidebar() {
     if (newConversationLocked) return;
     void (async () => {
       await selectProject(null);
-      window.dispatchEvent(new Event('aqbot:reset-agent-draft'));
+      window.dispatchEvent(new Event('rustudio:reset-agent-draft'));
       if (!projectsReady || !threadsReady) return;
       try {
         await ensureRecentDraft();
@@ -975,13 +975,13 @@ export function AcpSidebar() {
         document.querySelector<HTMLInputElement>('.chat-sidebar-search input')?.focus();
       });
     };
-    window.addEventListener('aqbot:new-agent-thread', onNew);
-    window.addEventListener('aqbot:close-agent-thread', onCloseThread);
-    window.addEventListener('aqbot:open-agent-search', onOpenSearch);
+    window.addEventListener('rustudio:new-agent-thread', onNew);
+    window.addEventListener('rustudio:close-agent-thread', onCloseThread);
+    window.addEventListener('rustudio:open-agent-search', onOpenSearch);
     return () => {
-      window.removeEventListener('aqbot:new-agent-thread', onNew);
-      window.removeEventListener('aqbot:close-agent-thread', onCloseThread);
-      window.removeEventListener('aqbot:open-agent-search', onOpenSearch);
+      window.removeEventListener('rustudio:new-agent-thread', onNew);
+      window.removeEventListener('rustudio:close-agent-thread', onCloseThread);
+      window.removeEventListener('rustudio:open-agent-search', onOpenSearch);
     };
   }, [
     activeProjectId,
@@ -1082,7 +1082,7 @@ export function AcpSidebar() {
             </span>
           ) : icon,
           label: multiSelectMode ? (
-            <span className="aqbot-chat-conversation-label" data-conv-id={th.id}>
+            <span className="rustudio-chat-conversation-label" data-conv-id={th.id}>
               {isThreadPinned(th) ? (
                 <Pin size={12} style={{ opacity: 0.55, flexShrink: 0 }} aria-hidden />
               ) : null}
@@ -1290,7 +1290,7 @@ export function AcpSidebar() {
                 danger
                 size="small"
                 aria-label={t('chat.delete')}
-                className="ant-conversations-menu-icon aqbot-chat-conversation-menu-delete"
+                className="ant-conversations-menu-icon rustudio-chat-conversation-menu-delete"
                 onClick={(event) => {
                   event.preventDefault();
                   event.stopPropagation();
@@ -1518,7 +1518,7 @@ export function AcpSidebar() {
                 flex-shrink: 0;
                 box-sizing: border-box;
               }
-              .aqbot-chat-conversation-menu-delete {
+              .rustudio-chat-conversation-menu-delete {
                 width: 22px !important;
                 height: 22px !important;
                 min-width: 22px !important;
@@ -1528,28 +1528,28 @@ export function AcpSidebar() {
                 justify-content: center;
                 line-height: 1;
               }
-              .aqbot-chat-conversation-menu-delete .ant-btn-icon {
+              .rustudio-chat-conversation-menu-delete .ant-btn-icon {
                 display: inline-flex !important;
                 align-items: center;
                 justify-content: center;
                 margin-inline-end: 0 !important;
                 line-height: 0;
               }
-              .aqbot-chat-conversation-menu-delete .ant-btn-icon > svg,
-              .aqbot-chat-conversation-menu-delete svg {
+              .rustudio-chat-conversation-menu-delete .ant-btn-icon > svg,
+              .rustudio-chat-conversation-menu-delete svg {
                 display: block;
               }
-              .ant-conversations .ant-conversations-item-active .aqbot-chat-conversation-menu-delete {
+              .ant-conversations .ant-conversations-item-active .rustudio-chat-conversation-menu-delete {
                 opacity: 0;
               }
-              .ant-conversations .ant-conversations-item:hover .aqbot-chat-conversation-menu-delete,
-              .aqbot-chat-conversation-menu-delete:focus-visible {
+              .ant-conversations .ant-conversations-item:hover .rustudio-chat-conversation-menu-delete,
+              .rustudio-chat-conversation-menu-delete:focus-visible {
                 opacity: 0.85;
               }
-              .aqbot-chat-conversation-menu-delete:hover {
+              .rustudio-chat-conversation-menu-delete:hover {
                 opacity: 1 !important;
               }
-              .aqbot-chat-conversation-label {
+              .rustudio-chat-conversation-label {
                 display: flex;
                 align-items: center;
                 gap: 4px;
@@ -1557,7 +1557,7 @@ export function AcpSidebar() {
                 width: 100%;
                 overflow: hidden;
               }
-              .aqbot-chat-conversation-title {
+              .rustudio-chat-conversation-title {
                 min-width: 0;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -1569,7 +1569,7 @@ export function AcpSidebar() {
                 flex: 1;
                 overflow: hidden;
               }
-              .aqbot-conversation-model-icon {
+              .rustudio-conversation-model-icon {
                 flex-shrink: 0;
               }
               @keyframes spin {

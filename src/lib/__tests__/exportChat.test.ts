@@ -94,7 +94,7 @@ describe('buildMarkdownTranscript', () => {
       makeMessage({
         id: 'm1',
         role: 'assistant',
-        content: '<think data-aqbot="1">secret</think>\n\nVisible answer',
+        content: '<think data-rustudio="1">secret</think>\n\nVisible answer',
       }),
     ];
     const withThink = buildMarkdownTranscript(messages, 't');

@@ -1,4 +1,4 @@
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::types::McpServer;
 use reqwest::header::{HeaderName, HeaderValue};
 use rmcp::{
@@ -59,24 +59,24 @@ fn parse_mcp_headers_json(headers_json: Option<&str>) -> Result<HashMap<HeaderNa
     };
 
     let value: Value = serde_json::from_str(raw)
-        .map_err(|e| AQBotError::Gateway(format!("Invalid MCP custom headers JSON: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("Invalid MCP custom headers JSON: {}", e)))?;
     let object = value.as_object().ok_or_else(|| {
-        AQBotError::Gateway("Invalid MCP custom headers JSON: expected object".to_string())
+        RustudioError::Gateway("Invalid MCP custom headers JSON: expected object".to_string())
     })?;
 
     let mut headers = HashMap::with_capacity(object.len());
     for (key, value) in object {
         let header_name = HeaderName::from_bytes(key.as_bytes()).map_err(|e| {
-            AQBotError::Gateway(format!("Invalid MCP custom header name '{}': {}", key, e))
+            RustudioError::Gateway(format!("Invalid MCP custom header name '{}': {}", key, e))
         })?;
         let header_value = value.as_str().ok_or_else(|| {
-            AQBotError::Gateway(format!(
+            RustudioError::Gateway(format!(
                 "Invalid MCP custom header value for '{}': expected string",
                 key
             ))
         })?;
         let header_value = HeaderValue::from_str(header_value).map_err(|e| {
-            AQBotError::Gateway(format!(
+            RustudioError::Gateway(format!(
                 "Invalid MCP custom header value for '{}': {}",
                 key, e
             ))
@@ -170,8 +170,8 @@ fn shell_candidates() -> Vec<String> {
 
 #[cfg(unix)]
 fn read_path_from_shell(shell: &str) -> Option<String> {
-    const START: &str = "__AQBOT_PATH_START__";
-    const END: &str = "__AQBOT_PATH_END__";
+    const START: &str = "__RUSTUDIO_PATH_START__";
+    const END: &str = "__RUSTUDIO_PATH_END__";
 
     let output = std::process::Command::new(shell)
         .args([
@@ -315,7 +315,7 @@ fn windows_stdio_command_attempts_for_env(
         .map(str::trim)
         .filter(|segment| !segment.is_empty())
         .map(PathBuf::from);
-    aqbot_process::command_path::windows_command_candidates(
+    rustudio_process::command_path::windows_command_candidates(
         command,
         dirs,
         env_get_ignore_ascii_case(env, "PATHEXT"),
@@ -327,7 +327,7 @@ fn windows_stdio_command_attempts_for_env(
 
 #[cfg(windows)]
 fn should_resolve_windows_stdio_command(command: &str) -> bool {
-    aqbot_process::command_path::is_bare_windows_command(command)
+    rustudio_process::command_path::is_bare_windows_command(command)
 }
 
 #[cfg(windows)]
@@ -348,7 +348,7 @@ fn spawn_mcp_stdio_error(
     command: &str,
     resolution: &StdioCommandResolution,
     error: std::io::Error,
-) -> AQBotError {
+) -> RustudioError {
     let message = format!("Failed to spawn MCP server '{}': {}", command, error);
 
     #[cfg(windows)]
@@ -356,18 +356,18 @@ fn spawn_mcp_stdio_error(
         let mut message = message;
         if resolution.program == command && should_resolve_windows_stdio_command(command) {
             message.push_str(
-                ". On Windows, AQBot tried resolving the command via PATH/PATHEXT \
-                 (including .cmd/.bat/.exe wrappers). Check the PATH visible to AQBot \
+                ". On Windows, Rustudio tried resolving the command via PATH/PATHEXT \
+                 (including .cmd/.bat/.exe wrappers). Check the PATH visible to Rustudio \
                  or configure an absolute command path such as C:\\Program Files\\nodejs\\npx.cmd",
             );
         }
-        return AQBotError::Gateway(message);
+        return RustudioError::Gateway(message);
     }
 
     #[cfg(not(windows))]
     {
         let _ = &resolution.attempted_candidates;
-        AQBotError::Gateway(message)
+        RustudioError::Gateway(message)
     }
 }
 
@@ -514,7 +514,7 @@ impl StdioClientManager {
                 if matches!(&error, ServiceError::McpError(_)) {
                     invalidate_on_drop.disarm();
                 }
-                return Err(AQBotError::Gateway(format!(
+                return Err(RustudioError::Gateway(format!(
                     "MCP tools/list failed for '{}': {}",
                     launch.server_id, error
                 )));
@@ -559,7 +559,7 @@ impl StdioClientManager {
                 if matches!(&error, ServiceError::McpError(_)) {
                     invalidate_on_drop.disarm();
                 }
-                return Err(AQBotError::Gateway(format!(
+                return Err(RustudioError::Gateway(format!(
                     "MCP tool call failed for '{}': {}",
                     launch.server_id, error
                 )));
@@ -598,7 +598,7 @@ impl StdioClientManager {
         if let Some(launch) = &launch {
             validate_stdio_launch(launch)?;
             if launch.server_id != server_id {
-                return Err(AQBotError::Gateway(format!(
+                return Err(RustudioError::Gateway(format!(
                     "MCP stdio launch ID '{}' does not match disabled server '{}'",
                     launch.server_id, server_id
                 )));
@@ -660,7 +660,7 @@ impl StdioClientManager {
         if errors.is_empty() {
             Ok(())
         } else {
-            Err(AQBotError::Gateway(format!(
+            Err(RustudioError::Gateway(format!(
                 "Failed to close stdio MCP connections: {}",
                 errors.join("; ")
             )))
@@ -670,7 +670,7 @@ impl StdioClientManager {
     async fn slot_for(&self, server_id: &str) -> Result<Arc<StdioClientSlot>> {
         let mut slots = self.slots.lock().await;
         if self.shutting_down.load(Ordering::Acquire) {
-            return Err(AQBotError::Gateway(
+            return Err(RustudioError::Gateway(
                 "MCP stdio client manager is shutting down".to_string(),
             ));
         }
@@ -684,7 +684,7 @@ impl StdioClientManager {
     async fn set_launch_policy(&self, server_id: &str, policy: StdioLaunchPolicy) -> Result<()> {
         let mut policies = self.launch_policies.lock().await;
         if matches!(policies.get(server_id), Some(StdioLaunchPolicy::Removed)) {
-            return Err(AQBotError::Gateway(format!(
+            return Err(RustudioError::Gateway(format!(
                 "MCP stdio server '{}' was removed",
                 server_id
             )));
@@ -712,7 +712,7 @@ impl StdioClientManager {
         if self.generation(server_id).await == expected {
             Ok(())
         } else {
-            Err(AQBotError::Gateway(format!(
+            Err(RustudioError::Gateway(format!(
                 "MCP stdio connection '{}' was disconnected",
                 server_id
             )))
@@ -733,15 +733,15 @@ impl StdioClientManager {
             {
                 Ok(())
             }
-            Some(StdioLaunchPolicy::Disabled(_)) => Err(AQBotError::Gateway(format!(
+            Some(StdioLaunchPolicy::Disabled(_)) => Err(RustudioError::Gateway(format!(
                 "MCP stdio server '{}' is disabled",
                 launch.server_id
             ))),
-            Some(StdioLaunchPolicy::Removed) => Err(AQBotError::Gateway(format!(
+            Some(StdioLaunchPolicy::Removed) => Err(RustudioError::Gateway(format!(
                 "MCP stdio server '{}' was removed",
                 launch.server_id
             ))),
-            Some(StdioLaunchPolicy::Enabled(_)) => Err(AQBotError::Gateway(format!(
+            Some(StdioLaunchPolicy::Enabled(_)) => Err(RustudioError::Gateway(format!(
                 "MCP stdio server '{}' configuration changed",
                 launch.server_id
             ))),
@@ -761,7 +761,7 @@ pub async fn call_tool_for_server(
         "stdio" => call_stdio_tool_for_server(stdio_clients, server, tool_name, arguments).await,
         "http" => {
             let endpoint = server.endpoint.as_deref().ok_or_else(|| {
-                AQBotError::Gateway("HTTP server has no endpoint configured".to_string())
+                RustudioError::Gateway("HTTP server has no endpoint configured".to_string())
             })?;
             call_tool_http(
                 endpoint,
@@ -773,7 +773,7 @@ pub async fn call_tool_for_server(
         }
         "sse" => {
             let endpoint = server.endpoint.as_deref().ok_or_else(|| {
-                AQBotError::Gateway("SSE server has no endpoint configured".to_string())
+                RustudioError::Gateway("SSE server has no endpoint configured".to_string())
             })?;
             call_tool_sse(
                 endpoint,
@@ -783,7 +783,7 @@ pub async fn call_tool_for_server(
             )
             .await
         }
-        other => Err(AQBotError::Gateway(format!(
+        other => Err(RustudioError::Gateway(format!(
             "Unsupported transport '{}'",
             other
         ))),
@@ -799,20 +799,20 @@ async fn call_stdio_tool_for_server(
     let command = server
         .command
         .clone()
-        .ok_or_else(|| AQBotError::Gateway("stdio server has no command configured".to_string()))?;
+        .ok_or_else(|| RustudioError::Gateway("stdio server has no command configured".to_string()))?;
     let args = server
         .args_json
         .as_deref()
         .map(serde_json::from_str)
         .transpose()
-        .map_err(|error| AQBotError::Gateway(format!("Invalid stdio args JSON: {error}")))?
+        .map_err(|error| RustudioError::Gateway(format!("Invalid stdio args JSON: {error}")))?
         .unwrap_or_default();
     let env = server
         .env_json
         .as_deref()
         .map(serde_json::from_str)
         .transpose()
-        .map_err(|error| AQBotError::Gateway(format!("Invalid stdio env JSON: {error}")))?
+        .map_err(|error| RustudioError::Gateway(format!("Invalid stdio env JSON: {error}")))?
         .unwrap_or_default();
     stdio_clients
         .call_tool(
@@ -832,7 +832,7 @@ async fn call_stdio_tool_for_server(
 
 fn ensure_stdio_slot_active(slot: &StdioClientSlot, server_id: &str) -> Result<()> {
     if slot.retired.load(Ordering::Acquire) {
-        Err(AQBotError::Gateway(format!(
+        Err(RustudioError::Gateway(format!(
             "MCP stdio connection '{}' was disconnected",
             server_id
         )))
@@ -867,12 +867,12 @@ impl Drop for InvalidateStdioConnectionOnDrop {
 
 fn validate_stdio_launch(launch: &StdioServerLaunch) -> Result<()> {
     if launch.server_id.trim().is_empty() {
-        return Err(AQBotError::Gateway(
+        return Err(RustudioError::Gateway(
             "MCP stdio server ID must not be empty".to_string(),
         ));
     }
     if launch.command.trim().is_empty() {
-        return Err(AQBotError::Gateway(format!(
+        return Err(RustudioError::Gateway(format!(
             "MCP stdio command must not be empty for '{}'",
             launch.server_id
         )));
@@ -914,7 +914,7 @@ async fn ensure_stdio_client<'a>(
     }
 
     state.client.as_ref().ok_or_else(|| {
-        AQBotError::Gateway(format!(
+        RustudioError::Gateway(format!(
             "MCP stdio connection was not initialized for '{}'",
             launch.server_id
         ))
@@ -930,7 +930,7 @@ async fn connect_stdio_client(
     let resolution = resolve_stdio_command(&launch.command, &launch.env);
     let program = resolution.program.clone();
 
-    let mut command = aqbot_process::tokio_command(program);
+    let mut command = rustudio_process::tokio_command(program);
     command
         .args(&args)
         .stdin(Stdio::piped())
@@ -947,13 +947,13 @@ async fn connect_stdio_client(
     match ().serve_with_ct((child_stdout, child_stdin), connection_token).await {
         Ok(client) => Ok(StdioConnection { client, child }),
         Err(error) => {
-            let handshake_error = AQBotError::Gateway(format!(
+            let handshake_error = RustudioError::Gateway(format!(
                 "MCP handshake failed for '{}': {}",
                 launch.server_id, error
             ));
             match terminate_stdio_child(&mut child, &launch.server_id).await {
                 Ok(()) => Err(handshake_error),
-                Err(cleanup_error) => Err(AQBotError::Gateway(format!(
+                Err(cleanup_error) => Err(RustudioError::Gateway(format!(
                     "{}; cleanup also failed: {}",
                     handshake_error, cleanup_error
                 ))),
@@ -972,13 +972,13 @@ async fn take_stdio_pipe<T>(
         return Ok(pipe);
     }
 
-    let pipe_error = AQBotError::Gateway(format!(
+    let pipe_error = RustudioError::Gateway(format!(
         "MCP stdio {} was not captured for '{}'",
         pipe_name, launch.server_id
     ));
     match terminate_stdio_child(child, &launch.server_id).await {
         Ok(()) => Err(pipe_error),
-        Err(cleanup_error) => Err(AQBotError::Gateway(format!(
+        Err(cleanup_error) => Err(RustudioError::Gateway(format!(
             "{}; cleanup also failed: {}",
             pipe_error, cleanup_error
         ))),
@@ -990,7 +990,7 @@ async fn terminate_stdio_child(child: &mut tokio::process::Child, server_id: &st
         Ok(Some(_)) => return Ok(()),
         Ok(None) => {}
         Err(error) => {
-            return Err(AQBotError::Gateway(format!(
+            return Err(RustudioError::Gateway(format!(
                 "Failed to inspect MCP stdio process '{}': {}",
                 server_id, error
             )))
@@ -998,7 +998,7 @@ async fn terminate_stdio_child(child: &mut tokio::process::Child, server_id: &st
     }
 
     child.kill().await.map_err(|error| {
-        AQBotError::Gateway(format!(
+        RustudioError::Gateway(format!(
             "Failed to terminate MCP stdio process '{}': {}",
             server_id, error
         ))
@@ -1010,7 +1010,7 @@ async fn close_stdio_slot(slot: Arc<StdioClientSlot>, server_id: &str) -> Result
     let child_result = take_and_close_stdio_child(&slot, server_id).await;
     let client_result = match tokio::time::timeout(STDIO_CLOSE_TIMEOUT, slot.state.lock()).await {
         Ok(mut state) => close_stdio_client(&slot, &mut state, server_id).await,
-        Err(_) => Err(AQBotError::Gateway(format!(
+        Err(_) => Err(RustudioError::Gateway(format!(
             "Timed out after {:?} waiting to close active MCP stdio connection '{}'",
             STDIO_CLOSE_TIMEOUT, server_id
         ))),
@@ -1043,7 +1043,7 @@ fn combine_stdio_close_results(first: Result<()>, second: Result<()>) -> Result<
     match (first, second) {
         (Ok(()), Ok(())) => Ok(()),
         (Err(error), Ok(())) | (Ok(()), Err(error)) => Err(error),
-        (Err(first_error), Err(second_error)) => Err(AQBotError::Gateway(format!(
+        (Err(first_error), Err(second_error)) => Err(RustudioError::Gateway(format!(
             "{}; {}",
             first_error, second_error
         ))),
@@ -1052,16 +1052,16 @@ fn combine_stdio_close_results(first: Result<()>, second: Result<()>) -> Result<
 
 async fn close_running_stdio_client(mut client: StdioClient, server_id: &str) -> Result<()> {
     match client.close_with_timeout(STDIO_CLOSE_TIMEOUT).await {
-        Ok(Some(QuitReason::JoinError(error))) => Err(AQBotError::Gateway(format!(
+        Ok(Some(QuitReason::JoinError(error))) => Err(RustudioError::Gateway(format!(
             "MCP stdio connection '{}' closed after task failure: {}",
             server_id, error
         ))),
         Ok(Some(_)) => Ok(()),
-        Ok(None) => Err(AQBotError::Gateway(format!(
+        Ok(None) => Err(RustudioError::Gateway(format!(
             "Timed out after {:?} closing MCP stdio connection '{}'",
             STDIO_CLOSE_TIMEOUT, server_id
         ))),
-        Err(error) => Err(AQBotError::Gateway(format!(
+        Err(error) => Err(RustudioError::Gateway(format!(
             "Failed to close MCP stdio connection '{}': {}",
             server_id, error
         ))),
@@ -1071,7 +1071,7 @@ async fn close_running_stdio_client(mut client: StdioClient, server_id: &str) ->
 async fn close_stdio_child(mut child: tokio::process::Child, server_id: &str) -> Result<()> {
     match tokio::time::timeout(STDIO_CHILD_EXIT_TIMEOUT, child.wait()).await {
         Ok(Ok(_)) => Ok(()),
-        Ok(Err(error)) => Err(AQBotError::Gateway(format!(
+        Ok(Err(error)) => Err(RustudioError::Gateway(format!(
             "Failed to wait for MCP stdio process '{}': {}",
             server_id, error
         ))),
@@ -1103,14 +1103,14 @@ pub async fn call_tool_http(
     let client = ()
         .serve(transport)
         .await
-        .map_err(|e| AQBotError::Gateway(format!("MCP HTTP connect failed: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("MCP HTTP connect failed: {}", e)))?;
 
     let params = CallToolRequestParams::new(tool_name.to_string())
         .with_arguments(value_to_map(tool_arguments));
     let result = client
         .call_tool(params)
         .await
-        .map_err(|e| AQBotError::Gateway(format!("MCP tool call failed: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("MCP tool call failed: {}", e)))?;
 
     let _ = client.cancel().await;
 
@@ -1140,7 +1140,7 @@ pub async fn call_tool_sse(
             .get("error")
             .map(|e| e.to_string())
             .unwrap_or_else(|| "unknown error".into());
-        AQBotError::Gateway(format!("MCP tool call error: {}", err))
+        RustudioError::Gateway(format!("MCP tool call error: {}", err))
     })?;
     let content_arr = result_obj.get("content").and_then(|c| c.as_array());
     let texts: Vec<String> = content_arr
@@ -1178,12 +1178,12 @@ pub async fn discover_tools_http(
     let client = ()
         .serve(transport)
         .await
-        .map_err(|e| AQBotError::Gateway(format!("MCP HTTP connect failed: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("MCP HTTP connect failed: {}", e)))?;
 
     let tools = client
         .list_all_tools()
         .await
-        .map_err(|e| AQBotError::Gateway(format!("MCP tools/list failed: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("MCP tools/list failed: {}", e)))?;
 
     let _ = client.cancel().await;
 
@@ -1211,7 +1211,7 @@ pub async fn discover_tools_sse(
             .get("error")
             .map(|e| format!("tools/list error: {}", e))
             .unwrap_or_else(|| format!("tools/list unexpected response: {}", response));
-        AQBotError::Gateway(err_msg)
+        RustudioError::Gateway(err_msg)
     })?;
     let empty_tools = Vec::new();
     let tools = result
@@ -1250,7 +1250,7 @@ async fn sse_send_request(
         .http1_only()
         .connect_timeout(std::time::Duration::from_secs(10))
         .build()
-        .map_err(|e| AQBotError::Gateway(format!("Failed to build SSE client: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("Failed to build SSE client: {}", e)))?;
 
     // 1. GET the SSE endpoint to open a persistent stream
     tracing::info!("SSE: connecting to {}", sse_url);
@@ -1260,10 +1260,10 @@ async fn sse_send_request(
     )
     .send()
     .await
-    .map_err(|e| AQBotError::Gateway(format!("SSE connect failed: {}", e)))?;
+    .map_err(|e| RustudioError::Gateway(format!("SSE connect failed: {}", e)))?;
 
     if !sse_resp.status().is_success() {
-        return Err(AQBotError::Gateway(format!(
+        return Err(RustudioError::Gateway(format!(
             "SSE connect returned {}",
             sse_resp.status()
         )));
@@ -1272,7 +1272,7 @@ async fn sse_send_request(
 
     let base_url = {
         let parsed = reqwest::Url::parse(sse_url)
-            .map_err(|e| AQBotError::Gateway(format!("Invalid SSE URL: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("Invalid SSE URL: {}", e)))?;
         format!("{}://{}", parsed.scheme(), parsed.authority())
     };
 
@@ -1284,8 +1284,8 @@ async fn sse_send_request(
         let chunk = byte_stream
             .next()
             .await
-            .ok_or_else(|| AQBotError::Gateway("SSE stream ended before endpoint event".into()))?
-            .map_err(|e| AQBotError::Gateway(format!("SSE read error: {}", e)))?;
+            .ok_or_else(|| RustudioError::Gateway("SSE stream ended before endpoint event".into()))?
+            .map_err(|e| RustudioError::Gateway(format!("SSE read error: {}", e)))?;
         let text = String::from_utf8_lossy(&chunk)
             .replace("\r\n", "\n")
             .replace('\r', "\n");
@@ -1305,16 +1305,16 @@ async fn sse_send_request(
         "params": {
             "protocolVersion": "2024-11-05",
             "capabilities": {},
-            "clientInfo": { "name": "AQBot", "version": "1.0.0" }
+            "clientInfo": { "name": "Rustudio", "version": "1.0.0" }
         }
     });
     let init_resp = apply_mcp_request_headers(client.post(&messages_url), &custom_headers)
         .json(&init_request)
         .send()
         .await
-        .map_err(|e| AQBotError::Gateway(format!("SSE initialize POST failed: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("SSE initialize POST failed: {}", e)))?;
     if !init_resp.status().is_success() {
-        return Err(AQBotError::Gateway(format!(
+        return Err(RustudioError::Gateway(format!(
             "SSE initialize returned {}",
             init_resp.status()
         )));
@@ -1343,9 +1343,9 @@ async fn sse_send_request(
         .json(&request)
         .send()
         .await
-        .map_err(|e| AQBotError::Gateway(format!("SSE request POST failed: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("SSE request POST failed: {}", e)))?;
     if !resp.status().is_success() {
-        return Err(AQBotError::Gateway(format!(
+        return Err(RustudioError::Gateway(format!(
             "SSE request returned {}",
             resp.status()
         )));
@@ -1407,13 +1407,13 @@ where
 
         let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
         match tokio::time::timeout(remaining, stream.next()).await {
-            Err(_) => return Err(AQBotError::Gateway("SSE response timed out".into())),
+            Err(_) => return Err(RustudioError::Gateway("SSE response timed out".into())),
             Ok(None) => {
-                return Err(AQBotError::Gateway(
+                return Err(RustudioError::Gateway(
                     "SSE stream ended before response".into(),
                 ))
             }
-            Ok(Some(Err(e))) => return Err(AQBotError::Gateway(format!("SSE read error: {}", e))),
+            Ok(Some(Err(e))) => return Err(RustudioError::Gateway(format!("SSE read error: {}", e))),
             Ok(Some(Ok(chunk))) => {
                 let text = String::from_utf8_lossy(chunk.as_ref())
                     .replace("\r\n", "\n")
@@ -1497,11 +1497,11 @@ for line in sys.stdin:
     request = json.loads(line)
     method = request.get("method")
     if method == "initialize":
-        time.sleep(int(os.environ.get("AQBOT_TEST_INIT_DELAY_MS", "0")) / 1000)
+        time.sleep(int(os.environ.get("RUSTUDIO_TEST_INIT_DELAY_MS", "0")) / 1000)
         result = {
             "protocolVersion": request["params"]["protocolVersion"],
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "aqbot-test", "version": "1.0.0"},
+            "serverInfo": {"name": "rustudio-test", "version": "1.0.0"},
         }
     elif method == "tools/list":
         result = {
@@ -1530,11 +1530,11 @@ for line in sys.stdin:
 
     response = {"jsonrpc": "2.0", "id": request["id"], "result": result}
     send(response)
-    if method == "tools/list" and os.environ.get("AQBOT_TEST_EXIT_AFTER_LIST") == "1":
+    if method == "tools/list" and os.environ.get("RUSTUDIO_TEST_EXIT_AFTER_LIST") == "1":
         sys.exit(0)
     if method == "initialize":
         pathlib.Path(str(counter_path) + ".initialized").write_text("1")
-        time.sleep(int(os.environ.get("AQBOT_TEST_STOP_READING_MS", "0")) / 1000)
+        time.sleep(int(os.environ.get("RUSTUDIO_TEST_STOP_READING_MS", "0")) / 1000)
 "#;
 
     /// Waits for a marker file written by the python test server. Startup can
@@ -1772,7 +1772,7 @@ for line in sys.stdin:
         assert_eq!(env_map.get("Path"), Some(&Some("/custom/bin".to_string())));
         assert!(
             !env_map.contains_key("PATH"),
-            "custom Path should prevent AQBot from injecting a separate PATH"
+            "custom Path should prevent Rustudio from injecting a separate PATH"
         );
     }
 
@@ -1960,7 +1960,7 @@ for line in sys.stdin:
         let mut launch = test_stdio_launch("closed-transport", &counter_path);
         launch
             .env
-            .insert("AQBOT_TEST_EXIT_AFTER_LIST".to_string(), "1".to_string());
+            .insert("RUSTUDIO_TEST_EXIT_AFTER_LIST".to_string(), "1".to_string());
         let manager = StdioClientManager::new();
 
         manager.discover_tools(launch.clone()).await.unwrap();
@@ -2159,7 +2159,7 @@ for line in sys.stdin:
             std::path::PathBuf::from(format!("{}.initialized", counter_path.to_string_lossy()));
         let mut launch = test_stdio_launch("stalled-write", &counter_path);
         launch.env.insert(
-            "AQBOT_TEST_STOP_READING_MS".to_string(),
+            "RUSTUDIO_TEST_STOP_READING_MS".to_string(),
             "10000".to_string(),
         );
         let manager = StdioClientManager::new();
@@ -2199,7 +2199,7 @@ for line in sys.stdin:
         let mut launch = test_stdio_launch("handshake-disable", &counter_path);
         launch
             .env
-            .insert("AQBOT_TEST_INIT_DELAY_MS".to_string(), "10000".to_string());
+            .insert("RUSTUDIO_TEST_INIT_DELAY_MS".to_string(), "10000".to_string());
         let manager = StdioClientManager::new();
 
         let discovery_manager = manager.clone();
@@ -2375,12 +2375,12 @@ for line in sys.stdin:
         let fake_node_dir = dir.path().join("bin");
         fs::create_dir_all(&fake_node_dir).unwrap();
         let interactive_path = std::iter::once(fake_node_dir.to_string_lossy().to_string())
-            .chain((0..24).map(|index| format!("/tmp/aqbot-shell-{index}")))
+            .chain((0..24).map(|index| format!("/tmp/rustudio-shell-{index}")))
             .collect::<Vec<_>>()
             .join(":");
 
         let script = format!(
-            "#!/bin/sh\nmode=plain\nfor arg in \"$@\"; do\n  if [ \"$arg\" = \"-i\" ]; then\n    mode=interactive\n  fi\ndone\nif [ \"$mode\" = \"interactive\" ]; then\n  printf '__AQBOT_PATH_START__%s__AQBOT_PATH_END__\\n' '{}:/usr/bin:/bin'\nelse\n  printf '__AQBOT_PATH_START__%s__AQBOT_PATH_END__\\n' '/usr/bin:/bin'\nfi\n",
+            "#!/bin/sh\nmode=plain\nfor arg in \"$@\"; do\n  if [ \"$arg\" = \"-i\" ]; then\n    mode=interactive\n  fi\ndone\nif [ \"$mode\" = \"interactive\" ]; then\n  printf '__RUSTUDIO_PATH_START__%s__RUSTUDIO_PATH_END__\\n' '{}:/usr/bin:/bin'\nelse\n  printf '__RUSTUDIO_PATH_START__%s__RUSTUDIO_PATH_END__\\n' '/usr/bin:/bin'\nfi\n",
             interactive_path
         );
         fs::write(&fake_shell, script).unwrap();

@@ -55,6 +55,6 @@ export const useUserProfileStore = create<UserProfileState>()(
         }
       },
     }),
-    { name: 'aqbot_user_profile' },
+    { name: 'rustudio_user_profile' },
   ),
 );

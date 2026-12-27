@@ -100,7 +100,7 @@ export function EmbeddingModelSelect({
   const width = style?.width ?? '100%';
 
   return (
-    <div className="aqbot-embedding-select" style={{ width, minWidth: 0 }}>
+    <div className="rustudio-embedding-select" style={{ width, minWidth: 0 }}>
       <Select
         className={[MODEL_SELECT_CLASS, className].filter(Boolean).join(' ')}
         value={value}
@@ -116,7 +116,7 @@ export function EmbeddingModelSelect({
         style={{ width: '100%' }}
       />
       {isBuiltinEmbeddingRef(value) ? (
-        <p className="aqbot-embedding-select-hint">
+        <p className="rustudio-embedding-select-hint">
           {t(
             currentStatus === 'installed'
               ? 'settings.localRetrieval.installedShort'

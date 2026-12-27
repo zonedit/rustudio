@@ -1,5 +1,5 @@
-use aqbot_core::types::ProviderProxyConfig;
-use aqbot_providers::{anthropic::AnthropicAdapter, ProviderAdapter, ProviderRequestContext};
+use rustudio_core::types::ProviderProxyConfig;
+use rustudio_providers::{anthropic::AnthropicAdapter, ProviderAdapter, ProviderRequestContext};
 use std::{collections::HashMap, time::Duration};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},

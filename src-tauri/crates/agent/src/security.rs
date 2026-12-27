@@ -234,7 +234,7 @@ mod tests {
             "---\nname: demo\ndescription: test\n---\n\n# Demo\n",
         )
         .unwrap();
-        let skill = load_skill_from_dir(&source, SkillSource::AQBot).unwrap();
+        let skill = load_skill_from_dir(&source, SkillSource::Project).unwrap();
         let map = sync_skill_runtime(&workspace, "11111111-1111-4111-8111-111111111111", &[skill])
             .unwrap();
         let cwd = workspace.to_string_lossy().into_owned();

@@ -4,8 +4,8 @@ mod convert;
 use std::collections::BTreeMap;
 use std::pin::Pin;
 
-use aqbot_core::error::{AQBotError, Result};
-use aqbot_core::types::{
+use rustudio_core::error::{RustudioError, Result};
+use rustudio_core::types::{
     ChatFinishReason, ChatRequest, ChatResponse, ChatStreamChunk, EmbedRequest, EmbedResponse,
     Model, TokenUsage, ToolCall, ToolCallFunction,
 };
@@ -103,7 +103,7 @@ impl ProviderAdapter for BedrockAdapter {
         _ctx: &ProviderRequestContext,
         _request: EmbedRequest,
     ) -> Result<EmbedResponse> {
-        Err(AQBotError::Provider(
+        Err(RustudioError::Provider(
             "AWS Bedrock embeddings are not supported".into(),
         ))
     }
@@ -133,15 +133,15 @@ async fn run_stream(
         .stream
         .recv()
         .await
-        .map_err(|error| AQBotError::Provider(format!("Bedrock stream failed: {error}")))?
+        .map_err(|error| RustudioError::Provider(format!("Bedrock stream failed: {error}")))?
     {
         if let Some(chunk) = accumulator.apply(event)? {
             tx.unbounded_send(Ok(chunk))
-                .map_err(|_| AQBotError::Provider("Bedrock stream receiver closed".into()))?;
+                .map_err(|_| RustudioError::Provider("Bedrock stream receiver closed".into()))?;
         }
     }
     tx.unbounded_send(Ok(accumulator.finish()?))
-        .map_err(|_| AQBotError::Provider("Bedrock stream receiver closed".into()))
+        .map_err(|_| RustudioError::Provider("Bedrock stream receiver closed".into()))
 }
 
 fn response_to_chat(
@@ -151,7 +151,7 @@ fn response_to_chat(
 ) -> Result<ChatResponse> {
     let message = output
         .and_then(|output| output.as_message().ok())
-        .ok_or_else(|| AQBotError::Provider("Bedrock returned no message output".into()))?;
+        .ok_or_else(|| RustudioError::Provider("Bedrock returned no message output".into()))?;
     let (content, tool_calls) = parse_response_content(message.content())?;
     Ok(ChatResponse {
         id: format!("bedrock-{model}"),
@@ -202,7 +202,7 @@ impl StreamAccumulator {
             ConverseStreamOutput::ContentBlockStop(_) | ConverseStreamOutput::MessageStart(_) => {
                 Ok(None)
             }
-            _ => Err(AQBotError::Provider(
+            _ => Err(RustudioError::Provider(
                 "Bedrock returned an unknown stream event".into(),
             )),
         }
@@ -222,7 +222,7 @@ impl StreamAccumulator {
                 Ok(())
             }
             None => Ok(()),
-            _ => Err(AQBotError::Provider(
+            _ => Err(RustudioError::Provider(
                 "AWS Bedrock does not support this stream content block".into(),
             )),
         }
@@ -245,16 +245,16 @@ impl StreamAccumulator {
             })),
             Some(ContentBlockDelta::ToolUse(tool)) => {
                 let pending = self.tools.get_mut(&index).ok_or_else(|| {
-                    AQBotError::Provider("Bedrock tool delta arrived before tool start".into())
+                    RustudioError::Provider("Bedrock tool delta arrived before tool start".into())
                 })?;
                 pending.arguments.push_str(tool.input());
                 Ok(None)
             }
-            Some(ContentBlockDelta::ReasoningContent(_)) => Err(AQBotError::Provider(
+            Some(ContentBlockDelta::ReasoningContent(_)) => Err(RustudioError::Provider(
                 "AWS Bedrock does not support reasoning content persistence".into(),
             )),
             None => Ok(None),
-            _ => Err(AQBotError::Provider(
+            _ => Err(RustudioError::Provider(
                 "AWS Bedrock does not support this stream delta".into(),
             )),
         }
@@ -270,7 +270,7 @@ impl StreamAccumulator {
             .map(|tool| {
                 let value: serde_json::Value =
                     serde_json::from_str(&tool.arguments).map_err(|error| {
-                        AQBotError::Provider(format!(
+                        RustudioError::Provider(format!(
                             "Bedrock returned invalid tool arguments: {error}"
                         ))
                     })?;
@@ -280,7 +280,7 @@ impl StreamAccumulator {
                     function: ToolCallFunction {
                         name: tool.name,
                         arguments: serde_json::to_string(&value)
-                            .map_err(|error| AQBotError::Provider(error.to_string()))?,
+                            .map_err(|error| RustudioError::Provider(error.to_string()))?,
                     },
                 })
             })
@@ -297,8 +297,8 @@ impl StreamAccumulator {
     }
 }
 
-fn aws_error(error: impl std::fmt::Display) -> AQBotError {
-    AQBotError::Provider(format!("AWS Bedrock request failed: {error}"))
+fn aws_error(error: impl std::fmt::Display) -> RustudioError {
+    RustudioError::Provider(format!("AWS Bedrock request failed: {error}"))
 }
 
 #[cfg(test)]

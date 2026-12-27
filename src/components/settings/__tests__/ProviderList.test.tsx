@@ -1,3 +1,4 @@
+import { translateZhCN } from '@/test/i18nTestTranslator';
 import { App } from 'antd';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -63,7 +64,7 @@ vi.mock('react-i18next', () => ({
     t: (key: string, fallback?: string | Record<string, unknown>) =>
       key === 'settings.builtinProviderBadge'
         ? 'Built-in Label'
-        : (typeof fallback === 'string' ? fallback : key),
+        : (typeof fallback === 'string' ? fallback : key === 'settings.disableProvider' ? translateZhCN(key) : key),
   }),
 }));
 

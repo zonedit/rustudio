@@ -289,7 +289,7 @@ fn binary_install_hint(agent: &RegistryAgent) -> String {
         return format!("Install `{id}` manually from {repository}", id = agent.id);
     }
     format!(
-        "Install the `{cmd}` binary for `{id}` manually; AQBot will not download it",
+        "Install the `{cmd}` binary for `{id}` manually; Rustudio will not download it",
         cmd = agent
             .distribution
             .as_ref()

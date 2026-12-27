@@ -1,13 +1,13 @@
-use aqbot_core::file_store::FileStore;
-use aqbot_core::inline_media::{
+use rustudio_core::file_store::FileStore;
+use rustudio_core::inline_media::{
     contains_inline_image_data, extract_inline_images, filter_complete_inline_data,
     list_inline_media_diagnostics, materialize_inline_media_messages,
     materialize_message_inline_images, materialize_prepared_message_inline_images,
     materialize_streamed_inline_images, pending_inline_media_message_ids,
     prepare_message_inline_images, InlineDataStreamCapture, InlineDataStreamFilter,
 };
-use aqbot_core::repo::{conversation, message, stored_file};
-use aqbot_core::types::MessageRole;
+use rustudio_core::repo::{conversation, message, stored_file};
+use rustudio_core::types::MessageRole;
 use base64::Engine;
 
 const PNG_DATA: &str = "iVBORw0KGgo=";
@@ -182,7 +182,7 @@ fn streaming_capture_redacts_code_examples_without_extracting_images() {
 
 #[tokio::test]
 async fn streamed_capture_commits_short_reference_and_attachment_transactionally() {
-    let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+    let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
     let root = tempfile::tempdir().unwrap();
     let capture_dir = tempfile::tempdir().unwrap();
     let store = FileStore::with_root(root.path().to_path_buf());
@@ -212,9 +212,9 @@ async fn streamed_capture_commits_short_reference_and_attachment_transactionally
         .await
         .unwrap();
 
-    assert!(!stored.content.contains("aqbot-inline://pending/"));
+    assert!(!stored.content.contains("rustudio-inline://pending/"));
     assert!(!stored.content.contains("data:image/"));
-    assert!(stored.content.contains("aqbot-media://stored/"));
+    assert!(stored.content.contains("rustudio-media://stored/"));
     assert_eq!(stored.attachments.len(), 1);
     assert!(root.path().join(&stored.attachments[0].file_path).exists());
     let serialized = serde_json::to_string(&stored).unwrap();
@@ -223,7 +223,7 @@ async fn streamed_capture_commits_short_reference_and_attachment_transactionally
 
 #[tokio::test]
 async fn streamed_capture_handles_real_2_15_mib_fixture_in_bounded_text_chunks() {
-    let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+    let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
     let root = tempfile::tempdir().unwrap();
     let capture_dir = tempfile::tempdir().unwrap();
     let store = FileStore::with_root(root.path().to_path_buf());
@@ -297,15 +297,15 @@ fn markdown_data_image_is_extracted_and_rewritten() {
     assert_eq!(document.images()[0].bytes, b"\x89PNG\r\n\x1a\n");
     assert_eq!(
         document
-            .rewrite(&["aqbot-media://stored/file-1".to_string()])
+            .rewrite(&["rustudio-media://stored/file-1".to_string()])
             .unwrap(),
-        "before ![preview](aqbot-media://stored/file-1) after"
+        "before ![preview](rustudio-media://stored/file-1) after"
     );
 }
 
 #[tokio::test]
 async fn prepared_inline_media_uses_safe_placeholder_before_first_database_write() {
-    let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+    let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
     let root = tempfile::tempdir().unwrap();
     let store = FileStore::with_root(root.path().to_path_buf());
     let conversation = conversation::create_conversation(&db, "Prepared", "m1", "p1", None)
@@ -317,7 +317,7 @@ async fn prepared_inline_media_uses_safe_placeholder_before_first_database_write
         .expect("inline media should be prepared");
 
     assert!(!contains_inline_image_data(prepared.safe_content()));
-    assert!(prepared.safe_content().contains("aqbot-inline://pending/"));
+    assert!(prepared.safe_content().contains("rustudio-inline://pending/"));
     let message = message::create_message(
         &db,
         &conversation.id,
@@ -334,8 +334,8 @@ async fn prepared_inline_media_uses_safe_placeholder_before_first_database_write
         .unwrap();
 
     assert!(!contains_inline_image_data(&stored.content));
-    assert!(!stored.content.contains("aqbot-inline://pending/"));
-    assert!(stored.content.contains("aqbot-media://stored/"));
+    assert!(!stored.content.contains("rustudio-inline://pending/"));
+    assert!(stored.content.contains("rustudio-media://stored/"));
 }
 
 #[test]
@@ -387,9 +387,9 @@ fn html_img_src_data_uri_is_extracted_without_reformatting_the_tag() {
     assert_eq!(document.images()[0].mime_type, "image/gif");
     assert_eq!(
         document
-            .rewrite(&["aqbot-media://stored/gif-1".to_string()])
+            .rewrite(&["rustudio-media://stored/gif-1".to_string()])
             .unwrap(),
-        "before <IMG class=\"preview\" src='aqbot-media://stored/gif-1' alt=\"x\"> after"
+        "before <IMG class=\"preview\" src='rustudio-media://stored/gif-1' alt=\"x\"> after"
     );
 }
 
@@ -421,7 +421,7 @@ fn file_store_atomically_deduplicates_identical_image_bytes() {
 
 #[tokio::test]
 async fn message_materialization_replaces_data_uri_and_registers_relative_attachment() {
-    let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+    let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
     let root = tempfile::tempdir().unwrap();
     let store = FileStore::with_root(root.path().to_path_buf());
     let conversation = conversation::create_conversation(&db, "Media", "m1", "p1", None)
@@ -448,7 +448,7 @@ async fn message_materialization_replaces_data_uri_and_registers_relative_attach
     let attachment = &updated.attachments[0];
     assert_eq!(
         updated.content,
-        format!("![generated](aqbot-media://stored/{})", attachment.id)
+        format!("![generated](rustudio-media://stored/{})", attachment.id)
     );
     assert_eq!(attachment.file_type, "image/png");
     assert!(attachment.file_path.starts_with("images/"));
@@ -465,7 +465,7 @@ async fn message_materialization_replaces_data_uri_and_registers_relative_attach
 async fn large_png_data_uri_never_remains_in_materialized_or_serialized_message() {
     const IMAGE_SIZE: usize = 2_254_438;
 
-    let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+    let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
     let root = tempfile::tempdir().unwrap();
     let store = FileStore::with_root(root.path().to_path_buf());
     let conversation = conversation::create_conversation(&db, "Large media", "m1", "p1", None)
@@ -496,7 +496,7 @@ async fn large_png_data_uri_never_remains_in_materialized_or_serialized_message(
     drop(content);
 
     assert!(!updated.content.contains("data:image"));
-    assert!(updated.content.contains("aqbot-media://stored/"));
+    assert!(updated.content.contains("rustudio-media://stored/"));
     assert_eq!(updated.attachments.len(), 1);
     assert_eq!(updated.attachments[0].file_size, IMAGE_SIZE as u64);
     assert_eq!(
@@ -511,7 +511,7 @@ async fn large_png_data_uri_never_remains_in_materialized_or_serialized_message(
 
 #[tokio::test]
 async fn invalid_inline_image_leaves_message_and_storage_unchanged() {
-    let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+    let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
     let root = tempfile::tempdir().unwrap();
     let store = FileStore::with_root(root.path().to_path_buf());
     let conversation = conversation::create_conversation(&db, "Invalid", "m1", "p1", None)
@@ -557,7 +557,7 @@ async fn invalid_inline_image_leaves_message_and_storage_unchanged() {
 
 #[tokio::test]
 async fn unmaterializable_data_uri_text_leaves_message_unchanged() {
-    let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+    let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
     let root = tempfile::tempdir().unwrap();
     let store = FileStore::with_root(root.path().to_path_buf());
     let conversation = conversation::create_conversation(&db, "Invalid text", "m1", "p1", None)
@@ -604,7 +604,7 @@ async fn unmaterializable_data_uri_text_leaves_message_unchanged() {
 
 #[tokio::test]
 async fn repeated_inline_image_reuses_one_record_and_one_url() {
-    let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+    let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
     let root = tempfile::tempdir().unwrap();
     let store = FileStore::with_root(root.path().to_path_buf());
     let conversation = conversation::create_conversation(&db, "Dedup", "m1", "p1", None)
@@ -630,7 +630,7 @@ async fn repeated_inline_image_reuses_one_record_and_one_url() {
         .unwrap();
 
     assert_eq!(updated.attachments.len(), 1);
-    let url = format!("aqbot-media://stored/{}", updated.attachments[0].id);
+    let url = format!("rustudio-media://stored/{}", updated.attachments[0].id);
     assert_eq!(updated.content.matches(&url).count(), 2);
     assert_eq!(
         stored_file::list_stored_files_by_conversation(&db, &conversation.id)
@@ -643,7 +643,7 @@ async fn repeated_inline_image_reuses_one_record_and_one_url() {
 
 #[tokio::test]
 async fn historical_migration_is_idempotent_and_reports_failed_message_ids() {
-    let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+    let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
     let root = tempfile::tempdir().unwrap();
     let store = FileStore::with_root(root.path().to_path_buf());
     let conversation = conversation::create_conversation(&db, "Migration", "m1", "p1", None)
@@ -708,7 +708,7 @@ async fn historical_migration_is_idempotent_and_reports_failed_message_ids() {
         .await
         .unwrap()
         .content
-        .contains("aqbot-media://stored/"));
+        .contains("rustudio-media://stored/"));
     assert!(message::get_message(&db, &invalid.id)
         .await
         .unwrap()
@@ -718,7 +718,7 @@ async fn historical_migration_is_idempotent_and_reports_failed_message_ids() {
         .await
         .unwrap()
         .content
-        .contains("aqbot-media://stored/"));
+        .contains("rustudio-media://stored/"));
     assert!(pending_inline_media_message_ids(&db, None)
         .await
         .unwrap()

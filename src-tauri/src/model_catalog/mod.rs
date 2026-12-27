@@ -4,7 +4,7 @@ mod metadata;
 mod snapshot;
 mod types;
 
-use aqbot_core::types::ModelCatalogSourcePreference;
+use rustudio_core::types::ModelCatalogSourcePreference;
 use cache::{read_cache, write_cache_atomic, CatalogCache};
 pub use inference::{infer_remote_models, infer_single_model};
 use metadata::{parse_catalog, CatalogEntry};
@@ -207,7 +207,7 @@ impl ModelCatalogService {
     ) -> Result<FetchResult, String> {
         let mut request = client
             .get(&self.config.source_url)
-            .header(USER_AGENT, aqbot_providers::default_user_agent())
+            .header(USER_AGENT, rustudio_providers::default_user_agent())
             .timeout(self.config.request_timeout);
         if let Some(etag) = etag {
             request = request.header(IF_NONE_MATCH, etag);

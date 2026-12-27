@@ -5,7 +5,7 @@ import { ResolvedModelIcon, SmartProviderIcon } from '@/lib/providerIcons';
 import type { ModelCapability, ModelType } from '@/types';
 
 /** Class applied to every model Select for shared alignment / open-state styles. */
-export const MODEL_SELECT_CLASS = 'aqbot-model-select';
+export const MODEL_SELECT_CLASS = 'rustudio-model-select';
 
 /** Parse a combined `providerId::modelId` value. */
 export function parseModelValue(value: string | undefined) {
@@ -74,13 +74,13 @@ export function ModelSelectValueLabel({
   providerName?: string;
 }) {
   return (
-    <span className="aqbot-model-select-label">
-      <span className="aqbot-model-select-icon" aria-hidden>
+    <span className="rustudio-model-select-label">
+      <span className="rustudio-model-select-icon" aria-hidden>
         <ResolvedModelIcon modelId={modelId} providerId={providerId} size={16} type="avatar" />
       </span>
-      <span className="aqbot-model-select-name">{label}</span>
+      <span className="rustudio-model-select-name">{label}</span>
       {providerName ? (
-        <span className="aqbot-model-select-provider">({providerName})</span>
+        <span className="rustudio-model-select-provider">({providerName})</span>
       ) : null}
     </span>
   );
@@ -91,8 +91,8 @@ export function useModelSelectOptionRender() {
   return useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (option: any) => (
-      <span className="aqbot-model-select-option">
-        <span className="aqbot-model-select-icon" aria-hidden>
+      <span className="rustudio-model-select-option">
+        <span className="rustudio-model-select-icon" aria-hidden>
           <ResolvedModelIcon
             modelId={option.data?.modelId ?? parseModelValue(String(option.value ?? ''))?.modelId ?? ''}
             providerId={parseModelValue(String(option.value ?? ''))?.providerId}

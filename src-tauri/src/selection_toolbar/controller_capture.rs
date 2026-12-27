@@ -29,7 +29,7 @@ impl Drop for CaptureLease<'_> {
 impl SelectionToolbarRuntime {
     pub async fn capture_screenshot(&self, app: &AppHandle) -> Result<(), String> {
         let settings =
-            aqbot_core::repo::settings::get_settings(&app.state::<crate::AppState>().sea_db)
+            rustudio_core::repo::settings::get_settings(&app.state::<crate::AppState>().sea_db)
                 .await
                 .map_err(|error| error.to_string())?;
         if !settings.selection_toolbar.enabled || !settings.global_shortcuts_enabled {
@@ -125,7 +125,7 @@ impl SelectionToolbarRuntime {
         generation: u64,
     ) -> Result<(), String> {
         let settings =
-            aqbot_core::repo::settings::get_settings(&app.state::<crate::AppState>().sea_db)
+            rustudio_core::repo::settings::get_settings(&app.state::<crate::AppState>().sea_db)
                 .await
                 .map_err(|error| error.to_string())?;
         if !settings.selection_toolbar.enabled {

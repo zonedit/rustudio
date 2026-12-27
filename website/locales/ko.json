@@ -1,15 +1,15 @@
 {
   "meta": {
     "site_tagline": "로컬 우선 AI 데스크톱 클라이언트",
-    "home_title": "AQBot — 오픈소스 AI 데스크톱 클라이언트 및 로컬 API 게이트웨이",
+    "home_title": "Rustudio — 오픈소스 AI 데스크톱 클라이언트 및 로컬 API 게이트웨이",
     "home_description": "macOS, Windows, Linux용 무료 오픈소스 AI 데스크톱 앱. OpenAI, Claude, Gemini, DeepSeek, Qwen과 대화하고 에이전트, MCP 도구, 로컬 지식 베이스, API 게이트웨이를 활용하세요.",
     "features_title": "기능: 멀티 모델 채팅, 에이전트, MCP, API 게이트웨이",
-    "features_description": "AQBot의 모든 기능을 한곳에서: 멀티 제공업체 채팅, 내장 및 ACP 에이전트, 역할, Skills, MCP 도구, 웹 검색, sqlite-vec 지식 베이스, 로컬 API 게이트웨이, 가져오기, 암호화 백업.",
-    "download_title": "AQBot 무료 다운로드 — macOS, Windows, Linux",
-    "download_description": "macOS(Apple Silicon 및 Intel), Windows(x64 및 ARM64), Linux(AppImage, deb, rpm)용 최신 AQBot을 다운로드하세요. AGPL-3.0 기반의 무료 오픈소스입니다.",
-    "faq_title": "AQBot FAQ — 개인정보, 제공업체, 게이트웨이, 데이터",
-    "faq_description": "AQBot에 대한 답변: 가격과 라이선스, 지원 플랫폼과 모델 제공업체, 데이터 저장 위치, API 게이트웨이, MCP, ACP 에이전트, 가져오기, 백업, macOS 서명 및 공증.",
-    "docs_title_suffix": "AQBot 문서",
+    "features_description": "Rustudio의 모든 기능을 한곳에서: 멀티 제공업체 채팅, 내장 및 ACP 에이전트, 역할, Skills, MCP 도구, 웹 검색, sqlite-vec 지식 베이스, 로컬 API 게이트웨이, 가져오기, 암호화 백업.",
+    "download_title": "Rustudio 무료 다운로드 — macOS, Windows, Linux",
+    "download_description": "macOS(Apple Silicon 및 Intel), Windows(x64 및 ARM64), Linux(AppImage, deb, rpm)용 최신 Rustudio을 다운로드하세요. AGPL-3.0 기반의 무료 오픈소스입니다.",
+    "faq_title": "Rustudio FAQ — 개인정보, 제공업체, 게이트웨이, 데이터",
+    "faq_description": "Rustudio에 대한 답변: 가격과 라이선스, 지원 플랫폼과 모델 제공업체, 데이터 저장 위치, API 게이트웨이, MCP, ACP 에이전트, 가져오기, 백업, macOS 서명 및 공증.",
+    "docs_title_suffix": "Rustudio 문서",
     "notfound_title": "페이지를 찾을 수 없음"
   },
   "nav": {
@@ -47,8 +47,8 @@
     "learn_more": "자세히 보기",
     "read_guide": "가이드 읽기",
     "enlarge": "스크린샷 확대: {{name}}",
-    "screenshot_alt": "AQBot 스크린샷: {{name}}",
-    "logo_alt": "AQBot 로고",
+    "screenshot_alt": "Rustudio 스크린샷: {{name}}",
+    "logo_alt": "Rustudio 로고",
     "callout_tip": "팁",
     "callout_info": "참고",
     "callout_warning": "주의",
@@ -61,9 +61,9 @@
   },
   "hero": {
     "title": "모든 모델을 위한 오픈소스 AI 데스크톱 클라이언트",
-    "lede": "AQBot은 무료 오픈소스 AI 데스크톱 클라이언트입니다. 어떤 제공업체의 모델과도 대화하고, 작업을 에이전트에게 맡기고, 내 문서를 근거로 답변을 받고, 로컬 API 게이트웨이를 통해 코딩 도구와 모델을 공유하세요.",
+    "lede": "Rustudio은 무료 오픈소스 AI 데스크톱 클라이언트입니다. 어떤 제공업체의 모델과도 대화하고, 작업을 에이전트에게 맡기고, 내 문서를 근거로 답변을 받고, 로컬 API 게이트웨이를 통해 코딩 도구와 모델을 공유하세요.",
     "cta_download": "{{os}}용 다운로드",
-    "cta_download_generic": "AQBot 다운로드",
+    "cta_download_generic": "Rustudio 다운로드",
     "cta_github": "GitHub에서 소스 보기",
     "other_platforms": "다른 플랫폼 및 형식",
     "meta_version": "버전 {{version}}",
@@ -71,7 +71,7 @@
     "meta_license": "AGPL-3.0 오픈소스"
   },
   "demo": {
-    "label": "AQBot 창 인터랙티브 미리보기",
+    "label": "Rustudio 창 인터랙티브 미리보기",
     "tabs_label": "미리보기 장면",
     "tab_chat": "채팅",
     "tab_agent": "에이전트",
@@ -113,23 +113,23 @@
     "gw_requests": "오늘 요청 수"
   },
   "home": {
-    "capabilities_title": "AQBot으로 할 수 있는 일",
+    "capabilities_title": "Rustudio으로 할 수 있는 일",
     "capabilities_lede": "채팅, 작업 위임, 자료 조사, 다른 도구에 모델 제공까지. 보통 여러 앱이 필요한 일상적인 AI 작업을 하나의 앱으로 해결합니다.",
     "cap_chat_title": "어떤 모델과도 대화",
     "cap_chat_body": "OpenAI, Claude, Gemini, DeepSeek, Qwen 또는 OpenAI 호환 엔드포인트에 연결하세요. 여러 모델의 답변을 나란히 비교하고, 대화를 분기하고, 메시지 버전을 보관할 수 있습니다.",
     "cap_agent_title": "작업을 에이전트에게",
     "cap_agent_body": "채팅을 에이전트 모드로 전환하면 작업마다 승인하며 폴더 안의 코드를 읽고, 수정하고, 실행할 수 있습니다. ACP 워크벤치를 열어 Codex, Claude Agent, Gemini CLI 등 ACP 에이전트를 구동할 수도 있습니다.",
     "cap_tools_title": "MCP와 Skills로 확장",
-    "cap_tools_body": "stdio, SSE, StreamableHTTP로 MCP 서버를 실행하고, @aqbot/fetch 같은 내장 도구를 사용하며, AQBot, Codex, Claude, Agents의 Skills 폴더를 한곳에서 관리하세요.",
+    "cap_tools_body": "stdio, SSE, StreamableHTTP로 MCP 서버를 실행하고, @rustudio/fetch 같은 내장 도구를 사용하며, Rustudio, Codex, Claude, Agents의 Skills 폴더를 한곳에서 관리하세요.",
     "cap_knowledge_title": "내 문서를 근거로 답변",
     "cap_knowledge_body": "개인 파일을 로컬 sqlite-vec 지식 베이스에 인덱싱하고, Tavily, Exa, Zhipu, Bocha 웹 검색을 추가하고, 메모리와 파일을 컨텍스트에 첨부하세요.",
     "cap_gateway_title": "모델을 로컬에서 제공",
     "cap_gateway_body": "설정한 제공업체를 OpenAI, Claude, Gemini 호환 엔드포인트로 노출합니다. 게이트웨이 키, TLS, 요청 로그, 사용량 통계를 갖춰 Claude Code, Codex CLI 같은 도구에서 사용할 수 있습니다.",
     "cap_data_title": "데이터는 내 컴퓨터에",
-    "cap_data_body": "앱 상태는 ~/.aqbot에, 파일은 ~/Documents/aqbot에 저장됩니다. API 키는 AES-256으로 암호화되며, 백업은 로컬 폴더, WebDAV, S3 호환 스토리지에 저장할 수 있습니다.",
+    "cap_data_body": "앱 상태는 ~/.rustudio에, 파일은 ~/Documents/rustudio에 저장됩니다. API 키는 AES-256으로 암호화되며, 백업은 로컬 폴더, WebDAV, S3 호환 스토리지에 저장할 수 있습니다.",
     "gallery_title": "앱 둘러보기",
     "gallery_lede": "현재 데스크톱 앱의 스크린샷입니다. 화면을 선택하면 크게 볼 수 있습니다.",
-    "gateway_title": "AQBot을 코딩 도구의 백엔드로",
+    "gateway_title": "Rustudio을 코딩 도구의 백엔드로",
     "gateway_body": "게이트웨이를 한 번 시작하면 내 컴퓨터의 코딩 도구에서 이미 설정한 모든 모델을 사용할 수 있습니다. 키, 라우팅, 사용량을 한곳에서 관리하세요.",
     "gateway_point_1": "OpenAI Chat Completions, OpenAI Responses, Claude 및 Gemini 네이티브 형식 지원",
     "gateway_point_2": "별도의 게이트웨이 키, 자체 서명 또는 사용자 지정 TLS 인증서",
@@ -137,7 +137,7 @@
     "gateway_snippets_label": "클라이언트 설정 예시",
     "gateway_note": "YOUR_KEY를 API 게이트웨이 → 키에서 생성한 키로 바꾸세요. 8080은 기본 HTTP 포트입니다.",
     "local_title": "로컬 우선 설계",
-    "local_body": "AQBot은 앱 상태와 사용자 파일을 예측 가능한 두 폴더에 보관하므로, 일반 도구로 내용을 확인하고 백업하거나 옮길 수 있습니다.",
+    "local_body": "Rustudio은 앱 상태와 사용자 파일을 예측 가능한 두 폴더에 보관하므로, 일반 도구로 내용을 확인하고 백업하거나 옮길 수 있습니다.",
     "local_state": "데이터베이스, 암호화 키, 벡터 저장소, TLS 파일",
     "local_files": "직접 열어볼 수 있는 이미지, 첨부 파일, 백업",
     "local_point_1": "AES-256과 로컬 마스터 키로 보호되는 API 키",
@@ -147,20 +147,20 @@
     "languages_body": "앱과 이 웹사이트 모두 다음 언어로 이용할 수 있습니다.",
     "faq_title": "자주 묻는 질문",
     "faq_more": "모든 질문 보기",
-    "cta_title": "AQBot 받기",
+    "cta_title": "Rustudio 받기",
     "cta_body": "macOS, Windows, Linux용 무료 오픈소스입니다.",
     "cta_all": "모든 다운로드",
     "gateway_quick": "빠른 연결을 사용하면 게이트웨이 주소와 키가 Claude Code, Codex, OpenCode, Gemini CLI, Cursor 설정에 자동으로 기록됩니다. 아래는 같은 내용을 수동으로 설정하는 예시입니다."
   },
   "features": {
     "title": "기능",
-    "lede": "현재 AQBot이 제공하는 모든 기능을 분야별로 정리했습니다. 프로젝트 README를 기준으로 하며 릴리스마다 업데이트됩니다.",
+    "lede": "현재 Rustudio이 제공하는 모든 기능을 분야별로 정리했습니다. 프로젝트 README를 기준으로 하며 릴리스마다 업데이트됩니다.",
     "toc_label": "기능 분야",
     "cta_title": "데스크톱에서 사용해 보기",
-    "cta_body": "AQBot을 설치하면 몇 분 안에 첫 번째 제공업체를 연결할 수 있습니다."
+    "cta_body": "Rustudio을 설치하면 몇 분 안에 첫 번째 제공업체를 연결할 수 있습니다."
   },
   "download": {
-    "title": "AQBot 다운로드",
+    "title": "Rustudio 다운로드",
     "lede": "무료 오픈소스입니다. 시스템에 맞는 설치 파일을 선택하세요. 모든 파일은 GitHub 공식 릴리스에서 제공됩니다.",
     "recommended": "내 기기에 권장",
     "detected": "감지된 OS: {{os}}",
@@ -187,10 +187,10 @@
     "kind_rpm": "Fedora / RHEL / openSUSE용(.rpm)",
     "install_title": "설치 방법",
     "install_macos_1": "다운로드한 .dmg 파일을 엽니다.",
-    "install_macos_2": "AQBot을 응용 프로그램 폴더로 드래그합니다.",
-    "install_macos_3": "응용 프로그램 폴더에서 AQBot을 실행합니다. Apple의 공증을 받았으므로 추가 작업 없이 열립니다.",
+    "install_macos_2": "Rustudio을 응용 프로그램 폴더로 드래그합니다.",
+    "install_macos_3": "응용 프로그램 폴더에서 Rustudio을 실행합니다. Apple의 공증을 받았으므로 추가 작업 없이 열립니다.",
     "install_windows_1": ".exe 또는 .msi 설치 프로그램을 실행하거나, 포터블 .zip을 원하는 위치에 압축 해제합니다.",
-    "install_windows_2": "설치 마법사를 따라 설치한 뒤 시작 메뉴에서 AQBot을 실행합니다.",
+    "install_windows_2": "설치 마법사를 따라 설치한 뒤 시작 메뉴에서 Rustudio을 실행합니다.",
     "install_windows_3": "로그인 시 자동 실행과 전역 단축키는 설정에서 켤 수 있습니다.",
     "install_linux_1": "Debian 및 Ubuntu",
     "install_linux_2": "Fedora, RHEL 및 openSUSE",
@@ -204,51 +204,51 @@
   },
   "faq": {
     "title": "자주 묻는 질문",
-    "lede": "AQBot이 무엇인지, 데이터를 어떻게 다루는지, 어떻게 시작하는지에 대한 간단한 답변입니다.",
+    "lede": "Rustudio이 무엇인지, 데이터를 어떻게 다루는지, 어떻게 시작하는지에 대한 간단한 답변입니다.",
     "items": [
       {
-        "q": "AQBot은 무엇인가요?",
-        "a": "AQBot은 macOS, Windows, Linux용 무료 오픈소스 AI 데스크톱 클라이언트입니다. 멀티 제공업체 채팅, 에이전트, MCP 도구, 로컬 지식 베이스, 로컬 API 게이트웨이를 하나의 앱에 담았으며, 앱 데이터와 사용자 파일은 사용자의 컴퓨터에 보관됩니다."
+        "q": "Rustudio은 무엇인가요?",
+        "a": "Rustudio은 macOS, Windows, Linux용 무료 오픈소스 AI 데스크톱 클라이언트입니다. 멀티 제공업체 채팅, 에이전트, MCP 도구, 로컬 지식 베이스, 로컬 API 게이트웨이를 하나의 앱에 담았으며, 앱 데이터와 사용자 파일은 사용자의 컴퓨터에 보관됩니다."
       },
       {
-        "q": "AQBot은 무료인가요?",
-        "a": "네. AQBot은 무료로 다운로드하고 사용할 수 있으며, 소스 코드는 AGPL-3.0 라이선스로 GitHub에 공개되어 있습니다. 비용은 직접 연결한 모델 제공업체에만 지불하면 되고, 로컬 모델을 사용하면 비용이 들지 않습니다."
+        "q": "Rustudio은 무료인가요?",
+        "a": "네. Rustudio은 무료로 다운로드하고 사용할 수 있으며, 소스 코드는 AGPL-3.0 라이선스로 GitHub에 공개되어 있습니다. 비용은 직접 연결한 모델 제공업체에만 지불하면 되고, 로컬 모델을 사용하면 비용이 들지 않습니다."
       },
       {
         "q": "어떤 AI 제공업체와 모델을 사용할 수 있나요?",
-        "a": "AQBot은 OpenAI, Claude, Gemini, DeepSeek, Qwen은 물론 Ollama 같은 로컬 서버를 포함한 모든 OpenAI 호환 엔드포인트에 연결할 수 있습니다. 제공업체마다 Base URL, API 경로, 헤더, 프록시를 따로 설정할 수 있고, aqbot:// 링크나 CC Switch에서 제공업체를 가져올 수도 있습니다."
+        "a": "Rustudio은 OpenAI, Claude, Gemini, DeepSeek, Qwen은 물론 Ollama 같은 로컬 서버를 포함한 모든 OpenAI 호환 엔드포인트에 연결할 수 있습니다. 제공업체마다 Base URL, API 경로, 헤더, 프록시를 따로 설정할 수 있고, rustudio:// 링크나 CC Switch에서 제공업체를 가져올 수도 있습니다."
       },
       {
         "q": "어떤 운영체제를 지원하나요?",
         "a": "Apple 실리콘 및 Intel 기반 macOS, x64 및 ARM64 기반 Windows 10과 11, 그리고 AppImage, deb, rpm 패키지를 통한 x64 및 ARM64 기반 Linux를 지원합니다."
       },
       {
-        "q": "AQBot은 데이터를 어디에 저장하나요?",
-        "a": "데이터베이스, 암호화 키, 벡터 저장소 같은 앱 상태는 ~/.aqbot에, 이미지, 첨부 파일, 백업은 ~/Documents/aqbot에 저장됩니다. API 키는 로컬 마스터 키를 사용해 AES-256으로 암호화됩니다."
+        "q": "Rustudio은 데이터를 어디에 저장하나요?",
+        "a": "데이터베이스, 암호화 키, 벡터 저장소 같은 앱 상태는 ~/.rustudio에, 이미지, 첨부 파일, 백업은 ~/Documents/rustudio에 저장됩니다. API 키는 로컬 마스터 키를 사용해 AES-256으로 암호화됩니다."
       },
       {
-        "q": "Claude Code, Codex CLI, Gemini CLI에서 AQBot을 사용하려면 어떻게 하나요?",
-        "a": "AQBot에서 API 게이트웨이를 시작하고 게이트웨이 키를 생성하세요. 그러면 빠른 연결이 Claude Code, Codex, OpenCode, Gemini CLI, Cursor에 주소와 키를 대신 기록해 줍니다. 수동으로 설정하려면 Claude Code에 ANTHROPIC_BASE_URL=http://localhost:8080/v1을 지정하고 ANTHROPIC_AUTH_TOKEN을 게이트웨이 키로 설정하면 됩니다."
+        "q": "Claude Code, Codex CLI, Gemini CLI에서 Rustudio을 사용하려면 어떻게 하나요?",
+        "a": "Rustudio에서 API 게이트웨이를 시작하고 게이트웨이 키를 생성하세요. 그러면 빠른 연결이 Claude Code, Codex, OpenCode, Gemini CLI, Cursor에 주소와 키를 대신 기록해 줍니다. 수동으로 설정하려면 Claude Code에 ANTHROPIC_BASE_URL=http://localhost:8080/v1을 지정하고 ANTHROPIC_AUTH_TOKEN을 게이트웨이 키로 설정하면 됩니다."
       },
       {
-        "q": "AQBot은 MCP를 지원하나요?",
-        "a": "네. AQBot은 MCP 클라이언트로서 stdio, SSE, StreamableHTTP로 Model Context Protocol 서버를 실행하며, @aqbot/fetch 같은 내장 도구도 제공합니다. 도구 호출의 최대 라운드 수는 설정에서 바꿀 수 있습니다."
+        "q": "Rustudio은 MCP를 지원하나요?",
+        "a": "네. Rustudio은 MCP 클라이언트로서 stdio, SSE, StreamableHTTP로 Model Context Protocol 서버를 실행하며, @rustudio/fetch 같은 내장 도구도 제공합니다. 도구 호출의 최대 라운드 수는 설정에서 바꿀 수 있습니다."
       },
       {
         "q": "채팅 에이전트와 ACP 워크벤치는 무엇이 다른가요?",
-        "a": "채팅 에이전트는 AQBot에 설정한 제공업체를 사용해, 선택한 폴더에서 파일을 읽고 수정하며 명령을 실행하고, 승인 모드를 지원합니다. 이 폴더는 작업 시작 디렉터리일 뿐 샌드박스가 아닙니다. ACP 워크벤치는 Codex, Claude Agent, Gemini CLI, Cline, OpenCode처럼 Agent Client Protocol을 지원하는 외부 에이전트를 실행합니다."
+        "a": "채팅 에이전트는 Rustudio에 설정한 제공업체를 사용해, 선택한 폴더에서 파일을 읽고 수정하며 명령을 실행하고, 승인 모드를 지원합니다. 이 폴더는 작업 시작 디렉터리일 뿐 샌드박스가 아닙니다. ACP 워크벤치는 Codex, Claude Agent, Gemini CLI, Cline, OpenCode처럼 Agent Client Protocol을 지원하는 외부 에이전트를 실행합니다."
       },
       {
         "q": "기존 대화를 가져올 수 있나요?",
-        "a": "네. AQBot은 ChatGPT 공식 내보내기, Cherry Studio 백업, Kelivo 백업을 가져올 수 있으며, 미리보기와 경고 표시, 중복 처리를 지원합니다. Cherry Studio와 Kelivo에서 가져올 때는 제공업체, API 키, 첨부 파일도 함께 옮길 수 있습니다."
+        "a": "네. Rustudio은 ChatGPT 공식 내보내기, Cherry Studio 백업, Kelivo 백업을 가져올 수 있으며, 미리보기와 경고 표시, 중복 처리를 지원합니다. Cherry Studio와 Kelivo에서 가져올 때는 제공업체, API 키, 첨부 파일도 함께 옮길 수 있습니다."
       },
       {
         "q": "백업은 어떻게 동작하나요?",
-        "a": "로컬 폴더, WebDAV 서버, S3 호환 스토리지로 수동 또는 예약 백업과 복원을 할 수 있습니다. 로컬 백업은 기본적으로 ~/Documents/aqbot/backups에 저장됩니다."
+        "a": "로컬 폴더, WebDAV 서버, S3 호환 스토리지로 수동 또는 예약 백업과 복원을 할 수 있습니다. 로컬 백업은 기본적으로 ~/Documents/rustudio/backups에 저장됩니다."
       },
       {
-        "q": "macOS용 AQBot은 Apple의 서명과 공증을 받았나요?",
-        "a": "네. macOS 설치 파일은 Apple Developer ID 인증서로 서명되고 Apple의 공증을 받았으므로, 응용 프로그램 폴더로 드래그한 뒤 Gatekeeper 설정을 바꾸지 않고 바로 열 수 있습니다. 이전 버전에서 업그레이드한 뒤에도 텍스트 선택 툴바를 사용하려면 시스템 설정 → 개인 정보 보호 및 보안 → 손쉬운 사용에서 AQBot을 다시 허용하세요."
+        "q": "macOS용 Rustudio은 Apple의 서명과 공증을 받았나요?",
+        "a": "네. macOS 설치 파일은 Apple Developer ID 인증서로 서명되고 Apple의 공증을 받았으므로, 응용 프로그램 폴더로 드래그한 뒤 Gatekeeper 설정을 바꾸지 않고 바로 열 수 있습니다. 이전 버전에서 업그레이드한 뒤에도 텍스트 선택 툴바를 사용하려면 시스템 설정 → 개인 정보 보호 및 보안 → 손쉬운 사용에서 Rustudio을 다시 허용하세요."
       },
       {
         "q": "어떤 인터페이스 언어를 지원하나요?",
@@ -266,7 +266,7 @@
     "updated": "최종 업데이트 {{date}}"
   },
   "footer": {
-    "about": "AQBot은 macOS, Windows, Linux용 무료 오픈소스, 로컬 우선 AI 데스크톱 클라이언트입니다.",
+    "about": "Rustudio은 macOS, Windows, Linux용 무료 오픈소스, 로컬 우선 AI 데스크톱 클라이언트입니다.",
     "product": "제품",
     "resources": "리소스",
     "community": "커뮤니티",

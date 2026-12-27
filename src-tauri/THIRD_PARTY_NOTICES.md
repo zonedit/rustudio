@@ -2,7 +2,7 @@
 
 ## LiteLLM model metadata
 
-AQBot includes a normalized snapshot derived from:
+Rustudio includes a normalized snapshot derived from:
 
 - Project: LiteLLM
 - Repository: https://github.com/BerriAI/litellm

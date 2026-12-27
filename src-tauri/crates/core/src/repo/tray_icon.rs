@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use sea_orm::{sea_query::OnConflict, *};
 
 use crate::entity::{settings, stored_files};
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::file_store::SavedFile;
 
 pub const FILE_ID_KEY: &str = "tray_icon_file_id";
@@ -14,7 +14,7 @@ pub async fn file_id<C: ConnectionTrait>(db: &C) -> Result<Option<String>> {
     match row {
         None => Ok(None),
         Some(row) => serde_json::from_str(&row.value).map_err(|error| {
-            AQBotError::Validation(format!("Invalid tray icon reference: {error}"))
+            RustudioError::Validation(format!("Invalid tray icon reference: {error}"))
         }),
     }
 }
@@ -24,7 +24,7 @@ pub async fn use_as_app_icon<C: ConnectionTrait>(db: &C) -> Result<bool> {
     match row {
         None => Ok(false),
         Some(row) => serde_json::from_str(&row.value).map_err(|error| {
-            AQBotError::Validation(format!("Invalid tray icon app scope: {error}"))
+            RustudioError::Validation(format!("Invalid tray icon app scope: {error}"))
         }),
     }
 }

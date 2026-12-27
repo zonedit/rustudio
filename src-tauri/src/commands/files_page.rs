@@ -1,5 +1,5 @@
-use aqbot_core::repo::stored_file::StoredFile;
-use aqbot_core::types::BackupManifest;
+use rustudio_core::repo::stored_file::StoredFile;
+use rustudio_core::types::BackupManifest;
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use std::path::{Component, Path};
@@ -14,7 +14,7 @@ use crate::AppState;
 pub struct FilesPageEntry {
     /// Stable namespaced id: `"attachment::<record_id>"` or `"backup_manifest::<record_id>"`
     pub id: String,
-    /// Raw `stored_files.id`, used by `aqbot-media://stored/<id>`.
+    /// Raw `stored_files.id`, used by `rustudio-media://stored/<id>`.
     /// Backup rows do not have a stored-file id.
     pub stored_file_id: Option<String>,
     /// `"attachment"` | `"backup_manifest"`
@@ -25,7 +25,7 @@ pub struct FilesPageEntry {
     pub path: String,
     /// Relative storage path under documents root (e.g. `images/abc123_photo.jpg`).
     /// Legacy fallback path. New image rendering must use the stored-file id
-    /// with `aqbot-media://stored/<id>` instead of loading this path as base64.
+    /// with `rustudio-media://stored/<id>` instead of loading this path as base64.
     pub storage_path: Option<String>,
     pub size_bytes: i64,
     pub created_at: String,
@@ -49,7 +49,7 @@ fn resolve_storage_path(storage_path: &str) -> String {
         return storage_path.to_string_lossy().to_string();
     }
 
-    aqbot_core::storage_paths::resolve_documents_path(&storage_path.to_string_lossy())
+    rustudio_core::storage_paths::resolve_documents_path(&storage_path.to_string_lossy())
         .to_string_lossy()
         .to_string()
 }
@@ -256,7 +256,7 @@ fn read_attachment_preview_from_root(
     if file_path.is_empty() {
         return Err("file_path is empty".to_string());
     }
-    aqbot_core::storage_paths::validate_relative_path(file_path)?;
+    rustudio_core::storage_paths::validate_relative_path(file_path)?;
     let relative = Path::new(file_path);
     if relative.is_absolute()
         || relative
@@ -289,7 +289,7 @@ fn read_attachment_preview_from_root(
         .len();
     if size_bytes > LEGACY_PREVIEW_MAX_BYTES as u64 {
         return Err(format!(
-            "Legacy preview is limited to {LEGACY_PREVIEW_MAX_BYTES} bytes; use aqbot-media://stored/<id>"
+            "Legacy preview is limited to {LEGACY_PREVIEW_MAX_BYTES} bytes; use rustudio-media://stored/<id>"
         ));
     }
 
@@ -308,7 +308,7 @@ fn read_attachment_preview_from_root(
             .ok_or_else(|| "Legacy preview supports PNG, JPEG, WebP, and GIF only".to_string())?
     };
 
-    aqbot_core::inline_media::validate_image_bytes(mime, &bytes)
+    rustudio_core::inline_media::validate_image_bytes(mime, &bytes)
         .map_err(|error| format!("Invalid preview image: {error}"))?;
     let b64 = base64::engine::general_purpose::STANDARD.encode(&bytes);
     Ok(format!("data:{mime};base64,{b64}"))
@@ -327,21 +327,21 @@ pub async fn check_attachment_exists(file_path: String) -> Result<bool, String> 
 
 #[tauri::command]
 /// DEPRECATED compatibility command. Stored images must use
-/// `aqbot-media://stored/<id>`; this endpoint accepts only small, verified
+/// `rustudio-media://stored/<id>`; this endpoint accepts only small, verified
 /// relative images while the remaining legacy callers are migrated.
 pub async fn read_attachment_preview(file_path: String) -> Result<String, String> {
     LEGACY_PREVIEW_WARNING.call_once(|| {
         tracing::warn!(
-            "read_attachment_preview is deprecated; migrate callers to aqbot-media://stored/<id>"
+            "read_attachment_preview is deprecated; migrate callers to rustudio-media://stored/<id>"
         );
     });
-    let documents_root = aqbot_core::storage_paths::documents_root();
+    let documents_root = rustudio_core::storage_paths::documents_root();
     read_attachment_preview_from_root(&documents_root, &file_path)
 }
 
 #[tauri::command]
 pub async fn save_avatar_file(data: String, mime_type: String) -> Result<String, String> {
-    use aqbot_core::file_store::FileStore;
+    use rustudio_core::file_store::FileStore;
     // Normalize aliases so extension + byte validation stay in sync.
     let mime_type = match mime_type.as_str() {
         "image/jpg" => "image/jpeg".to_string(),
@@ -353,16 +353,16 @@ pub async fn save_avatar_file(data: String, mime_type: String) -> Result<String,
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(&data)
         .map_err(|e| format!("Invalid base64: {e}"))?;
-    aqbot_core::inline_media::validate_image_bytes(&mime_type, &bytes)
+    rustudio_core::inline_media::validate_image_bytes(&mime_type, &bytes)
         .map_err(|e| format!("Invalid avatar image: {e}"))?;
     let store = FileStore::new();
-    let _file_reference_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let _file_reference_guard = rustudio_core::repo::stored_file::lock_file_references().await;
     // Avatar paths are not stored_files rows. Give them a unique physical
     // name so managed attachment GC can never delete an avatar that happens
     // to have identical bytes and an identical user-supplied file name.
     // Always include an image extension so legacy preview (mime-from-extension)
     // and OS tools can identify the file.
-    let avatar_name = format!("avatar-{}.{}", aqbot_core::utils::gen_id(), ext);
+    let avatar_name = format!("avatar-{}.{}", rustudio_core::utils::gen_id(), ext);
     let saved = store
         .save_file(&bytes, &avatar_name, &mime_type)
         .map_err(|e| format!("Failed to save avatar: {e}"))?;
@@ -429,7 +429,7 @@ pub async fn list_files_page_entries(
 ) -> Result<Vec<FilesPageEntry>, String> {
     let entries = match category.as_str() {
         "images" | "files" => {
-            let all_files = aqbot_core::repo::stored_file::list_all_stored_files(&state.sea_db)
+            let all_files = rustudio_core::repo::stored_file::list_all_stored_files(&state.sea_db)
                 .await
                 .map_err(|e| e.to_string())?;
             if category == "images" {
@@ -439,7 +439,7 @@ pub async fn list_files_page_entries(
             }
         }
         "backups" => {
-            let manifests = aqbot_core::repo::backup::list_backups(&state.sea_db)
+            let manifests = rustudio_core::repo::backup::list_backups(&state.sea_db)
                 .await
                 .map_err(|e| e.to_string())?;
             build_backup_entries(&manifests)
@@ -478,7 +478,7 @@ pub async fn cleanup_missing_files_page_entry(
     let (source_kind, record_id) = parse_entry_id(&entry_id)?;
     match source_kind {
         "attachment" => {
-            let file_store = aqbot_core::file_store::FileStore::new();
+            let file_store = rustudio_core::file_store::FileStore::new();
             // Files-page cleanup purges missing index rows even when chat/Drawing
             // still hold dead media IDs. Safe GC (`delete_attachment_reference`)
             // would refuse those and leave the UI stuck on 缺失 entries.
@@ -489,7 +489,7 @@ pub async fn cleanup_missing_files_page_entry(
             )
             .await
         }
-        "backup_manifest" => aqbot_core::repo::backup::delete_backup(&state.sea_db, record_id)
+        "backup_manifest" => rustudio_core::repo::backup::delete_backup(&state.sea_db, record_id)
             .await
             .map_err(|e| e.to_string()),
         _ => Err(format!("Unknown source_kind: {}", source_kind)),
@@ -536,7 +536,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         std::env::temp_dir().join(format!(
-            "aqbot-files-page-tests-{}-{}",
+            "rustudio-files-page-tests-{}-{}",
             std::process::id(),
             unique
         ))
@@ -653,7 +653,7 @@ mod tests {
         )];
         let entries = build_image_entries(&files);
 
-        let expected = aqbot_core::storage_paths::documents_root()
+        let expected = rustudio_core::storage_paths::documents_root()
             .join("images/abc123_photo.jpg")
             .to_string_lossy()
             .to_string();
@@ -701,7 +701,7 @@ mod tests {
         let error = read_attachment_preview_from_root(&root, "images/oversized.png")
             .expect_err("large images must use the stored-media protocol");
 
-        assert!(error.contains("aqbot-media://stored"));
+        assert!(error.contains("rustudio-media://stored"));
         let _ = std::fs::remove_dir_all(root);
     }
 
@@ -811,11 +811,11 @@ mod tests {
 
     #[tokio::test]
     async fn test_attachment_cleanup_removes_disk_file_and_db_record() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let app_data_dir = make_temp_app_data_dir();
         std::fs::create_dir_all(&app_data_dir).unwrap();
 
-        let file_store = aqbot_core::file_store::FileStore::with_root(app_data_dir.clone());
+        let file_store = rustudio_core::file_store::FileStore::with_root(app_data_dir.clone());
         let saved = file_store
             .save_file(b"hello world", "photo.png", "image/png")
             .unwrap();
@@ -825,7 +825,7 @@ mod tests {
             "test fixture file must exist before cleanup"
         );
 
-        aqbot_core::repo::stored_file::create_stored_file(
+        rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "file-1",
             &saved.hash,
@@ -849,7 +849,7 @@ mod tests {
             "attachment cleanup must remove the backing file from disk"
         );
         assert!(
-            aqbot_core::repo::stored_file::get_stored_file(&db, "file-1")
+            rustudio_core::repo::stored_file::get_stored_file(&db, "file-1")
                 .await
                 .is_err(),
             "attachment cleanup must also remove the stored-file record"
@@ -860,11 +860,11 @@ mod tests {
 
     #[tokio::test]
     async fn test_attachment_cleanup_preserves_shared_file_until_last_reference() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let app_data_dir = make_temp_app_data_dir();
         std::fs::create_dir_all(&app_data_dir).unwrap();
 
-        let file_store = aqbot_core::file_store::FileStore::with_root(app_data_dir.clone());
+        let file_store = rustudio_core::file_store::FileStore::with_root(app_data_dir.clone());
         let saved = file_store
             .save_file(b"same-bytes", "shared.png", "image/png")
             .unwrap();
@@ -875,7 +875,7 @@ mod tests {
         );
 
         for file_id in ["file-1", "file-2"] {
-            aqbot_core::repo::stored_file::create_stored_file(
+            rustudio_core::repo::stored_file::create_stored_file(
                 &db,
                 file_id,
                 &saved.hash,
@@ -900,13 +900,13 @@ mod tests {
             "cleanup must keep the shared backing file while another record still references it"
         );
         assert!(
-            aqbot_core::repo::stored_file::get_stored_file(&db, "file-1")
+            rustudio_core::repo::stored_file::get_stored_file(&db, "file-1")
                 .await
                 .is_err(),
             "cleanup must remove the targeted record"
         );
         assert!(
-            aqbot_core::repo::stored_file::get_stored_file(&db, "file-2")
+            rustudio_core::repo::stored_file::get_stored_file(&db, "file-2")
                 .await
                 .is_ok(),
             "cleanup must preserve other records that still share the same storage path"
@@ -917,14 +917,14 @@ mod tests {
 
     #[tokio::test]
     async fn file_reference_lock_prevents_last_reference_gc_racing_a_writer() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let root = make_temp_app_data_dir();
         std::fs::create_dir_all(&root).unwrap();
-        let file_store = aqbot_core::file_store::FileStore::with_root(root.clone());
+        let file_store = rustudio_core::file_store::FileStore::with_root(root.clone());
         let saved = file_store
             .save_file(b"shared bytes", "shared.png", "image/png")
             .unwrap();
-        aqbot_core::repo::stored_file::create_stored_file(
+        rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "old-reference",
             &saved.hash,
@@ -937,11 +937,11 @@ mod tests {
         .await
         .unwrap();
 
-        let guard = aqbot_core::repo::stored_file::lock_file_references().await;
+        let guard = rustudio_core::repo::stored_file::lock_file_references().await;
         let delete_db = db.clone();
         let delete_root = root.clone();
         let mut deletion = tokio::spawn(async move {
-            let store = aqbot_core::file_store::FileStore::with_root(delete_root);
+            let store = rustudio_core::file_store::FileStore::with_root(delete_root);
             file_cleanup::delete_attachment_reference(&delete_db, &store, "old-reference").await
         });
         assert!(
@@ -951,7 +951,7 @@ mod tests {
             "last-reference deletion must wait while a writer is between save and insert"
         );
 
-        aqbot_core::repo::stored_file::create_stored_file(
+        rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "new-reference",
             &saved.hash,
@@ -968,7 +968,7 @@ mod tests {
 
         assert!(root.join(&saved.storage_path).exists());
         assert!(
-            aqbot_core::repo::stored_file::get_stored_file(&db, "new-reference")
+            rustudio_core::repo::stored_file::get_stored_file(&db, "new-reference")
                 .await
                 .is_ok()
         );
@@ -1164,7 +1164,7 @@ mod tests {
         // Mirror command logic (extension from mime + unique avatar name)
         let ext = ext_for_image_mime("image/png").expect("png is supported");
         let avatar_name = format!("avatar-test.{}", ext);
-        let store = aqbot_core::file_store::FileStore::with_root(tmp.clone());
+        let store = rustudio_core::file_store::FileStore::with_root(tmp.clone());
         let saved = store
             .save_file(&png_bytes, &avatar_name, "image/png")
             .unwrap();

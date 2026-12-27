@@ -1,6 +1,6 @@
 //! ACP runtime: spawn external agents and run prompt turns.
 //!
-//! Live agent processes are kept per `session_key` (AQBot thread id) so multi-turn
+//! Live agent processes are kept per `session_key` (Rustudio thread id) so multi-turn
 //! prompts reuse the same process. After process death / app restart we try
 //! `session/load`, then fall back to `session/new` — never prompt with a bare
 //! stale session id (that caused "Session … not found").

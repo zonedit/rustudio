@@ -112,7 +112,7 @@ export interface AcpPlanMarkdownBodyProps {
 
 /**
  * Plan markdown body — same ChatMarkdownRenderer stack as ACP conversation
- * bubbles (`customId="acp"`, theme/code-font from settings, `aqbot-chat-markdown`).
+ * bubbles (`customId="acp"`, theme/code-font from settings, `rustudio-chat-markdown`).
  */
 export function AcpPlanMarkdownBody({
   content,
@@ -130,7 +130,7 @@ export function AcpPlanMarkdownBody({
 
   return (
     <div
-      className={['aqbot-acp-plan-markdown', 'aqbot-chat-markdown', className]
+      className={['rustudio-acp-plan-markdown', 'rustudio-chat-markdown', className]
         .filter(Boolean)
         .join(' ')}
       style={{
@@ -147,17 +147,17 @@ export function AcpPlanMarkdownBody({
       }}
     >
       <style>{`
-        .aqbot-acp-plan-markdown table {
+        .rustudio-acp-plan-markdown table {
           display: block;
           max-width: 100%;
           overflow-x: auto;
         }
-        .aqbot-acp-plan-markdown .markstream-react {
+        .rustudio-acp-plan-markdown .markstream-react {
           overflow: hidden;
           min-width: 0;
         }
-        .aqbot-acp-plan-markdown .code-block-node,
-        .aqbot-acp-plan-markdown .code-block-container {
+        .rustudio-acp-plan-markdown .code-block-node,
+        .rustudio-acp-plan-markdown .code-block-container {
           overflow-x: auto;
           max-width: 100%;
           min-width: 0 !important;

@@ -105,7 +105,7 @@ function getDirectDeleteShortcutLabel(): string {
 }
 
 function ConversationTitleText({ title, className = '' }: { title: string; className?: string }) {
-  const mergedClassName = ['aqbot-chat-conversation-title', className].filter(Boolean).join(' ')
+  const mergedClassName = ['rustudio-chat-conversation-title', className].filter(Boolean).join(' ')
   return (
     <span
       className={mergedClassName}
@@ -253,7 +253,7 @@ function SortableConversationLabel({
   return (
     <span
       ref={mergedRef}
-      className="aqbot-chat-conversation-label"
+      className="rustudio-chat-conversation-label"
       style={{ opacity: isDragging ? 0.35 : 1 }}
     >
       <span
@@ -537,14 +537,14 @@ export function ChatSidebar() {
     const onShortcutNewConversation = () => {
       void handleNewConversation(null);
     };
-    window.addEventListener('aqbot:new-conversation', onShortcutNewConversation);
+    window.addEventListener('rustudio:new-conversation', onShortcutNewConversation);
     return () => {
-      window.removeEventListener('aqbot:new-conversation', onShortcutNewConversation);
+      window.removeEventListener('rustudio:new-conversation', onShortcutNewConversation);
     };
   }, [handleNewConversation]);
 
   const openGlobalSearch = useCallback(() => {
-    window.dispatchEvent(new CustomEvent('aqbot:open-conversation-search'))
+    window.dispatchEvent(new CustomEvent('rustudio:open-conversation-search'))
   }, [])
 
   const filteredConversations = useMemo(() => {
@@ -948,7 +948,7 @@ export function ChatSidebar() {
       const generatingTitleNode = isGeneratingTitle ? (
         <Tooltip title={t('chat.generatingTitle')}>
           <span
-            className="aqbot-chat-conversation-title-generating"
+            className="rustudio-chat-conversation-title-generating"
             role="status"
             aria-label={t('chat.generatingTitle')}
             style={{
@@ -998,7 +998,7 @@ export function ChatSidebar() {
         </>
       )
       const label = isChild || multiSelectMode || conversationReorderSaving ? (
-        <span className="aqbot-chat-conversation-label">{labelContent}</span>
+        <span className="rustudio-chat-conversation-label">{labelContent}</span>
       ) : (
         <SortableConversationLabel
           conversation={conv}
@@ -1386,7 +1386,7 @@ export function ChatSidebar() {
                 danger
                 size="small"
                 aria-label={t('chat.delete')}
-                className="ant-conversations-menu-icon aqbot-chat-conversation-menu-delete"
+                className="ant-conversations-menu-icon rustudio-chat-conversation-menu-delete"
                 onClick={(event) => {
                   event.preventDefault()
                   event.stopPropagation()
@@ -1871,12 +1871,12 @@ export function ChatSidebar() {
                   flex-shrink: 0;
                   box-sizing: border-box;
                 }
-                .aqbot-chat-conversation-title-row {
+                .rustudio-chat-conversation-title-row {
                   min-width: 0;
                   width: 100%;
                   overflow: hidden;
                 }
-                .aqbot-chat-conversation-menu-delete {
+                .rustudio-chat-conversation-menu-delete {
                   width: 22px !important;
                   height: 22px !important;
                   min-width: 22px !important;
@@ -1886,32 +1886,32 @@ export function ChatSidebar() {
                   justify-content: center;
                   line-height: 1;
                 }
-                .aqbot-chat-conversation-menu-delete .ant-btn-icon {
+                .rustudio-chat-conversation-menu-delete .ant-btn-icon {
                   display: inline-flex !important;
                   align-items: center;
                   justify-content: center;
                   margin-inline-end: 0 !important;
                   line-height: 0;
                 }
-                .aqbot-chat-conversation-menu-delete .ant-btn-icon > svg,
-                .aqbot-chat-conversation-menu-delete svg {
+                .rustudio-chat-conversation-menu-delete .ant-btn-icon > svg,
+                .rustudio-chat-conversation-menu-delete svg {
                   display: block;
                 }
-                .ant-conversations .ant-conversations-item-active .aqbot-chat-conversation-menu-delete {
+                .ant-conversations .ant-conversations-item-active .rustudio-chat-conversation-menu-delete {
                   opacity: 0;
                 }
-                .ant-conversations .ant-conversations-item:hover .aqbot-chat-conversation-menu-delete,
-                .aqbot-chat-conversation-menu-delete:focus-visible {
+                .ant-conversations .ant-conversations-item:hover .rustudio-chat-conversation-menu-delete,
+                .rustudio-chat-conversation-menu-delete:focus-visible {
                   opacity: 0.85;
                 }
-                .aqbot-chat-conversation-menu-delete:hover {
+                .rustudio-chat-conversation-menu-delete:hover {
                   opacity: 1 !important;
                 }
                 .ant-conversations .ant-conversations-group-label {
                   flex: 1;
                   overflow: hidden;
                 }
-                .aqbot-chat-conversation-label {
+                .rustudio-chat-conversation-label {
                   display: flex;
                   align-items: center;
                   gap: 4px;
@@ -1919,7 +1919,7 @@ export function ChatSidebar() {
                   width: 100%;
                   overflow: hidden;
                 }
-                .aqbot-chat-conversation-title {
+                .rustudio-chat-conversation-title {
                   min-width: 0;
                   overflow: hidden;
                   text-overflow: ellipsis;

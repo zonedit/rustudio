@@ -1,4 +1,4 @@
-# AQBot production performance harness
+# Rustudio production performance harness
 
 These Playwright tests run against a production Vite build and seed the browser
 mock backend with deterministic localStorage fixtures. They measure interaction
@@ -45,7 +45,7 @@ in that commit frame so measurement itself cannot force layout of the retained
 Activity tree.
 
 `pageCommitMs`, `reactCommitMs`, and invoke byte counts come from the
-application's conditional `window.__AQBOT_PERF__` instrumentation. Unsupported
+application's conditional `window.__RUSTUDIO_PERF__` instrumentation. Unsupported
 CDP heap collection is recorded as `null` rather than treated as a successful
 measurement.
 

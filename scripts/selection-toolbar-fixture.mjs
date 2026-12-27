@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const directory = mkdtempSync(join(tmpdir(), 'aqbot-selection-201-'));
+const directory = mkdtempSync(join(tmpdir(), 'rustudio-selection-201-'));
 const fixtures = [100, 500, 1000].map((lines) => {
   const text = Array.from({ length: lines }, (_, line) => (
     line === 0 || line === lines - 1

@@ -1,6 +1,6 @@
 use crate::openai_images::{ImageApiOutput, ImageUpload};
 use crate::ProviderRequestContext;
-use aqbot_core::error::{AQBotError, Result};
+use rustudio_core::error::{RustudioError, Result};
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -215,7 +215,7 @@ pub trait ImageAdapter: Send + Sync {
         _request: ImageAdapterRequest,
         _config: &ImageAdapterConfig,
     ) -> Result<ImageSubmission> {
-        Err(AQBotError::Provider(format!(
+        Err(RustudioError::Provider(format!(
             "{} does not implement image submission",
             self.id()
         )))
@@ -227,7 +227,7 @@ pub trait ImageAdapter: Send + Sync {
         _task: &PendingImageSubmission,
         _config: &ImageAdapterConfig,
     ) -> Result<ImagePollResult> {
-        Err(AQBotError::Provider(format!(
+        Err(RustudioError::Provider(format!(
             "{} does not support polling",
             self.id()
         )))

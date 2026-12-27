@@ -32,12 +32,12 @@ const report: PreviousCrashReport = {
   id: 'crash-1',
   crashed_at: '2026-07-26T01:44:11Z',
   app_version: '0.0.103',
-  bundle_id: 'top.aqbot.desktop.dev',
+  bundle_id: 'top.rustudio.desktop.dev',
   signal: 'SIGTRAP',
   reason: 'Trace/BPT trap: 5',
   summary: 'Must only be used from the main thread\n-[NSPanel setFloatingPanel:]',
-  log_path: '/Users/test/.aqbot/logs/aqbot.log',
-  system_report_path: '/Users/test/Library/Logs/DiagnosticReports/AQBot.ips',
+  log_path: '/Users/test/.rustudio/logs/rustudio.log',
+  system_report_path: '/Users/test/Library/Logs/DiagnosticReports/Rustudio.ips',
 };
 
 function renderModal() {
@@ -119,7 +119,7 @@ describe('CrashRecoveryModal', () => {
 
     expect(await screen.findByText('crashRecovery.loadFailed')).toBeInTheDocument();
     expect(consoleError).toHaveBeenCalledWith(
-      'Could not load previous AQBot crash report:',
+      'Could not load previous Rustudio crash report:',
       expect.any(Error),
     );
     consoleError.mockRestore();

@@ -171,7 +171,7 @@ export function ConversationTabBar() {
   }, [message, setConversationTabPinned]);
 
   const handleNewConversation = useCallback(() => {
-    window.dispatchEvent(new CustomEvent('aqbot:new-conversation'));
+    window.dispatchEvent(new CustomEvent('rustudio:new-conversation'));
   }, []);
 
   const newConversationLabel = t('titlebar.newConversation');

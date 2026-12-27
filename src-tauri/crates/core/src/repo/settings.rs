@@ -2,7 +2,7 @@ use sea_orm::*;
 use sea_query::OnConflict;
 
 use crate::entity::settings;
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::types::{AppSettings, MAX_COMPRESSION_KEEP_LAST_N};
 
 pub async fn get_settings(db: &DatabaseConnection) -> Result<AppSettings> {
@@ -17,7 +17,7 @@ pub async fn get_settings(db: &DatabaseConnection) -> Result<AppSettings> {
 
     let mut settings: AppSettings = serde_json::from_value(serde_json::Value::Object(map))
         .map_err(|error| {
-            AQBotError::Validation(format!("Invalid stored application settings: {error}"))
+            RustudioError::Validation(format!("Invalid stored application settings: {error}"))
         })?;
     // Stored prompts that still equal an older default follow the current one.
     settings.selection_toolbar.upgrade_legacy_defaults();
@@ -27,21 +27,21 @@ pub async fn get_settings(db: &DatabaseConnection) -> Result<AppSettings> {
 pub async fn save_settings(db: &DatabaseConnection, settings: &AppSettings) -> Result<()> {
     let model_test_prompt =
         crate::types::normalize_model_test_prompt(settings.model_test_prompt.as_deref())
-            .map_err(AQBotError::Validation)?;
+            .map_err(RustudioError::Validation)?;
     if settings
         .default_compression_keep_last_n
         .is_some_and(|value| value > MAX_COMPRESSION_KEEP_LAST_N)
     {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "default_compression_keep_last_n must be between 0 and {MAX_COMPRESSION_KEEP_LAST_N}"
         )));
     }
 
     let value = serde_json::to_value(settings).map_err(|error| {
-        AQBotError::Validation(format!("Failed to serialize application settings: {error}"))
+        RustudioError::Validation(format!("Failed to serialize application settings: {error}"))
     })?;
     let serde_json::Value::Object(mut map) = value else {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Application settings must serialize to an object".to_string(),
         ));
     };
@@ -80,8 +80,8 @@ pub async fn save_settings(db: &DatabaseConnection, settings: &AppSettings) -> R
     })
     .await
     .map_err(|e| match e {
-        sea_orm::TransactionError::Connection(db_err) => AQBotError::from(db_err),
-        sea_orm::TransactionError::Transaction(db_err) => AQBotError::from(db_err),
+        sea_orm::TransactionError::Connection(db_err) => RustudioError::from(db_err),
+        sea_orm::TransactionError::Transaction(db_err) => RustudioError::from(db_err),
     })?;
     Ok(())
 }

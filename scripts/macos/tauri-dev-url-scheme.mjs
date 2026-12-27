@@ -1,20 +1,20 @@
 import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
-export const INSTALLED_APP_PATH = "/Applications/AQBot.app";
-export const INSTALLED_BUNDLE_IDENTIFIER = "top.aqbot.desktop";
+export const INSTALLED_APP_PATH = "/Applications/Rustudio.app";
+export const INSTALLED_BUNDLE_IDENTIFIER = "top.rustudio.desktop";
 
 export function defaultHandlerSwiftProgram() {
   return `
 import Foundation
 import CoreServices
 
-guard let scheme = ProcessInfo.processInfo.environment["AQBOT_URL_SCHEME"], !scheme.isEmpty else {
-  fputs("AQBOT_URL_SCHEME is missing\\n", stderr)
+guard let scheme = ProcessInfo.processInfo.environment["RUSTUDIO_URL_SCHEME"], !scheme.isEmpty else {
+  fputs("RUSTUDIO_URL_SCHEME is missing\\n", stderr)
   exit(1)
 }
-guard let bundleId = ProcessInfo.processInfo.environment["AQBOT_HANDLER_BUNDLE_ID"], !bundleId.isEmpty else {
-  fputs("AQBOT_HANDLER_BUNDLE_ID is missing\\n", stderr)
+guard let bundleId = ProcessInfo.processInfo.environment["RUSTUDIO_HANDLER_BUNDLE_ID"], !bundleId.isEmpty else {
+  fputs("RUSTUDIO_HANDLER_BUNDLE_ID is missing\\n", stderr)
   exit(1)
 }
 
@@ -28,8 +28,8 @@ if status != noErr {
 
 export function defaultHandlerSwiftEnv(scheme, bundleId) {
   return {
-    AQBOT_URL_SCHEME: scheme,
-    AQBOT_HANDLER_BUNDLE_ID: bundleId,
+    RUSTUDIO_URL_SCHEME: scheme,
+    RUSTUDIO_HANDLER_BUNDLE_ID: bundleId,
   };
 }
 

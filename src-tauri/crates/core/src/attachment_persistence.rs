@@ -2,7 +2,7 @@ use base64::Engine;
 use sea_orm::{ActiveModelTrait, ConnectionTrait, DatabaseConnection, Set, TransactionTrait};
 
 use crate::entity::stored_files;
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::file_store::FileStore;
 use crate::types::{Attachment, AttachmentInput};
 use crate::utils::gen_id;
@@ -15,20 +15,20 @@ fn decode_inputs(inputs: &[AttachmentInput]) -> Result<Vec<Vec<u8>>> {
             if crate::inline_media::contains_inline_image_data(&input.file_name)
                 || crate::inline_media::contains_inline_image_data(&input.file_type)
             {
-                return Err(AQBotError::Validation(format!(
+                return Err(RustudioError::Validation(format!(
                     "Attachment {index} metadata contains inline image data"
                 )));
             }
             let bytes = base64::engine::general_purpose::STANDARD
                 .decode(&input.data)
                 .map_err(|error| {
-                    AQBotError::Validation(format!(
+                    RustudioError::Validation(format!(
                         "Invalid attachment base64 for {}: {error}",
                         input.file_name
                     ))
                 })?;
             if bytes.len() as u64 != input.file_size {
-                return Err(AQBotError::Validation(format!(
+                return Err(RustudioError::Validation(format!(
                     "Attachment size mismatch for {}: declared {}, decoded {}",
                     input.file_name,
                     input.file_size,
@@ -115,14 +115,14 @@ pub(crate) async fn cleanup_created_paths(
 }
 
 fn persistence_failure(
-    primary: AQBotError,
+    primary: RustudioError,
     rollback: Option<sea_orm::DbErr>,
     cleanup: Vec<String>,
-) -> AQBotError {
+) -> RustudioError {
     if rollback.is_none() && cleanup.is_empty() {
         return primary;
     }
-    AQBotError::Validation(format!(
+    RustudioError::Validation(format!(
         "{primary}; rollback error: {}; cleanup errors: {}",
         rollback
             .map(|error| error.to_string())
@@ -167,7 +167,7 @@ pub(crate) async fn persist_attachments_with_store(
     Ok(attachments)
 }
 
-/// Persist a complete attachment batch under the active AQBot documents root.
+/// Persist a complete attachment batch under the active Rustudio documents root.
 pub async fn persist_attachments(
     db: &DatabaseConnection,
     conversation_id: Option<&str>,

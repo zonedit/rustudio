@@ -27,7 +27,7 @@ interface ConversationSettingsModalProps {
   onClose: () => void;
 }
 
-const LEGACY_CONTEXT_LIMIT_KEY = (id: string) => `aqbot_context_limit_${id}`;
+const LEGACY_CONTEXT_LIMIT_KEY = (id: string) => `rustudio_context_limit_${id}`;
 /** Values ≥ this mean unlimited (matches backend CONTEXT_MESSAGE_LIMIT_UNLIMITED). */
 const CONTEXT_LIMIT_UNLIMITED = 50;
 const CONTEXT_LIMIT_CUSTOM_MAX = CONTEXT_LIMIT_UNLIMITED - 1;

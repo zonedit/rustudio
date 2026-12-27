@@ -1,4 +1,4 @@
-use aqbot_core::types::{
+use rustudio_core::types::{
     ChatContent, ChatMessage, ChatRequest, SelectionToolbarDisplayMode, SelectionToolbarPlacement,
 };
 use serde::{Deserialize, Serialize};

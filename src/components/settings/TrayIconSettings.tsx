@@ -88,7 +88,7 @@ export function TrayIconSettings({ monochrome }: { monochrome: boolean }) {
       if (acceptStatus(value)) setStatus(value);
     };
     const requestRevision = revision;
-    const subscription = listen<TrayIconStatus>('aqbot:tray-icon-changed', ({ payload }) => receive(payload));
+    const subscription = listen<TrayIconStatus>('rustudio:tray-icon-changed', ({ payload }) => receive(payload));
     void subscription.then(async () => {
       const value = await invoke<TrayIconStatus>('get_tray_icon_status');
       if (revision === requestRevision) receive(value);

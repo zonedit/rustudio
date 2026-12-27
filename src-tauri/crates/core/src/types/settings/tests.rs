@@ -1080,7 +1080,7 @@ fn agent_workspace_settings_default_and_roundtrip() {
     );
 
     let settings: AppSettings = serde_json::from_value(json!({
-        "agent_workspace_root": "/tmp/aqbot-agents",
+        "agent_workspace_root": "/tmp/rustudio-agents",
         "agent_workspace_name_strategy": "created_datetime",
         "agent_workspace_datetime_format": "YYYY-MM-DD-HH:mm:ss"
     }))
@@ -1088,7 +1088,7 @@ fn agent_workspace_settings_default_and_roundtrip() {
 
     assert_eq!(
         settings.agent_workspace_root.as_deref(),
-        Some("/tmp/aqbot-agents")
+        Some("/tmp/rustudio-agents")
     );
     assert_eq!(settings.agent_workspace_name_strategy, "created_datetime");
     assert_eq!(

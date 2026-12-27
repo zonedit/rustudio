@@ -1,4 +1,4 @@
-use aqbot_providers::image_adapters::{
+use rustudio_providers::image_adapters::{
     build_request_body, GenericImageMapping, ImageAdapterConfig, ImageAdapterRequest,
     ImageOperation,
 };
@@ -112,7 +112,7 @@ fn generic_json_rejects_invalid_structured_field_paths() {
 fn generic_json_only_maps_explicit_mask_fields() {
     let mut mask_request = request();
     mask_request.operation = ImageOperation::MaskEdit;
-    mask_request.mask = Some(aqbot_providers::openai_images::ImageUpload {
+    mask_request.mask = Some(rustudio_providers::openai_images::ImageUpload {
         bytes: vec![1, 2, 3],
         file_name: "mask.png".into(),
         mime_type: "image/png".into(),
@@ -179,8 +179,8 @@ fn grok_image_alias_uses_full_xai_generation_payload() {
     assert_eq!(body["n"], 2);
 }
 
-fn upload(name: &str) -> aqbot_providers::openai_images::ImageUpload {
-    aqbot_providers::openai_images::ImageUpload {
+fn upload(name: &str) -> rustudio_providers::openai_images::ImageUpload {
+    rustudio_providers::openai_images::ImageUpload {
         bytes: vec![1, 2, 3],
         file_name: name.into(),
         mime_type: "image/png".into(),

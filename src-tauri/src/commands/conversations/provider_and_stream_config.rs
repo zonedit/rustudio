@@ -54,7 +54,7 @@ async fn resolve_command_provider_id(
     db: &DatabaseConnection,
     provider_id: &str,
 ) -> Result<String, String> {
-    aqbot_core::repo::provider::resolve_provider_id(db, provider_id)
+    rustudio_core::repo::provider::resolve_provider_id(db, provider_id)
         .await
         .map_err(|e| e.to_string())
 }
@@ -64,9 +64,9 @@ async fn get_optional_model(
     provider_id: &str,
     model_id: &str,
 ) -> Result<Option<Model>, String> {
-    match aqbot_core::repo::provider::get_model(db, provider_id, model_id).await {
+    match rustudio_core::repo::provider::get_model(db, provider_id, model_id).await {
         Ok(model) => Ok(Some(model)),
-        Err(aqbot_core::error::AQBotError::NotFound(_)) => Ok(None),
+        Err(rustudio_core::error::RustudioError::NotFound(_)) => Ok(None),
         Err(error) => Err(format!(
             "Failed to load model metadata for {provider_id}/{model_id}: {error}"
         )),
@@ -147,7 +147,7 @@ async fn load_mcp_tools_for_model(
     let mut all_tools = Vec::new();
     for server_id in &mcp_ids {
         if let Ok(descriptors) =
-            aqbot_core::repo::mcp_server::list_tools_for_server(db, server_id).await
+            rustudio_core::repo::mcp_server::list_tools_for_server(db, server_id).await
         {
             for td in descriptors {
                 let parameters: Option<serde_json::Value> = td
@@ -174,7 +174,7 @@ async fn load_mcp_tools_for_model(
 
 fn merge_memory_tool(
     mcp_tools: Option<Vec<ChatTool>>,
-    prepared: &aqbot_core::context_engine::PreparedTurn,
+    prepared: &rustudio_core::context_engine::PreparedTurn,
 ) -> Option<Vec<ChatTool>> {
     match &prepared.memory_tool {
         None => mcp_tools,
@@ -188,7 +188,7 @@ fn merge_memory_tool(
 
 fn push_l1_system_message(
     chat_messages: &mut Vec<ChatMessage>,
-    prepared: &aqbot_core::context_engine::PreparedTurn,
+    prepared: &rustudio_core::context_engine::PreparedTurn,
 ) {
     if let Some(text) = &prepared.l1_system_message {
         chat_messages.push(ChatMessage {
@@ -206,12 +206,12 @@ async fn prepare_chat_turn(
     kb_ids: Option<Vec<String>>,
     mem_ids: Option<Vec<String>>,
     model: Option<&Model>,
-) -> Result<aqbot_core::context_engine::PreparedTurn, String> {
+) -> Result<rustudio_core::context_engine::PreparedTurn, String> {
     let kb = kb_ids.unwrap_or_default();
     let mem = mem_ids.unwrap_or_default();
-    aqbot_core::context_engine::prepare_turn(
+    rustudio_core::context_engine::prepare_turn(
         db,
-        aqbot_core::context_engine::PrepareTurnRequest {
+        rustudio_core::context_engine::PrepareTurnRequest {
             enabled_knowledge_base_ids: &kb,
             enabled_memory_namespace_ids: &mem,
             inject_l1: true,
@@ -236,7 +236,7 @@ async fn resolve_system_prompt(
 
     // 2. Category-level system prompt (middle priority)
     if let Some(ref cat_id) = conversation.category_id {
-        let categories = aqbot_core::repo::conversation_category::list_conversation_categories(db)
+        let categories = rustudio_core::repo::conversation_category::list_conversation_categories(db)
             .await
             .map_err(|error| format!("Failed to load conversation categories: {error}"))?;
         if let Some(cat) = categories.iter().find(|c| &c.id == cat_id) {
@@ -249,7 +249,7 @@ async fn resolve_system_prompt(
     }
 
     // 3. Global default system prompt (lowest priority)
-    let settings = aqbot_core::repo::settings::get_settings(db)
+    let settings = rustudio_core::repo::settings::get_settings(db)
         .await
         .map_err(|error| format!("Failed to load app settings: {error}"))?;
     Ok(settings.default_system_prompt.filter(|s| !s.is_empty()))
@@ -372,7 +372,7 @@ pub(crate) fn build_stream_terminal_event(
     outcome: ChatStreamTerminalOutcome,
     error: Option<String>,
 ) -> ChatStreamTerminalEvent {
-    let safe = aqbot_core::inline_media::filter_complete_inline_data;
+    let safe = rustudio_core::inline_media::filter_complete_inline_data;
     ChatStreamTerminalEvent {
         conversation_id: safe(conversation_id),
         message_id: safe(message_id),
@@ -408,7 +408,7 @@ async fn persist_terminal_assistant_error(
     db: &sea_orm::DatabaseConnection,
     input: TerminalAssistantErrorPersistence<'_>,
 ) -> Result<(), String> {
-    let message = aqbot_core::repo::message::get_message(db, input.message_id)
+    let message = rustudio_core::repo::message::get_message(db, input.message_id)
         .await
         .map_err(|error| format!("Failed to load terminal assistant message: {error}"))?;
     if message.conversation_id != input.conversation_id || message.role != MessageRole::Assistant {
@@ -417,10 +417,10 @@ async fn persist_terminal_assistant_error(
         );
     }
 
-    aqbot_core::repo::message::mark_message_error(db, input.message_id, input.error)
+    rustudio_core::repo::message::mark_message_error(db, input.message_id, input.error)
         .await
         .map_err(|error| format!("Failed to persist terminal assistant error: {error}"))?;
-    aqbot_core::repo::conversation::increment_message_count(db, input.conversation_id)
+    rustudio_core::repo::conversation::increment_message_count(db, input.conversation_id)
         .await
         .map_err(|error| format!("Failed to persist assistant message count: {error}"))
 }
@@ -443,7 +443,7 @@ pub(crate) async fn persist_assistant_placeholder(
     db: &sea_orm::DatabaseConnection,
     input: AssistantPlaceholderPersistence<'_>,
 ) -> Result<(), String> {
-    use aqbot_core::entity::{conversations, messages};
+    use rustudio_core::entity::{conversations, messages};
     use sea_orm::sea_query::Expr;
 
     let transaction = db
@@ -496,7 +496,7 @@ pub(crate) async fn persist_assistant_placeholder(
             )
             .col_expr(
                 conversations::Column::UpdatedAt,
-                Expr::value(aqbot_core::utils::now_ts()),
+                Expr::value(rustudio_core::utils::now_ts()),
             )
             .exec(&transaction)
             .await
@@ -716,7 +716,7 @@ fn build_stream_error_event(
     kind: &str,
     timeout_secs: Option<u64>,
 ) -> ChatStreamErrorEvent {
-    let safe = aqbot_core::inline_media::filter_complete_inline_data;
+    let safe = rustudio_core::inline_media::filter_complete_inline_data;
     ChatStreamErrorEvent {
         conversation_id: safe(conversation_id),
         message_id: safe(message_id),
@@ -791,7 +791,7 @@ fn build_stream_done_event(
     provider_id: &str,
     usage: Option<TokenUsage>,
 ) -> ChatStreamEvent {
-    let safe = aqbot_core::inline_media::filter_complete_inline_data;
+    let safe = rustudio_core::inline_media::filter_complete_inline_data;
     ChatStreamEvent {
         conversation_id: safe(conversation_id),
         message_id: safe(message_id),
@@ -836,7 +836,7 @@ fn pre_persist_stream_chunk(chunk: &ChatStreamChunk) -> Option<ChatStreamChunk> 
 }
 
 fn filter_inline_data_stream_event_content(
-    filter: &mut aqbot_core::inline_media::InlineDataStreamFilter,
+    filter: &mut rustudio_core::inline_media::InlineDataStreamFilter,
     content: &str,
     is_done: bool,
 ) -> String {
@@ -848,7 +848,7 @@ fn filter_inline_data_stream_event_content(
 }
 
 fn filter_complete_inline_data_event_text(content: &str) -> String {
-    let mut filter = aqbot_core::inline_media::InlineDataStreamFilter::default();
+    let mut filter = rustudio_core::inline_media::InlineDataStreamFilter::default();
     filter_inline_data_stream_event_content(&mut filter, content, true)
 }
 
@@ -870,7 +870,7 @@ fn filter_tool_calls_for_event(tool_calls: Option<&[ToolCall]>) -> Option<Vec<To
     })
 }
 
-const STREAM_ERROR_CONTENT_MARKER: &str = "<!-- aqbot-stream-error -->";
+const STREAM_ERROR_CONTENT_MARKER: &str = "<!-- rustudio-stream-error -->";
 
 pub(crate) fn append_stream_error_to_content(content: &str, error: &str) -> String {
     let trimmed_content = content.trim_end();
@@ -944,7 +944,7 @@ fn estimate_tool_schema_tokens(tools: Option<&[ChatTool]>) -> Result<usize, Stri
     let serialized = serde_json::to_string(tools).map_err(|error| {
         format!("Failed to serialize tool schemas for context budgeting: {error}")
     })?;
-    Ok(aqbot_core::token_counter::estimate_tokens(&serialized))
+    Ok(rustudio_core::token_counter::estimate_tokens(&serialized))
 }
 
 fn model_extra_body_from_overrides(

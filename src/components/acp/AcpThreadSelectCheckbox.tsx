@@ -16,7 +16,7 @@ export function AcpThreadSelectCheckbox({
 }) {
   return (
     <span
-      className="aqbot-acp-thread-select"
+      className="rustudio-acp-thread-select"
       onClick={stopRowToggle}
       onMouseDown={stopRowToggle}
       onPointerDown={stopRowToggle}

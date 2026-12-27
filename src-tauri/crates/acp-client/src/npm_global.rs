@@ -2,7 +2,7 @@
 //!
 //! `npm i -g pi-acp` (or `bun add -g`) puts a launcher next to the package
 //! manager's global `node_modules`. When the Registry entry's package is found
-//! there, AQBot starts that launcher instead of asking to install the pinned
+//! there, Rustudio starts that launcher instead of asking to install the pinned
 //! version through npx. Like a local Grok CLI, the installed version is the
 //! user's choice and is not compared with the Registry pin.
 
@@ -10,7 +10,7 @@ use crate::registry::{
     exact_npm_package_spec, read_json_file, select_npm_bin, NpxDist, ResolvedLaunch,
     GROK_NPM_MARKER,
 };
-use aqbot_process::command_path::find_executable;
+use rustudio_process::command_path::find_executable;
 use std::path::{Path, PathBuf};
 
 /// Global package directories that own the launchers in `bin_dir`:

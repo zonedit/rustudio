@@ -55,7 +55,7 @@ def download_markdown(m: Messages, release: Release, url: str) -> str:
 
 
 def home_markdown(m: Messages, readme: ReadmeContent, faq_items: list[dict], release: Release, url: str) -> str:
-    out = [f"# AQBot — {m.t('meta.site_tagline')}", "", f"> {readme.intro}", "", m.t("hero.lede"), "", f"Source: {url}", ""]
+    out = [f"# Rustudio — {m.t('meta.site_tagline')}", "", f"> {readme.intro}", "", m.t("hero.lede"), "", f"Source: {url}", ""]
     out += [f"## {m.t('home.capabilities_title')}", ""]
     for key in ("chat", "agent", "tools", "knowledge", "gateway", "data"):
         out.append(f"- **{m.t(f'home.cap_{key}_title')}**: {m.t(f'home.cap_{key}_body')}")

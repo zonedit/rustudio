@@ -1,15 +1,15 @@
 use crate::AppState;
-use aqbot_agent::permission::{
+use rustudio_agent::permission::{
     allows_persistent_approval, classify_tool_risk, decide_permission, PermissionAction,
 };
-use aqbot_agent::security::check_path_safety_with_runtime;
-use aqbot_core::inline_media::{InlineDataStreamCapture, InlineDataStreamFilter};
-use aqbot_core::repo::{agent_session, conversation, message, provider, tool_execution};
-use aqbot_core::types::{
+use rustudio_agent::security::check_path_safety_with_runtime;
+use rustudio_core::inline_media::{InlineDataStreamCapture, InlineDataStreamFilter};
+use rustudio_core::repo::{agent_session, conversation, message, provider, tool_execution};
+use rustudio_core::types::{
     resolve_agent_allowed_tools, should_inject_skills_summary, AgentSession, AppSettings,
     AttachmentInput, MessageRole, ProviderProxyConfig, ProviderType, AGENT_HIDDEN_SDK_TOOLS,
 };
-use aqbot_providers::{resolve_base_url_for_type, ProviderAdapter, ProviderRequestContext};
+use rustudio_providers::{resolve_base_url_for_type, ProviderAdapter, ProviderRequestContext};
 use open_agent_sdk::{
     Agent, AgentOptions, CanUseToolFn, ContentBlock, PermissionDecision, SDKMessage, Usage,
 };
@@ -52,12 +52,12 @@ fn agent_workspace_root(settings: &AppSettings) -> PathBuf {
         .map(str::trim)
         .filter(|path| !path.is_empty())
         .map(PathBuf::from)
-        .unwrap_or_else(|| crate::paths::aqbot_home().join("workspace"))
+        .unwrap_or_else(|| crate::paths::rustudio_home().join("workspace"))
 }
 
 #[cfg(test)]
 fn agent_workspace_dir_name(
-    conv: &aqbot_core::types::Conversation,
+    conv: &rustudio_core::types::Conversation,
     settings: &AppSettings,
 ) -> String {
     agent_workspace_dir_name_for(&conv.id, conv.created_at, settings)
@@ -161,7 +161,7 @@ fn truncate_workspace_name(value: &str, max_len: usize) -> String {
 
 fn resolve_agent_workspace_dir(
     settings: &AppSettings,
-    conv: &aqbot_core::types::Conversation,
+    conv: &rustudio_core::types::Conversation,
 ) -> PathBuf {
     resolve_agent_workspace_dir_for(settings, &conv.id, conv.created_at)
 }
@@ -194,7 +194,7 @@ pub(crate) fn resolve_agent_workspace_dir_for(
 
     root.join(append_workspace_suffix(
         &base_name,
-        &aqbot_core::utils::gen_id()
+        &rustudio_core::utils::gen_id()
             .chars()
             .take(8)
             .collect::<String>(),
@@ -408,7 +408,7 @@ fn append_captured_agent_text(
     capture: &mut InlineDataStreamCapture,
     target: &mut String,
     text: &str,
-) -> aqbot_core::error::Result<()> {
+) -> rustudio_core::error::Result<()> {
     let delta = capture.push(text)?;
     target.push_str(&delta.content);
     Ok(())
@@ -648,24 +648,24 @@ fn provider_type_to_registry_key(pt: &ProviderType) -> &'static str {
 /// with the registry returning `&dyn ProviderAdapter`).
 fn create_adapter_arc(pt: &ProviderType) -> Result<Arc<dyn ProviderAdapter>, String> {
     match pt {
-        ProviderType::OpenAI => Ok(Arc::new(aqbot_providers::openai::OpenAIAdapter::new())),
+        ProviderType::OpenAI => Ok(Arc::new(rustudio_providers::openai::OpenAIAdapter::new())),
         ProviderType::Custom => Ok(Arc::new(
-            aqbot_providers::custom_openai::CustomOpenAIAdapter::new(),
+            rustudio_providers::custom_openai::CustomOpenAIAdapter::new(),
         )),
-        ProviderType::DeepSeek => Ok(Arc::new(aqbot_providers::deepseek::DeepSeekAdapter::new())),
-        ProviderType::XAI => Ok(Arc::new(aqbot_providers::xai::XAIAdapter::new())),
-        ProviderType::GLM => Ok(Arc::new(aqbot_providers::glm::GLMAdapter::new())),
+        ProviderType::DeepSeek => Ok(Arc::new(rustudio_providers::deepseek::DeepSeekAdapter::new())),
+        ProviderType::XAI => Ok(Arc::new(rustudio_providers::xai::XAIAdapter::new())),
+        ProviderType::GLM => Ok(Arc::new(rustudio_providers::glm::GLMAdapter::new())),
         ProviderType::SiliconFlow => Ok(Arc::new(
-            aqbot_providers::siliconflow::SiliconFlowAdapter::new(),
+            rustudio_providers::siliconflow::SiliconFlowAdapter::new(),
         )),
         ProviderType::Anthropic => {
-            Ok(Arc::new(aqbot_providers::anthropic::AnthropicAdapter::new()))
+            Ok(Arc::new(rustudio_providers::anthropic::AnthropicAdapter::new()))
         }
-        ProviderType::Gemini => Ok(Arc::new(aqbot_providers::gemini::GeminiAdapter::new())),
+        ProviderType::Gemini => Ok(Arc::new(rustudio_providers::gemini::GeminiAdapter::new())),
         ProviderType::OpenAIResponses => Ok(Arc::new(
-            aqbot_providers::openai_responses::OpenAIResponsesAdapter::new(),
+            rustudio_providers::openai_responses::OpenAIResponsesAdapter::new(),
         )),
-        ProviderType::Bedrock => Ok(Arc::new(aqbot_providers::bedrock::BedrockAdapter::new())),
+        ProviderType::Bedrock => Ok(Arc::new(rustudio_providers::bedrock::BedrockAdapter::new())),
         ProviderType::Jina | ProviderType::Cohere | ProviderType::Voyage => {
             Err("Rerank-only providers cannot be used as agent chat providers".to_string())
         }
@@ -727,7 +727,7 @@ async fn resolve_agent_provider_id(
 }
 
 fn ensure_agent_prompt_safe_for_persistence(prompt: &str) -> Result<(), String> {
-    if aqbot_core::inline_media::contains_inline_image_data(prompt) {
+    if rustudio_core::inline_media::contains_inline_image_data(prompt) {
         return Err(
             "Agent prompt contains inline image data; attach the image as a file instead"
                 .to_string(),
@@ -784,7 +784,7 @@ pub async fn agent_query(
     let run_id = run_id
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty())
-        .unwrap_or_else(aqbot_core::utils::gen_id);
+        .unwrap_or_else(rustudio_core::utils::gen_id);
     let running_guard = state.conversation_runs.admit(
         &conversation_id,
         &run_id,
@@ -845,7 +845,7 @@ pub async fn agent_query(
         .collect();
     let mcp_display_names = Arc::new(mcp_display_names);
     let is_first_message = regen_user_message.is_none() && pre_conv.message_count <= 1;
-    let global_settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let global_settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|e| format!("Failed to load application settings: {e}"))?;
     let mut history = super::agent_history::load_history(session.sdk_context_json.as_deref())?;
@@ -937,7 +937,7 @@ pub async fn agent_query(
             } else {
                 let _ = app.emit(
                     "conversation-title-updated",
-                    aqbot_core::types::ConversationTitleUpdatedEvent {
+                    rustudio_core::types::ConversationTitleUpdatedEvent {
                         conversation_id: conversation_id.clone(),
                         title: fallback_title,
                     },
@@ -954,7 +954,7 @@ pub async fn agent_query(
     let key_row = provider::get_active_key(&state.sea_db, &real_provider_id)
         .await
         .map_err(|e| e.to_string())?;
-    let decrypted_key = aqbot_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
+    let decrypted_key = rustudio_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
         .map_err(|e| e.to_string())?;
     let resolved_model = provider::get_model(&state.sea_db, &real_provider_id, &model_id)
         .await
@@ -972,9 +972,9 @@ pub async fn agent_query(
         enabled_memory_namespace_ids,
         &pre_conv.enabled_memory_namespace_ids,
     );
-    let prepared_turn = aqbot_core::context_engine::prepare_turn(
+    let prepared_turn = rustudio_core::context_engine::prepare_turn(
         &state.sea_db,
-        aqbot_core::context_engine::PrepareTurnRequest {
+        rustudio_core::context_engine::PrepareTurnRequest {
             enabled_knowledge_base_ids: &kb_ids,
             enabled_memory_namespace_ids: &mem_ids,
             inject_l1: true,
@@ -1020,7 +1020,7 @@ pub async fn agent_query(
     {
         return Err(diagnostic.code.clone());
     }
-    let mut rag_result = aqbot_core::types::RagContextResult {
+    let mut rag_result = rustudio_core::types::RagContextResult {
         context_parts: Vec::new(),
         source_results: Vec::new(),
         errors: Vec::new(),
@@ -1085,7 +1085,7 @@ pub async fn agent_query(
         let workspace = session.cwd.clone().map(PathBuf::from);
         tokio::task::spawn_blocking(move || {
             super::agent_attachments::build_agent_prompt_with_attachments(
-                &aqbot_core::file_store::FileStore::new(),
+                &rustudio_core::file_store::FileStore::new(),
                 &prompt,
                 &attachments,
                 &settings,
@@ -1118,7 +1118,7 @@ pub async fn agent_query(
     let title_ctx = ctx.clone();
     let adapter = create_adapter_arc(&prov.provider_type)?;
     let provider_type_str = provider_type_to_registry_key(&prov.provider_type);
-    let bridge = aqbot_agent::bridge::AQBotProviderBridge::new(adapter, ctx, provider_type_str)
+    let bridge = rustudio_agent::bridge::RustudioProviderBridge::new(adapter, ctx, provider_type_str)
         .map_err(|e| e.to_string())?
         .with_model_param_overrides(model_param_overrides)
         .with_model_max_output_tokens(model_max_output_tokens)
@@ -1142,7 +1142,7 @@ pub async fn agent_query(
         global_settings.agent_allowed_tools_enabled,
         &global_settings.agent_allowed_tools,
     );
-    let disabled = aqbot_core::repo::skill::get_disabled_skills(&state.sea_db)
+    let disabled = rustudio_core::repo::skill::get_disabled_skills(&state.sea_db)
         .await
         .map_err(|e| e.to_string())?;
     let home = dirs::home_dir().unwrap_or_default();
@@ -1167,7 +1167,7 @@ pub async fn agent_query(
 
     // 8. Build permission callback (CanUseToolFn)
     let permission_mode =
-        aqbot_agent::permission::PermissionMode::from_str(&session.permission_mode);
+        rustudio_agent::permission::PermissionMode::from_str(&session.permission_mode);
     let cwd_for_check = session.cwd.clone().unwrap_or_default();
     let always_allowed_map = state.agent_always_allowed.clone();
     let conv_id_for_allowed = conversation_id.clone();
@@ -1208,13 +1208,13 @@ pub async fn agent_query(
                 .await
                 .ok()
                 .flatten()
-                .map(|s| aqbot_agent::permission::PermissionMode::from_str(&s.permission_mode))
+                .map(|s| rustudio_agent::permission::PermissionMode::from_str(&s.permission_mode))
                 .unwrap_or(permission_mode);
 
             // Skill runtime writes are denied even in FullAccess. Other path
             // checks stay skipped in FullAccess.
             let enforce_cwd = live_mode
-                != aqbot_agent::permission::PermissionMode::FullAccess
+                != rustudio_agent::permission::PermissionMode::FullAccess
                 && !cwd.is_empty();
             if skill_runtime.is_some() || enforce_cwd {
                 if let Some(deny) = check_path_safety_with_runtime(
@@ -1245,7 +1245,7 @@ pub async fn agent_query(
                 PermissionAction::RequireApproval => {
                     // Create oneshot channel
                     let (tx, rx) = tokio::sync::oneshot::channel();
-                    let perm_id = format!("perm_{}", aqbot_core::utils::gen_id());
+                    let perm_id = format!("perm_{}", rustudio_core::utils::gen_id());
 
                     // Store sender
                     permission_senders.lock().await.insert(perm_id.clone(), tx);
@@ -1268,10 +1268,10 @@ pub async fn agent_query(
 
                     // Emit permission request event
                     let risk_str = match risk {
-                        aqbot_agent::permission::RiskLevel::ReadOnly => "read_only",
-                        aqbot_agent::permission::RiskLevel::Write => "write",
-                        aqbot_agent::permission::RiskLevel::Mcp
-                        | aqbot_agent::permission::RiskLevel::Execute => "execute",
+                        rustudio_agent::permission::RiskLevel::ReadOnly => "read_only",
+                        rustudio_agent::permission::RiskLevel::Write => "write",
+                        rustudio_agent::permission::RiskLevel::Mcp
+                        | rustudio_agent::permission::RiskLevel::Execute => "execute",
                     };
                     let _ = app.emit(
                         "agent-permission-request",
@@ -1387,7 +1387,7 @@ pub async fn agent_query(
             let cancel_token = cancel_token_for_ask.clone();
             Box::pin(async move {
                 let (tx, rx) = tokio::sync::oneshot::channel();
-                let ask_id = format!("ask_{}", aqbot_core::utils::gen_id());
+                let ask_id = format!("ask_{}", rustudio_core::utils::gen_id());
 
                 ask_senders.lock().await.insert(ask_id.clone(), tx);
 
@@ -1425,7 +1425,7 @@ pub async fn agent_query(
     );
     if memory_tool_scope_bound {
         if let Some(allowed) = allowed_tools.as_mut() {
-            let name = aqbot_core::context_engine::MEMORY_TOOL_NAME.to_string();
+            let name = rustudio_core::context_engine::MEMORY_TOOL_NAME.to_string();
             if !allowed.iter().any(|item| item == &name) {
                 allowed.push(name);
             }
@@ -1560,7 +1560,7 @@ pub async fn agent_query(
                                         if !accumulated_text.is_empty() {
                                             append_captured!('agent_messages, "\n\n");
                                         }
-                                        append_captured!('agent_messages, "<think data-aqbot=\"1\">\n");
+                                        append_captured!('agent_messages, "<think data-rustudio=\"1\">\n");
                                         in_thinking_block = true;
                                     }
                                     append_captured!('agent_messages, thinking);
@@ -1703,7 +1703,7 @@ pub async fn agent_query(
                             let tag_id = exec_id.as_deref().unwrap_or(&safe_sdk_id);
                             let marker_name = escape_tool_call_attribute(&safe_name);
                             let marker = format!(
-                                "\n\n<tool-call data-aqbot=\"1\" id=\"{}\" name=\"{}\">{}</tool-call>\n\n",
+                                "\n\n<tool-call data-rustudio=\"1\" id=\"{}\" name=\"{}\">{}</tool-call>\n\n",
                                 tag_id, marker_name, summary
                             );
                             append_captured!('agent_messages, &marker);
@@ -1836,10 +1836,10 @@ pub async fn agent_query(
                     let (safe_tool_use_id, safe_tool_name) =
                         filter_agent_tool_identity(&tool_use_id, display_name);
                     let risk_str = match classify_tool_risk(&tool_name) {
-                        aqbot_agent::permission::RiskLevel::ReadOnly => "read_only",
-                        aqbot_agent::permission::RiskLevel::Write => "write",
-                        aqbot_agent::permission::RiskLevel::Mcp
-                        | aqbot_agent::permission::RiskLevel::Execute => "execute",
+                        rustudio_agent::permission::RiskLevel::ReadOnly => "read_only",
+                        rustudio_agent::permission::RiskLevel::Write => "write",
+                        rustudio_agent::permission::RiskLevel::Mcp
+                        | rustudio_agent::permission::RiskLevel::Execute => "execute",
                     };
                     // Emit agent-permission-request
                     let _ = app.emit(
@@ -1962,7 +1962,7 @@ pub async fn agent_query(
                         if !accumulated_text.is_empty() {
                             append_captured!('agent_messages, "\n\n");
                         }
-                        append_captured!('agent_messages, "<think data-aqbot=\"1\">\n");
+                        append_captured!('agent_messages, "<think data-rustudio=\"1\">\n");
                         in_thinking_block = true;
                     }
                     append_captured!('agent_messages, &thinking);
@@ -2132,7 +2132,7 @@ pub async fn agent_query(
             Vec::new()
         };
         if final_media_error.is_some() {
-            accumulated_text = aqbot_core::inline_media::replace_pending_inline_media_tokens(
+            accumulated_text = rustudio_core::inline_media::replace_pending_inline_media_tokens(
                 &accumulated_text,
                 "[图片接收失败]",
             );
@@ -2145,9 +2145,9 @@ pub async fn agent_query(
         // Update assistant message with final content (including <think> blocks)
         if terminal_sdk_error.is_none() && !final_content.is_empty() {
             if let Some(ref mid) = current_assistant_msg_id {
-                let file_store = aqbot_core::file_store::FileStore::new();
+                let file_store = rustudio_core::file_store::FileStore::new();
                 let media_result = if streamed_inline_images.is_empty() {
-                    aqbot_core::inline_media::materialize_message_inline_images(
+                    rustudio_core::inline_media::materialize_message_inline_images(
                         &db,
                         &file_store,
                         mid,
@@ -2155,7 +2155,7 @@ pub async fn agent_query(
                     )
                     .await
                 } else {
-                    aqbot_core::inline_media::materialize_streamed_inline_images(
+                    rustudio_core::inline_media::materialize_streamed_inline_images(
                         &db,
                         &file_store,
                         mid,
@@ -2192,9 +2192,9 @@ pub async fn agent_query(
                 {
                     Ok(assist_msg) => {
                         current_assistant_msg_id = Some(assist_msg.id.clone());
-                        let file_store = aqbot_core::file_store::FileStore::new();
+                        let file_store = rustudio_core::file_store::FileStore::new();
                         let media_result = if streamed_inline_images.is_empty() {
-                            aqbot_core::inline_media::materialize_message_inline_images(
+                            rustudio_core::inline_media::materialize_message_inline_images(
                                 &db,
                                 &file_store,
                                 &assist_msg.id,
@@ -2202,7 +2202,7 @@ pub async fn agent_query(
                             )
                             .await
                         } else {
-                            aqbot_core::inline_media::materialize_streamed_inline_images(
+                            rustudio_core::inline_media::materialize_streamed_inline_images(
                                 &db,
                                 &file_store,
                                 &assist_msg.id,
@@ -2250,7 +2250,7 @@ pub async fn agent_query(
         });
 
         let sdk_error = terminal_sdk_error.as_deref().or(final_media_error.as_deref());
-        let failed_content = aqbot_core::inline_media::replace_pending_inline_media_tokens(
+        let failed_content = rustudio_core::inline_media::replace_pending_inline_media_tokens(
             &final_content,
             "[图片接收失败]",
         );
@@ -2319,7 +2319,7 @@ pub async fn agent_query(
         {
             let _ = app.emit(
                 "conversation-title-generating",
-                aqbot_core::types::ConversationTitleGeneratingEvent {
+                rustudio_core::types::ConversationTitleGeneratingEvent {
                     conversation_id: conv_id.clone(),
                     generating: true,
                     error: None,
@@ -2346,7 +2346,7 @@ pub async fn agent_query(
                         tracing::error!("[agent] Failed to update AI title: {}", e);
                         let _ = app.emit(
                             "conversation-title-generating",
-                            aqbot_core::types::ConversationTitleGeneratingEvent {
+                            rustudio_core::types::ConversationTitleGeneratingEvent {
                                 conversation_id: conv_id.clone(),
                                 generating: false,
                                 error: Some(format!("Failed to save title: {}", e)),
@@ -2355,14 +2355,14 @@ pub async fn agent_query(
                     } else {
                         let _ = app.emit(
                             "conversation-title-updated",
-                            aqbot_core::types::ConversationTitleUpdatedEvent {
+                            rustudio_core::types::ConversationTitleUpdatedEvent {
                                 conversation_id: conv_id.clone(),
                                 title,
                             },
                         );
                         let _ = app.emit(
                             "conversation-title-generating",
-                            aqbot_core::types::ConversationTitleGeneratingEvent {
+                            rustudio_core::types::ConversationTitleGeneratingEvent {
                                 conversation_id: conv_id.clone(),
                                 generating: false,
                                 error: None,
@@ -2374,7 +2374,7 @@ pub async fn agent_query(
                     tracing::warn!("[agent] Auto title generation failed: {}", err);
                     let _ = app.emit(
                         "conversation-title-generating",
-                        aqbot_core::types::ConversationTitleGeneratingEvent {
+                        rustudio_core::types::ConversationTitleGeneratingEvent {
                             conversation_id: conv_id.clone(),
                             generating: false,
                             error: Some(err),
@@ -2555,11 +2555,11 @@ pub async fn agent_ensure_workspace(
     state: State<'_, AppState>,
     conversation_id: String,
 ) -> Result<String, String> {
-    let mut settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let mut settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|e| e.to_string())?;
     settings.agent_workspace_root =
-        aqbot_core::path_vars::decode_path_opt(&settings.agent_workspace_root);
+        rustudio_core::path_vars::decode_path_opt(&settings.agent_workspace_root);
 
     let conv = conversation::get_conversation(&state.sea_db, &conversation_id)
         .await
@@ -2695,8 +2695,8 @@ mod tests {
         );
     }
 
-    fn test_conversation(id: &str, created_at: i64) -> aqbot_core::types::Conversation {
-        aqbot_core::types::Conversation {
+    fn test_conversation(id: &str, created_at: i64) -> rustudio_core::types::Conversation {
+        rustudio_core::types::Conversation {
             id: id.to_string(),
             title: "Agent test".to_string(),
             model_id: "model".to_string(),
@@ -2722,7 +2722,7 @@ mod tests {
             compression_keep_last_n: None,
             multi_model_display_mode_override: None,
             multi_model_targets: Vec::new(),
-            multi_model_continuation_mode: aqbot_core::types::MultiModelContinuationMode::Selected,
+            multi_model_continuation_mode: rustudio_core::types::MultiModelContinuationMode::Selected,
             category_id: None,
             parent_conversation_id: None,
             sort_order: 0,
@@ -2735,7 +2735,7 @@ mod tests {
 
     #[tokio::test]
     async fn agent_provider_resolution_materializes_builtin_provider() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
 
         let real_id = resolve_agent_provider_id(&db, "builtin_deepseek")
             .await

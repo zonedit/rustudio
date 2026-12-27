@@ -5,7 +5,7 @@
 //! by `provider.sort_order`. Retriable upstream failures mark a candidate as
 //! cooled-down and try the next one.
 
-use aqbot_core::types::{model_matches_request_name, Model, ProviderConfig};
+use rustudio_core::types::{model_matches_request_name, Model, ProviderConfig};
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -184,7 +184,7 @@ pub fn request_name_provider_counts(providers: &[ProviderConfig]) -> HashMap<Str
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aqbot_core::types::{Model, ModelType, ProviderConfig, ProviderType};
+    use rustudio_core::types::{Model, ModelType, ProviderConfig, ProviderType};
 
     fn provider(id: &str, sort: i32, models: Vec<(&str, &[&str])>) -> ProviderConfig {
         ProviderConfig {

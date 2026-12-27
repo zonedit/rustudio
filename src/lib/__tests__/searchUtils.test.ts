@@ -58,7 +58,7 @@ describe('buildContextualSearchQuery', () => {
       makeMessage({
         id: 'user-1',
         role: 'user',
-        content: '帮我搜索 AQBot Desktop 0.0.76 Windows 下载地址。',
+        content: '帮我搜索 Rustudio Desktop 0.0.76 Windows 下载地址。',
       }),
       makeMessage({
         id: 'assistant-1',
@@ -67,7 +67,7 @@ describe('buildContextualSearchQuery', () => {
       }),
     ], '没事，给你权限了，你可以搜索和打开任何网页了');
 
-    expect(query).toContain('AQBot Desktop 0.0.76 Windows 下载地址');
+    expect(query).toContain('Rustudio Desktop 0.0.76 Windows 下载地址');
     expect(query).not.toContain('给你权限');
     expect(query).not.toContain('打开任何网页');
     expect(query).not.toContain('联网搜索才能确认');
@@ -89,8 +89,8 @@ describe('buildContextualSearchQuery', () => {
           content: 'ASSISTANT_SEARCH_CARD_SHOULD_NOT_APPEAR',
         },
       ]),
-      '<knowledge-retrieval status="done" data-aqbot="1">KB_SHOULD_NOT_APPEAR</knowledge-retrieval>',
-      '<memory-retrieval status="done" data-aqbot="1">MEMORY_SHOULD_NOT_APPEAR</memory-retrieval>',
+      '<knowledge-retrieval status="done" data-rustudio="1">KB_SHOULD_NOT_APPEAR</knowledge-retrieval>',
+      '<memory-retrieval status="done" data-rustudio="1">MEMORY_SHOULD_NOT_APPEAR</memory-retrieval>',
       '<think>THINK_SHOULD_NOT_APPEAR</think>',
       ':::mcp call\nMCP_SHOULD_NOT_APPEAR\n:::\n',
       '上一轮最终回答',
@@ -146,10 +146,10 @@ describe('buildSearchTag', () => {
   it('renders summarizing status and escapes summarized query attributes', () => {
     expect(buildSearchQueryTag('summarizing')).toContain('status="summarizing"');
 
-    const tag = buildSearchQueryTag('done', 'AQBot "Windows" <download>');
+    const tag = buildSearchQueryTag('done', 'Rustudio "Windows" <download>');
 
     expect(tag).toContain('status="done"');
-    expect(tag).toContain('query="AQBot &quot;Windows&quot; &lt;download&gt;"');
+    expect(tag).toContain('query="Rustudio &quot;Windows&quot; &lt;download&gt;"');
   });
 
   it('renders query summary failure details', () => {
@@ -164,17 +164,17 @@ describe('search content metadata', () => {
   it('stores and parses the summarized search query without changing displayed user content', () => {
     const content = formatSearchContent([
       {
-        title: 'AQBot Release',
-        url: 'https://example.com/aqbot',
+        title: 'Rustudio Release',
+        url: 'https://example.com/rustudio',
         content: 'download',
       },
     ], '原始问题', {
-      query: 'AQBot Desktop 下载',
+      query: 'Rustudio Desktop 下载',
     });
 
     const parsed = parseSearchContent(content);
 
-    expect(parsed.query).toBe('AQBot Desktop 下载');
+    expect(parsed.query).toBe('Rustudio Desktop 下载');
     expect(parsed.userContent).toBe('原始问题');
   });
 });

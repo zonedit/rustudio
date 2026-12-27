@@ -9,10 +9,10 @@ mod state;
 pub(crate) use state::process_startup_phase;
 pub use state::{install_process_startup_phase, StartupPhase, StartupPresentation};
 
-pub const ENABLE_DEVTOOLS_ENV: &str = "AQBOT_ENABLE_DEVTOOLS";
-pub const LINUX_ANY_THREAD_ENV: &str = "AQBOT_LINUX_ANY_THREAD";
-pub const LINUX_MINIMAL_PLUGINS_ENV: &str = "AQBOT_LINUX_MINIMAL_PLUGINS";
-const TEST_BUILD_ENV: &str = "AQBOT_TEST_BUILD";
+pub const ENABLE_DEVTOOLS_ENV: &str = "RUSTUDIO_ENABLE_DEVTOOLS";
+pub const LINUX_ANY_THREAD_ENV: &str = "RUSTUDIO_LINUX_ANY_THREAD";
+pub const LINUX_MINIMAL_PLUGINS_ENV: &str = "RUSTUDIO_LINUX_MINIMAL_PLUGINS";
+const TEST_BUILD_ENV: &str = "RUSTUDIO_TEST_BUILD";
 
 pub struct StartupWatchdog {
     stop: Arc<AtomicBool>,
@@ -34,7 +34,7 @@ impl Drop for StartupWatchdog {
         self.stop.store(true, Ordering::Relaxed);
         if let Some(handle) = self.handle.take() {
             if handle.join().is_err() {
-                tracing::error!("AQBot startup watchdog thread panicked");
+                tracing::error!("Rustudio startup watchdog thread panicked");
             }
         }
     }
@@ -43,7 +43,7 @@ impl Drop for StartupWatchdog {
 pub fn devtools_context_menu_enabled() -> bool {
     devtools_context_menu_enabled_from_values(
         env::var(ENABLE_DEVTOOLS_ENV).ok().as_deref(),
-        option_env!("AQBOT_TEST_BUILD"),
+        option_env!("RUSTUDIO_TEST_BUILD"),
         cfg!(debug_assertions),
     )
 }
@@ -60,12 +60,12 @@ pub fn linux_minimal_plugins_enabled() -> bool {
 
 pub fn log_startup_env_switches() {
     tracing::info!(
-        aqbot_enable_devtools = %env_value(ENABLE_DEVTOOLS_ENV),
-        aqbot_linux_any_thread = %env_value(LINUX_ANY_THREAD_ENV),
-        aqbot_linux_minimal_plugins = %env_value(LINUX_MINIMAL_PLUGINS_ENV),
-        aqbot_test_build_runtime = %env_value(TEST_BUILD_ENV),
-        aqbot_test_build = option_env!("AQBOT_TEST_BUILD").unwrap_or("<unset>"),
-        "AQBot startup diagnostic switches"
+        rustudio_enable_devtools = %env_value(ENABLE_DEVTOOLS_ENV),
+        rustudio_linux_any_thread = %env_value(LINUX_ANY_THREAD_ENV),
+        rustudio_linux_minimal_plugins = %env_value(LINUX_MINIMAL_PLUGINS_ENV),
+        rustudio_test_build_runtime = %env_value(TEST_BUILD_ENV),
+        rustudio_test_build = option_env!("RUSTUDIO_TEST_BUILD").unwrap_or("<unset>"),
+        "Rustudio startup diagnostic switches"
     );
 }
 
@@ -94,7 +94,7 @@ pub fn diagnostic_marker_plugin<R: tauri::Runtime>(
             }
             tracing::info!(
                 plugin_marker = marker_name,
-                "AQBot diagnostic plugin setup reached"
+                "Rustudio diagnostic plugin setup reached"
             );
             Ok(())
         })
@@ -113,7 +113,7 @@ fn start_watchdog(phase: StartupPhase, heartbeat: Duration, tick: Duration) -> S
     let handle = thread::spawn(move || {
         let started = Instant::now();
         let mut next_heartbeat = heartbeat;
-        tracing::info!("AQBot startup watchdog started");
+        tracing::info!("Rustudio startup watchdog started");
         while !thread_stop.load(Ordering::Relaxed) {
             thread::sleep(tick);
             if thread_stop.load(Ordering::Relaxed) {
@@ -143,7 +143,7 @@ fn start_watchdog(phase: StartupPhase, heartbeat: Duration, tick: Duration) -> S
                 elapsed_ms = snapshot.elapsed.as_millis() as u64,
                 phase_elapsed_ms = snapshot.phase_elapsed.as_millis() as u64,
                 startup_phase = %snapshot.phase,
-                "AQBot startup watchdog heartbeat"
+                "Rustudio startup watchdog heartbeat"
             );
             #[cfg(target_os = "linux")]
             tracing::warn!(
@@ -153,16 +153,16 @@ fn start_watchdog(phase: StartupPhase, heartbeat: Duration, tick: Duration) -> S
                 gdk_backend = %env_value("GDK_BACKEND"),
                 webkit_disable_dmabuf_renderer = %env_value("WEBKIT_DISABLE_DMABUF_RENDERER"),
                 webkit_disable_compositing_mode = %env_value("WEBKIT_DISABLE_COMPOSITING_MODE"),
-                aqbot_linux_auto_window = %env_value("AQBOT_LINUX_AUTO_WINDOW"),
-                aqbot_linux_any_thread = %env_value(LINUX_ANY_THREAD_ENV),
-                aqbot_linux_minimal_plugins = %env_value(LINUX_MINIMAL_PLUGINS_ENV),
-                "AQBot Linux startup environment"
+                rustudio_linux_auto_window = %env_value("RUSTUDIO_LINUX_AUTO_WINDOW"),
+                rustudio_linux_any_thread = %env_value(LINUX_ANY_THREAD_ENV),
+                rustudio_linux_minimal_plugins = %env_value(LINUX_MINIMAL_PLUGINS_ENV),
+                "Rustudio Linux startup environment"
             );
             next_heartbeat += heartbeat;
         }
         tracing::info!(
             elapsed_secs = started.elapsed().as_secs(),
-            "AQBot startup watchdog stopped"
+            "Rustudio startup watchdog stopped"
         );
     });
 

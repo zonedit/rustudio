@@ -10,7 +10,7 @@ const { Paragraph, Text } = Typography;
 
 export function formatCrashReport(report: PreviousCrashReport): string {
   return [
-    `AQBot ${report.app_version} (${report.bundle_id})`,
+    `Rustudio ${report.app_version} (${report.bundle_id})`,
     `Crash time: ${report.crashed_at}`,
     `Signal: ${report.signal ?? 'unknown'}`,
     `Reason: ${report.reason}`,
@@ -31,7 +31,7 @@ export function CrashRecoveryModal() {
     void invoke<PreviousCrashReport | null>('get_previous_crash_report')
       .then(setReport)
       .catch((error) => {
-        console.error('Could not load previous AQBot crash report:', error);
+        console.error('Could not load previous Rustudio crash report:', error);
         message.error(t('crashRecovery.loadFailed', { error: String(error) }));
       });
   }, [message, t]);
@@ -41,7 +41,7 @@ export function CrashRecoveryModal() {
       const { revealItemInDir } = await import('@tauri-apps/plugin-opener');
       await revealItemInDir(path);
     } catch (error) {
-      console.error('Could not reveal AQBot diagnostic file:', error);
+      console.error('Could not reveal Rustudio diagnostic file:', error);
       message.error(t('crashRecovery.revealFailed', { error: String(error) }));
     }
   }, [message, t]);
@@ -52,7 +52,7 @@ export function CrashRecoveryModal() {
       await navigator.clipboard.writeText(formatCrashReport(report));
       message.success(t('crashRecovery.copySuccess'));
     } catch (error) {
-      console.error('Could not copy AQBot crash report:', error);
+      console.error('Could not copy Rustudio crash report:', error);
       message.error(t('crashRecovery.copyFailed', { error: String(error) }));
     }
   }, [message, report, t]);
@@ -63,7 +63,7 @@ export function CrashRecoveryModal() {
       await invoke('acknowledge_previous_crash_report', { id: report.id });
       setReport(null);
     } catch (error) {
-      console.error('Could not acknowledge AQBot crash report:', error);
+      console.error('Could not acknowledge Rustudio crash report:', error);
       message.error(t('crashRecovery.acknowledgeFailed', { error: String(error) }));
     }
   }, [message, report, t]);

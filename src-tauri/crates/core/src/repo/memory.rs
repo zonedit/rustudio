@@ -2,7 +2,7 @@ use sea_orm::sea_query::Expr;
 use sea_orm::*;
 
 use crate::entity::{memory_items, memory_l1, memory_namespaces};
-use crate::error::{coded_error, AQBotError, Result};
+use crate::error::{coded_error, RustudioError, Result};
 use crate::types::{
     CreateMemoryItemInput, CreateMemoryNamespaceInput, MemoryItem, MemoryL1, MemoryNamespace,
     SaveMemoryL1Input, UpdateMemoryItemInput, UpdateMemoryNamespaceInput, MEMORY_ACTIVATION_AUTO,
@@ -78,7 +78,7 @@ pub async fn get_namespace(db: &DatabaseConnection, id: &str) -> Result<MemoryNa
     let model = memory_namespaces::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("MemoryNamespace {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("MemoryNamespace {}", id)))?;
 
     Ok(model_to_namespace(model))
 }
@@ -114,7 +114,7 @@ pub async fn delete_namespace(db: &DatabaseConnection, id: &str) -> Result<()> {
     let result = memory_namespaces::Entity::delete_by_id(id).exec(db).await?;
 
     if result.rows_affected == 0 {
-        return Err(AQBotError::NotFound(format!("MemoryNamespace {}", id)));
+        return Err(RustudioError::NotFound(format!("MemoryNamespace {}", id)));
     }
     Ok(())
 }
@@ -127,7 +127,7 @@ pub async fn update_namespace(
     let model = memory_namespaces::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("MemoryNamespace {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("MemoryNamespace {}", id)))?;
 
     let mut am: memory_namespaces::ActiveModel = model.clone().into();
     if let Some(name) = input.name {
@@ -219,7 +219,7 @@ pub async fn add_item(db: &DatabaseConnection, input: CreateMemoryItemInput) -> 
     let model = memory_items::Entity::find_by_id(&id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("MemoryItem {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("MemoryItem {}", id)))?;
 
     Ok(model_to_item(model))
 }
@@ -228,7 +228,7 @@ pub async fn delete_item(db: &DatabaseConnection, id: &str) -> Result<()> {
     let result = memory_items::Entity::delete_by_id(id).exec(db).await?;
 
     if result.rows_affected == 0 {
-        return Err(AQBotError::NotFound(format!("MemoryItem {}", id)));
+        return Err(RustudioError::NotFound(format!("MemoryItem {}", id)));
     }
     Ok(())
 }
@@ -241,7 +241,7 @@ pub async fn update_item(
     let model = memory_items::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("MemoryItem {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("MemoryItem {}", id)))?;
 
     let mut am: memory_items::ActiveModel = model.into();
     if let Some(title) = input.title {
@@ -258,7 +258,7 @@ pub async fn update_item(
     let updated = memory_items::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("MemoryItem {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("MemoryItem {}", id)))?;
 
     Ok(model_to_item(updated))
 }
@@ -272,7 +272,7 @@ pub async fn update_item_index_status(
     let model = memory_items::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("MemoryItem {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("MemoryItem {}", id)))?;
 
     let mut am: memory_items::ActiveModel = model.into();
     am.index_status = Set(status.to_string());

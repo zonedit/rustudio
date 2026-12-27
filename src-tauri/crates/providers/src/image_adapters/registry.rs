@@ -4,8 +4,8 @@ use super::{
     ImageAdapterRequest, ImagePollResult, ImageSubmission, PendingImageSubmission,
 };
 use crate::ProviderRequestContext;
-use aqbot_core::error::Result;
-use aqbot_core::types::ProviderType;
+use rustudio_core::error::Result;
+use rustudio_core::types::ProviderType;
 use async_trait::async_trait;
 use std::collections::HashMap;
 use std::sync::Arc;

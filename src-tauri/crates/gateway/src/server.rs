@@ -14,7 +14,7 @@ use axum_server::{tls_rustls::RustlsConfig, Handle};
 use sea_orm::DatabaseConnection;
 use tokio::task::JoinHandle;
 
-use aqbot_core::error::{AQBotError, Result};
+use rustudio_core::error::{RustudioError, Result};
 
 /// Shared state for Axum handlers (separate from Tauri AppState).
 #[derive(Clone)]
@@ -132,15 +132,15 @@ impl GatewayServer {
         // ── Bind HTTP listener ──────────────────────────────────────────
         let http_bind: SocketAddr = format!("{}:{}", config.listen_address, config.http_port)
             .parse()
-            .map_err(|e| AQBotError::Gateway(format!("Invalid HTTP bind address: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("Invalid HTTP bind address: {}", e)))?;
         let http_listener = std::net::TcpListener::bind(http_bind)
-            .map_err(|e| AQBotError::Gateway(format!("Failed to bind HTTP port: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("Failed to bind HTTP port: {}", e)))?;
         http_listener
             .set_nonblocking(true)
-            .map_err(|e| AQBotError::Gateway(format!("Failed to set nonblocking: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("Failed to set nonblocking: {}", e)))?;
         let http_actual_addr = http_listener
             .local_addr()
-            .map_err(|e| AQBotError::Gateway(format!("Failed to get HTTP local addr: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("Failed to get HTTP local addr: {}", e)))?;
 
         // ── Optionally bind HTTPS listener and load TLS config ──────────
         struct HttpsBinding {
@@ -154,22 +154,22 @@ impl GatewayServer {
                     format!("{}:{}", config.listen_address, ssl_cfg.ssl_port)
                         .parse()
                         .map_err(|e| {
-                            AQBotError::Gateway(format!("Invalid HTTPS bind address: {}", e))
+                            RustudioError::Gateway(format!("Invalid HTTPS bind address: {}", e))
                         })?;
                 let listener = std::net::TcpListener::bind(https_bind).map_err(|e| {
-                    AQBotError::Gateway(format!("Failed to bind HTTPS port: {}", e))
+                    RustudioError::Gateway(format!("Failed to bind HTTPS port: {}", e))
                 })?;
                 listener.set_nonblocking(true).map_err(|e| {
-                    AQBotError::Gateway(format!("Failed to set HTTPS nonblocking: {}", e))
+                    RustudioError::Gateway(format!("Failed to set HTTPS nonblocking: {}", e))
                 })?;
                 let addr = listener.local_addr().map_err(|e| {
-                    AQBotError::Gateway(format!("Failed to get HTTPS local addr: {}", e))
+                    RustudioError::Gateway(format!("Failed to get HTTPS local addr: {}", e))
                 })?;
                 let rustls =
                     RustlsConfig::from_pem_file(&ssl_cfg.tls.cert_path, &ssl_cfg.tls.key_path)
                         .await
                         .map_err(|e| {
-                            AQBotError::Gateway(format!("Failed to load TLS certificate: {}", e))
+                            RustudioError::Gateway(format!("Failed to load TLS certificate: {}", e))
                         })?;
                 Some(HttpsBinding {
                     listener,
@@ -273,7 +273,7 @@ impl GatewayServer {
             https_addr: https_actual_addr,
             force_ssl: config.force_ssl,
             running,
-            started_at: aqbot_core::utils::now_ts(),
+            started_at: rustudio_core::utils::now_ts(),
         })
     }
 

@@ -229,6 +229,7 @@ fn summarize_agent_spawn_error(raw: &str, command: &str) -> String {
     let trimmed = raw.trim();
     let lowercase = trimmed.to_ascii_lowercase();
     if lowercase.contains("os error 2")
+        || lowercase.contains("program not found")
         || lowercase.contains("no such file or directory")
         || lowercase.contains("cannot find the file specified")
     {
@@ -268,7 +269,7 @@ fn configured_agent_for_process(agent: &ConfiguredAgent) -> ConfiguredAgent {
         return configured;
     }
     // A bare command that is not on the cached PATH may have been installed
-    // after AQBot started; re-read the login-shell PATH once before spawning.
+    // after Rustudio started; re-read the login-shell PATH once before spawning.
     configured_agent_for_process_with_path(agent, &crate::command_resolve::refreshed_shell_path())
 }
 
@@ -408,7 +409,7 @@ fn spawn_process_anchor(
 
         let connect_result = agent_client_protocol::Client
             .builder()
-            .name("aqbot")
+            .name("rustudio")
             .on_close(async |_connection| {
                 Err(agent_client_protocol::util::internal_error(
                     "agent transport closed",
@@ -627,7 +628,7 @@ fn spawn_process_anchor(
                     let agent_for_discovery = agent_for_discovery.clone();
                     async move {
                         // Initialize once per process.
-                        let initialize = aqbot_initialize_request();
+                        let initialize = rustudio_initialize_request();
                         match connection.send_request(initialize).block_task().await {
                             Ok(response) => {
                                 if response.protocol_version != ProtocolVersion::V1 {

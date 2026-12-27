@@ -17,7 +17,7 @@ import { skillInspectTagFor } from '@/components/skills/SkillStatusTag';
 
 
 const INSTALL_TARGETS = [
-  { key: 'aqbot', label: '~/.aqbot/skills/', desc: 'AQBot' },
+  { key: 'rustudio', label: '~/.rustudio/skills/', desc: 'Rustudio' },
   { key: 'codex', label: '~/.codex/skills/', desc: 'Codex' },
   { key: 'claude', label: '~/.claude/skills/', desc: 'Claude' },
   { key: 'agents', label: '~/.agents/skills/', desc: 'Agents' },
@@ -29,7 +29,7 @@ type SourceFilter = 'all' | SkillInstallTarget;
 function SkillSourceIcon({ source, size = 16 }: { source: string; size?: number }) {
   const icon = (() => {
     switch (source) {
-      case 'aqbot':
+      case 'rustudio':
         return (
           <img
             src={appLogo}
@@ -96,7 +96,7 @@ const { Text, Paragraph } = Typography;
 
 
 const SOURCE_ICONS: Record<string, React.ReactNode> = {
-  aqbot: <SkillSourceIcon source="aqbot" size={14} />,
+  rustudio: <SkillSourceIcon source="rustudio" size={14} />,
   codex: <SkillSourceIcon source="codex" size={14} />,
   claude: <SkillSourceIcon source="claude" size={14} />,
   agents: <SkillSourceIcon source="agents" size={14} />,
@@ -511,7 +511,7 @@ export function SkillsPage() {
             placeholder={t('skills.installUrlPlaceholder')}
             value={installUrl}
             onChange={(e) => setInstallUrl(e.target.value)}
-            onPressEnter={() => handleInstallFromUrl('aqbot')}
+            onPressEnter={() => handleInstallFromUrl('rustudio')}
           />
           <Dropdown
             menu={{
@@ -549,7 +549,7 @@ export function SkillsPage() {
           onChange={(k) => setSourceFilter(k as SourceFilter)}
           items={[
             { key: 'all', label: <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{ALL_SOURCE_ICON}{t('skills.sourceAll')}</span> },
-            { key: 'aqbot', label: <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{SOURCE_ICONS.aqbot}AQBot</span> },
+            { key: 'rustudio', label: <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{SOURCE_ICONS.rustudio}Rustudio</span> },
             { key: 'codex', label: <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{SOURCE_ICONS.codex}Codex</span> },
             { key: 'claude', label: <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{SOURCE_ICONS.claude}Claude</span> },
             { key: 'agents', label: <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{SOURCE_ICONS.agents}Agents</span> },

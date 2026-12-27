@@ -1,7 +1,7 @@
 // ACP prompt input, event forwarding, and interaction commands.
 
 fn attachment_file_uri(
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     attachment: &Attachment,
 ) -> Result<String, String> {
     let path = file_store
@@ -31,7 +31,7 @@ fn build_prompt_input(
         text,
         inputs,
         persisted,
-        &aqbot_core::file_store::FileStore::new(),
+        &rustudio_core::file_store::FileStore::new(),
     )
 }
 
@@ -39,7 +39,7 @@ fn build_prompt_input_with_store(
     text: String,
     inputs: &[AttachmentInput],
     persisted: &[Attachment],
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
 ) -> Result<AcpPromptInput, String> {
     if inputs.len() != persisted.len() {
         return Err(format!(
@@ -52,11 +52,11 @@ fn build_prompt_input_with_store(
         .iter()
         .zip(persisted)
         .map(|(input, attachment)| {
-            let mime_type = aqbot_core::storage_paths::normalize_attachment_mime_type(
+            let mime_type = rustudio_core::storage_paths::normalize_attachment_mime_type(
                 &attachment.file_name,
                 &attachment.file_type,
             );
-            let is_image = aqbot_core::storage_paths::is_image_mime_type(&mime_type);
+            let is_image = rustudio_core::storage_paths::is_image_mime_type(&mime_type);
             Ok(AcpPromptAttachment {
                 file_name: attachment.file_name.clone(),
                 mime_type,
@@ -94,7 +94,7 @@ mod prompt_input_tests {
     #[test]
     fn prompt_input_uses_persisted_file_uris_and_keeps_base64_only_for_images() {
         let root = tempfile::tempdir().unwrap();
-        let store = aqbot_core::file_store::FileStore::with_root(root.path().to_path_buf());
+        let store = rustudio_core::file_store::FileStore::with_root(root.path().to_path_buf());
         let image_bytes = b"image";
         let file_bytes = b"document";
         let saved_image = store
@@ -215,7 +215,7 @@ pub async fn acp_prompt(
         .await
         .map_err(|error| error.to_string())?;
     if attachments.iter().any(|attachment| {
-        aqbot_core::storage_paths::is_image_attachment(&attachment.file_name, &attachment.file_type)
+        rustudio_core::storage_paths::is_image_attachment(&attachment.file_name, &attachment.file_type)
     }) && !snapshot.agent_capabilities.prompt_capabilities.image
     {
         return Err("ACP agent does not advertise image prompt capability".to_string());
@@ -354,7 +354,7 @@ pub async fn acp_prompt(
                             )
                         };
                         let marker_id = format!(
-                            "<acp-plan data-aqbot=\"1\" id=\"{}\"",
+                            "<acp-plan data-rustudio=\"1\" id=\"{}\"",
                             xml_attr_escape(request_id)
                         );
                         let should_emit_marker = {

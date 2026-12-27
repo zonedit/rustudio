@@ -1,4 +1,4 @@
-use aqbot_providers::image_adapters::{
+use rustudio_providers::image_adapters::{
     parse_response_payload, GenericImageMapping, ImageAdapterConfig, ParsedImageSource,
     ParsedResponsePayload,
 };

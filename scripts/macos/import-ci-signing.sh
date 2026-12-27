@@ -16,15 +16,15 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 intermediate_cer="${script_dir}/certs/DeveloperIDG2CA.cer"
 intermediate_sha1="5B45F61068B29FCC8FFFF1A7E99B78DA9E9C4635"
 
-signing_dir="${RUNNER_TEMP}/aqbot-macos-signing"
-keychain_path="${signing_dir}/aqbot-signing.keychain-db"
+signing_dir="${RUNNER_TEMP}/rustudio-macos-signing"
+keychain_path="${signing_dir}/rustudio-signing.keychain-db"
 certificate_p12="${signing_dir}/developer-id.p12"
 api_key_path="${signing_dir}/AuthKey.p8"
 keychain_password="$(openssl rand -hex 32)"
 
 {
-  echo "AQBOT_SIGNING_DIR=${signing_dir}"
-  echo "AQBOT_SIGNING_KEYCHAIN=${keychain_path}"
+  echo "RUSTUDIO_SIGNING_DIR=${signing_dir}"
+  echo "RUSTUDIO_SIGNING_KEYCHAIN=${keychain_path}"
 } >> "${GITHUB_ENV}"
 
 mkdir -p "${signing_dir}"

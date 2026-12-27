@@ -1,3 +1,4 @@
+import { translateZhCN } from '@/test/i18nTestTranslator';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -40,7 +41,7 @@ vi.mock('react-i18next', () => ({
       const template = labels[key]
         ?? (typeof fallbackOrOptions === 'string'
           ? fallbackOrOptions
-          : String(fallbackOrOptions?.defaultValue ?? key));
+          : String(fallbackOrOptions?.defaultValue ?? translateZhCN(key)));
       if (typeof fallbackOrOptions === 'string' || fallbackOrOptions == null) {
         return template;
       }

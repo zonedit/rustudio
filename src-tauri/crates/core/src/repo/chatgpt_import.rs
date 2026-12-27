@@ -7,7 +7,7 @@ use std::io::Read;
 use std::path::Path;
 
 use crate::entity::{conversations, import_jobs, messages};
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::repo::settings::get_settings;
 use crate::types::ContextStrategy;
 use crate::utils::{gen_id, now_ts};
@@ -277,19 +277,19 @@ fn parse_chatgpt_export(path: &Path) -> Result<Vec<ChatGptConversation>> {
         std::fs::read(path)?
     };
     let value = serde_json::from_slice::<Value>(&bytes)
-        .map_err(|e| AQBotError::Validation(format!("Invalid ChatGPT conversations.json: {e}")))?;
+        .map_err(|e| RustudioError::Validation(format!("Invalid ChatGPT conversations.json: {e}")))?;
     let conversations_value = value.get("conversations").cloned().unwrap_or(value);
     serde_json::from_value::<Vec<ChatGptConversation>>(conversations_value).map_err(|e| {
-        AQBotError::Validation(format!("Invalid ChatGPT conversations.json structure: {e}"))
+        RustudioError::Validation(format!("Invalid ChatGPT conversations.json structure: {e}"))
     })
 }
 
 fn read_conversations_json_from_zip(path: &Path) -> Result<Vec<u8>> {
     let file = File::open(path)?;
     let mut archive = zip::ZipArchive::new(file)
-        .map_err(|e| AQBotError::Validation(format!("Invalid ChatGPT zip export: {e}")))?;
+        .map_err(|e| RustudioError::Validation(format!("Invalid ChatGPT zip export: {e}")))?;
     let mut entry = archive.by_name("conversations.json").map_err(|_| {
-        AQBotError::Validation("ChatGPT export is missing conversations.json".into())
+        RustudioError::Validation("ChatGPT export is missing conversations.json".into())
     })?;
     let mut data = Vec::new();
     entry.read_to_end(&mut data)?;

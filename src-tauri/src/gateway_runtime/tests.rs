@@ -2,24 +2,24 @@ use super::*;
 
 async fn database(auto_start: bool) -> (tempfile::TempDir, DatabaseConnection) {
     let directory = tempfile::tempdir().unwrap();
-    let db = aqbot_core::db::create_pool(directory.path().join("gateway.db").to_str().unwrap())
+    let db = rustudio_core::db::create_pool(directory.path().join("gateway.db").to_str().unwrap())
         .await
         .unwrap()
         .conn;
-    let mut settings = aqbot_core::repo::settings::get_settings(&db).await.unwrap();
+    let mut settings = rustudio_core::repo::settings::get_settings(&db).await.unwrap();
     settings.gateway_auto_start = auto_start;
     settings.gateway_listen_address = "127.0.0.1".into();
     settings.gateway_port = 0;
-    aqbot_core::repo::settings::save_settings(&db, &settings)
+    rustudio_core::repo::settings::save_settings(&db, &settings)
         .await
         .unwrap();
     db.close().await.unwrap();
-    let db = aqbot_core::db::create_pool(directory.path().join("gateway.db").to_str().unwrap())
+    let db = rustudio_core::db::create_pool(directory.path().join("gateway.db").to_str().unwrap())
         .await
         .unwrap()
         .conn;
     assert_eq!(
-        aqbot_core::repo::settings::get_settings(&db)
+        rustudio_core::repo::settings::get_settings(&db)
             .await
             .unwrap()
             .gateway_auto_start,
@@ -76,7 +76,7 @@ async fn gateway_disabled_and_cancelled_auto_start_do_not_listen() {
         assert!(!status.is_running);
         assert!(status.last_start_error.is_none());
         assert_eq!(
-            aqbot_core::repo::settings::get_settings(&db)
+            rustudio_core::repo::settings::get_settings(&db)
                 .await
                 .unwrap()
                 .gateway_auto_start,
@@ -89,9 +89,9 @@ async fn gateway_disabled_and_cancelled_auto_start_do_not_listen() {
 async fn gateway_bind_failure_is_retained_until_manual_recovery() {
     let (_directory, db) = database(true).await;
     let occupied = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    let mut settings = aqbot_core::repo::settings::get_settings(&db).await.unwrap();
+    let mut settings = rustudio_core::repo::settings::get_settings(&db).await.unwrap();
     settings.gateway_port = occupied.local_addr().unwrap().port();
-    aqbot_core::repo::settings::save_settings(&db, &settings)
+    rustudio_core::repo::settings::save_settings(&db, &settings)
         .await
         .unwrap();
     let runtime = Arc::new(Mutex::new(GatewayRuntime::default()));
@@ -146,11 +146,11 @@ async fn gateway_concurrent_manual_start_has_one_listener_and_cancels_auto() {
 #[tokio::test]
 async fn gateway_invalid_tls_auto_start_is_visible_and_manual_validation_matches() {
     let (_directory, db) = database(true).await;
-    let mut settings = aqbot_core::repo::settings::get_settings(&db).await.unwrap();
+    let mut settings = rustudio_core::repo::settings::get_settings(&db).await.unwrap();
     settings.gateway_ssl_enabled = true;
     settings.gateway_ssl_port = 1;
     settings.gateway_ssl_cert_path = None;
-    aqbot_core::repo::settings::save_settings(&db, &settings)
+    rustudio_core::repo::settings::save_settings(&db, &settings)
         .await
         .unwrap();
     let runtime = Arc::new(Mutex::new(GatewayRuntime::default()));
@@ -174,7 +174,7 @@ async fn gateway_invalid_tls_auto_start_is_visible_and_manual_validation_matches
         error
     );
     settings.gateway_ssl_enabled = false;
-    aqbot_core::repo::settings::save_settings(&db, &settings)
+    rustudio_core::repo::settings::save_settings(&db, &settings)
         .await
         .unwrap();
     runtime.lock().await.start(&db, [0; 32]).await.unwrap();
@@ -197,17 +197,17 @@ async fn gateway_https_decodes_paths_and_preserves_force_ssl() {
     let key_path = certificates.path().join("key.pem");
     std::fs::write(&cert_path, "invalid certificate").unwrap();
     std::fs::write(&key_path, key.serialize_pem()).unwrap();
-    let mut settings = aqbot_core::repo::settings::get_settings(&db).await.unwrap();
+    let mut settings = rustudio_core::repo::settings::get_settings(&db).await.unwrap();
     let available = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     settings.gateway_port = available.local_addr().unwrap().port();
     drop(available);
     settings.gateway_ssl_port = 0;
     settings.gateway_ssl_enabled = true;
     settings.gateway_force_ssl = true;
-    settings.gateway_ssl_cert_path = Some(aqbot_core::path_vars::encode_path(
+    settings.gateway_ssl_cert_path = Some(rustudio_core::path_vars::encode_path(
         cert_path.to_str().unwrap(),
     ));
-    settings.gateway_ssl_key_path = Some(aqbot_core::path_vars::encode_path(
+    settings.gateway_ssl_key_path = Some(rustudio_core::path_vars::encode_path(
         key_path.to_str().unwrap(),
     ));
     assert!(settings
@@ -215,7 +215,7 @@ async fn gateway_https_decodes_paths_and_preserves_force_ssl() {
         .as_ref()
         .unwrap()
         .starts_with("{{HOME}}"));
-    aqbot_core::repo::settings::save_settings(&db, &settings)
+    rustudio_core::repo::settings::save_settings(&db, &settings)
         .await
         .unwrap();
     let runtime = Arc::new(Mutex::new(GatewayRuntime::default()));

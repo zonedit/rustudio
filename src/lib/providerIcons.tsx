@@ -191,8 +191,8 @@ function ProviderFileIcon({
   const resolvedSrc = useResolvedAvatarSrc('file', value);
   const direct =
     value.slice(0, 64).toLowerCase().startsWith('data:image/')
-    || value.startsWith('aqbot-media://')
-    || value.includes('aqbot-media.localhost');
+    || value.startsWith('rustudio-media://')
+    || value.includes('rustudio-media.localhost');
   const src = resolvedSrc ?? (direct ? value : undefined);
   return (
     <Avatar

@@ -1,8 +1,8 @@
-use aqbot_core::context_engine::PreparedTurn;
-use aqbot_core::types::{
+use rustudio_core::context_engine::PreparedTurn;
+use rustudio_core::types::{
     ContextDiagnostic, RagContextResult, RagContextRetrievedEvent, RagSourceError,
 };
-use aqbot_core::vector_store::VectorStore;
+use rustudio_core::vector_store::VectorStore;
 use open_agent_sdk::CancellationToken;
 use sea_orm::DatabaseConnection;
 use std::time::Duration;
@@ -52,10 +52,10 @@ pub(crate) fn build_append_system_prompt(l1: Option<&str>, rag_parts: &[String])
 }
 
 pub(crate) fn model_supports_function_calling(
-    capabilities: Option<&[aqbot_core::types::ModelCapability]>,
+    capabilities: Option<&[rustudio_core::types::ModelCapability]>,
 ) -> bool {
     capabilities
-        .map(|items| items.contains(&aqbot_core::types::ModelCapability::FunctionCalling))
+        .map(|items| items.contains(&rustudio_core::types::ModelCapability::FunctionCalling))
         .unwrap_or(true)
 }
 
@@ -100,7 +100,7 @@ pub(crate) fn emit_agent_rag_context(
     rag: &RagContextResult,
     diagnostics: &[ContextDiagnostic],
 ) {
-    let safe = aqbot_core::inline_media::filter_complete_inline_data;
+    let safe = rustudio_core::inline_media::filter_complete_inline_data;
     let _ = app.emit(
         "rag-context-retrieved",
         RagContextRetrievedEvent {

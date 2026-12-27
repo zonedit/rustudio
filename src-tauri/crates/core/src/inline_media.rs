@@ -2,7 +2,7 @@ use std::ops::Range;
 
 use base64::Engine;
 
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 
 #[path = "inline_media_html.rs"]
 mod html;
@@ -61,7 +61,7 @@ impl InlineImageDocument {
 
     pub fn rewrite(&self, urls: &[String]) -> Result<String> {
         if urls.len() != self.url_ranges.len() {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Expected {} inline media URLs, got {}",
                 self.url_ranges.len(),
                 urls.len()
@@ -90,7 +90,7 @@ pub fn prepare_message_inline_images(content: &str) -> Result<Option<PreparedInl
         if !contains_inline_image_data_outside_code(content) {
             return Ok(None);
         }
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Inline image data must use Markdown image or HTML img syntax outside code blocks"
                 .to_string(),
         ));
@@ -98,11 +98,11 @@ pub fn prepare_message_inline_images(content: &str) -> Result<Option<PreparedInl
     let placeholders = document
         .images()
         .iter()
-        .map(|_| format!("aqbot-inline://pending/{}", crate::utils::gen_id()))
+        .map(|_| format!("rustudio-inline://pending/{}", crate::utils::gen_id()))
         .collect::<Vec<_>>();
     let safe_content = document.rewrite(&placeholders)?;
     if contains_inline_image_data_outside_code(&safe_content) {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Message contains inline image data outside supported Markdown image or HTML img syntax"
                 .to_string(),
         ));
@@ -283,14 +283,14 @@ fn parse_data_image_uri(value: &str) -> Result<Option<InlineImage>> {
     }
     let rest = &value[5..];
     let Some((metadata, encoded)) = rest.split_once(',') else {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Invalid inline image data URI: missing comma".to_string(),
         ));
     };
     if metadata.len() < 7
         || !metadata.as_bytes()[metadata.len() - 7..].eq_ignore_ascii_case(b";base64")
     {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Inline images must use base64 encoding".to_string(),
         ));
     }
@@ -299,22 +299,22 @@ fn parse_data_image_uri(value: &str) -> Result<Option<InlineImage>> {
         mime_type.as_str(),
         "image/png" | "image/jpeg" | "image/webp" | "image/gif"
     ) {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Unsupported inline image MIME type: {mime_type}"
         )));
     }
     let max_encoded_len = MAX_INLINE_IMAGE_BYTES.saturating_mul(4) / 3 + 4;
     if encoded.len() > max_encoded_len {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Inline image exceeds the {} MiB limit",
             MAX_INLINE_IMAGE_BYTES / 1024 / 1024
         )));
     }
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(encoded)
-        .map_err(|error| AQBotError::Validation(format!("Invalid inline image base64: {error}")))?;
+        .map_err(|error| RustudioError::Validation(format!("Invalid inline image base64: {error}")))?;
     if bytes.len() > MAX_INLINE_IMAGE_BYTES {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Inline image exceeds the {} MiB limit",
             MAX_INLINE_IMAGE_BYTES / 1024 / 1024
         )));
@@ -334,7 +334,7 @@ pub fn validate_image_bytes(mime_type: &str, bytes: &[u8]) -> Result<()> {
     if valid {
         Ok(())
     } else {
-        Err(AQBotError::Validation(format!(
+        Err(RustudioError::Validation(format!(
             "Inline image bytes do not match declared MIME type {mime_type}"
         )))
     }

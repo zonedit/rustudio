@@ -1,7 +1,7 @@
 //! Context policy and conversation-history compression.
 
-use aqbot_core::token_counter;
-use aqbot_core::types::{ChatContent, ChatMessage, ContextStrategy};
+use rustudio_core::token_counter;
+use rustudio_core::types::{ChatContent, ChatMessage, ContextStrategy};
 use std::collections::HashSet;
 
 /// Content string for the compression marker message.
@@ -115,7 +115,7 @@ pub fn message_tokens(msg: &ChatMessage) -> usize {
             .unwrap_or(0)
 }
 
-fn tool_calls_tokens(tool_calls: &[aqbot_core::types::ToolCall]) -> usize {
+fn tool_calls_tokens(tool_calls: &[rustudio_core::types::ToolCall]) -> usize {
     tool_calls
         .iter()
         .map(|tool_call| {
@@ -763,7 +763,7 @@ pub fn split_history_keep_last(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aqbot_core::types::{ContentPart, ToolCall, ToolCallFunction};
+    use rustudio_core::types::{ContentPart, ToolCall, ToolCallFunction};
 
     fn text_message(role: &str, content: &str) -> ChatMessage {
         ChatMessage {

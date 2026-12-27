@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -117,7 +116,7 @@ function githubHeaders(token, accept) {
   return {
     accept,
     authorization: `Bearer ${token}`,
-    'user-agent': 'aqbot-release-workflow',
+    'user-agent': 'rustudio-release-workflow',
     'x-github-api-version': '2022-11-28',
   };
 }

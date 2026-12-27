@@ -69,6 +69,9 @@ export default defineConfig(async () => ({
     },
   },
   clearScreen: false,
+  ssr: {
+    noExternal: ["@lobehub/icons", "@lobehub/fluent-emoji"],
+  },
   server: {
     port: 1300,
     strictPort: true,

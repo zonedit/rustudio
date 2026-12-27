@@ -124,7 +124,7 @@ describe('browserMock built-in providers', () => {
         sort_order: legacySortOrders[provider.id] ?? provider.sort_order,
       }));
     localStorage.setItem(
-      'aqbot_providers',
+      'rustudio_providers',
       JSON.stringify(legacyProviders),
     );
 
@@ -132,7 +132,7 @@ describe('browserMock built-in providers', () => {
     const shuaiApi = upgradedProviders.find((provider) => provider.id === 'builtin-shuaiapi');
     const gptnb = upgradedProviders.find((provider) => provider.id === 'builtin-gptnb');
     const newApi = upgradedProviders.find((provider) => provider.id === 'builtin-newapi');
-    const persistedProviders = JSON.parse(localStorage.getItem('aqbot_providers') ?? '[]');
+    const persistedProviders = JSON.parse(localStorage.getItem('rustudio_providers') ?? '[]');
 
     expect(shuaiApi).toEqual(EXPECTED_SHUAI_API_PROVIDER);
     expect(gptnb).toEqual(EXPECTED_GPTNB_PROVIDER);
@@ -170,7 +170,7 @@ describe('browserMock built-in providers', () => {
         ...provider,
         sort_order: legacySortOrders[provider.id] ?? provider.sort_order,
       }));
-    localStorage.setItem('aqbot_providers', JSON.stringify(legacyProviders));
+    localStorage.setItem('rustudio_providers', JSON.stringify(legacyProviders));
 
     const upgradedProviders = await handleCommand<any[]>('list_providers');
     const gptnb = upgradedProviders.find((provider) => provider.id === 'builtin-gptnb');
@@ -197,7 +197,7 @@ describe('browserMock built-in providers', () => {
         ...provider,
         sort_order: legacySortOrders[provider.id] ?? provider.sort_order,
       }));
-    localStorage.setItem('aqbot_providers', JSON.stringify(legacyProviders));
+    localStorage.setItem('rustudio_providers', JSON.stringify(legacyProviders));
 
     const upgradedProviders = await handleCommand<any[]>('list_providers');
     const newApi = upgradedProviders.find((provider) => provider.id === 'builtin-newapi');
@@ -238,7 +238,7 @@ describe('browserMock conversation ordering', () => {
   });
 
   it('lists conversations in backend order and includes sort order', async () => {
-    localStorage.setItem('aqbot_conversations', JSON.stringify([
+    localStorage.setItem('rustudio_conversations', JSON.stringify([
       mockConversation('third', { sort_order: 2, updated_at: 100 }),
       mockConversation('second', { sort_order: 2, updated_at: 200 }),
       mockConversation('first', { sort_order: 0, updated_at: 50 }),
@@ -258,7 +258,7 @@ describe('browserMock conversation ordering', () => {
   });
 
   it('creates conversations at the top of the uncategorized container', async () => {
-    localStorage.setItem('aqbot_conversations', JSON.stringify([
+    localStorage.setItem('rustudio_conversations', JSON.stringify([
       mockConversation('uncategorized', { sort_order: 3 }),
       mockConversation('categorized', { category_id: 'category', sort_order: -10 }),
     ]));
@@ -270,13 +270,13 @@ describe('browserMock conversation ordering', () => {
     });
 
     expect(created.sort_order).toBe(2);
-    const persisted = JSON.parse(localStorage.getItem('aqbot_conversations') ?? '[]');
+    const persisted = JSON.parse(localStorage.getItem('rustudio_conversations') ?? '[]');
     expect(persisted.find((conversation: any) => conversation.id === 'uncategorized').sort_order).toBe(3);
     expect(persisted.find((conversation: any) => conversation.id === 'categorized').sort_order).toBe(-10);
   });
 
   it('defaults legacy and newly created conversation layout overrides to null', async () => {
-    localStorage.setItem('aqbot_conversations', JSON.stringify([
+    localStorage.setItem('rustudio_conversations', JSON.stringify([
       mockConversation('legacy', { multi_model_display_mode_override: undefined }),
     ]));
 
@@ -299,7 +299,7 @@ describe('browserMock conversation ordering', () => {
   });
 
   it('sets, preserves, and clears a conversation layout override', async () => {
-    localStorage.setItem('aqbot_conversations', JSON.stringify([
+    localStorage.setItem('rustudio_conversations', JSON.stringify([
       mockConversation('conversation'),
     ]));
 
@@ -331,15 +331,15 @@ describe('browserMock conversation ordering', () => {
       mockConversation('archived', { is_archived: true, sort_order: 8, updated_at: 404 }),
       mockConversation('categorized', { category_id: 'category', sort_order: 9, updated_at: 505 }),
     ];
-    localStorage.setItem('aqbot_conversations', JSON.stringify(conversations));
-    localStorage.setItem('aqbot_conversation_categories', JSON.stringify([{ id: 'category' }]));
+    localStorage.setItem('rustudio_conversations', JSON.stringify(conversations));
+    localStorage.setItem('rustudio_conversation_categories', JSON.stringify([{ id: 'category' }]));
 
     await handleCommand('reorder_conversations', {
       categoryId: null,
       conversationIds: ['second', 'first'],
     });
 
-    const persisted = JSON.parse(localStorage.getItem('aqbot_conversations') ?? '[]');
+    const persisted = JSON.parse(localStorage.getItem('rustudio_conversations') ?? '[]');
     expect(persisted.find((conversation: any) => conversation.id === 'second')).toMatchObject({
       sort_order: 0,
       updated_at: 202,
@@ -361,8 +361,8 @@ describe('browserMock conversation ordering', () => {
       mockConversation('categorized', { category_id: 'category', sort_order: 3 }),
     ];
     const original = JSON.stringify(conversations);
-    localStorage.setItem('aqbot_conversations', original);
-    localStorage.setItem('aqbot_conversation_categories', JSON.stringify([{ id: 'category' }]));
+    localStorage.setItem('rustudio_conversations', original);
+    localStorage.setItem('rustudio_conversation_categories', JSON.stringify([{ id: 'category' }]));
 
     await expect(handleCommand('reorder_conversations', {
       categoryId: null,
@@ -381,23 +381,23 @@ describe('browserMock conversation ordering', () => {
       conversationIds: [],
     })).rejects.toThrow('Category not found');
 
-    expect(localStorage.getItem('aqbot_conversations')).toBe(original);
+    expect(localStorage.getItem('rustudio_conversations')).toBe(original);
   });
 
   it('strictly reorders categorized conversations', async () => {
-    localStorage.setItem('aqbot_conversations', JSON.stringify([
+    localStorage.setItem('rustudio_conversations', JSON.stringify([
       mockConversation('first', { category_id: 'category', sort_order: 0, updated_at: 101 }),
       mockConversation('second', { category_id: 'category', sort_order: 1, updated_at: 202 }),
       mockConversation('uncategorized', { sort_order: 4 }),
     ]));
-    localStorage.setItem('aqbot_conversation_categories', JSON.stringify([{ id: 'category' }]));
+    localStorage.setItem('rustudio_conversation_categories', JSON.stringify([{ id: 'category' }]));
 
     await handleCommand('reorder_conversations', {
       categoryId: 'category',
       conversationIds: ['second', 'first'],
     });
 
-    const persisted = JSON.parse(localStorage.getItem('aqbot_conversations') ?? '[]');
+    const persisted = JSON.parse(localStorage.getItem('rustudio_conversations') ?? '[]');
     expect(persisted.find((conversation: any) => conversation.id === 'second')).toMatchObject({
       sort_order: 0,
       updated_at: 202,
@@ -410,13 +410,13 @@ describe('browserMock conversation ordering', () => {
   });
 
   it('moves single conversations to the top when their visible container membership changes', async () => {
-    localStorage.setItem('aqbot_conversations', JSON.stringify([
+    localStorage.setItem('rustudio_conversations', JSON.stringify([
       mockConversation('uncategorized-first', { sort_order: 0 }),
       mockConversation('uncategorized-moved', { sort_order: 1 }),
       mockConversation('category-first', { category_id: 'category', sort_order: 0 }),
       mockConversation('archived', { category_id: 'category', is_archived: true, sort_order: 10 }),
     ]));
-    localStorage.setItem('aqbot_conversation_categories', JSON.stringify([{ id: 'category' }]));
+    localStorage.setItem('rustudio_conversation_categories', JSON.stringify([{ id: 'category' }]));
 
     const moved = await handleCommand<any>('update_conversation', {
       id: 'uncategorized-moved',
@@ -435,7 +435,7 @@ describe('browserMock conversation ordering', () => {
   });
 
   it('moves a deleted category into an ordered block at the uncategorized top', async () => {
-    localStorage.setItem('aqbot_conversations', JSON.stringify([
+    localStorage.setItem('rustudio_conversations', JSON.stringify([
       mockConversation('uncategorized', { sort_order: 0 }),
       mockConversation('category-second', { category_id: 'category', sort_order: 1 }),
       mockConversation('category-first', { category_id: 'category', sort_order: 0 }),
@@ -445,11 +445,11 @@ describe('browserMock conversation ordering', () => {
         sort_order: 9,
       }),
     ]));
-    localStorage.setItem('aqbot_conversation_categories', JSON.stringify([{ id: 'category' }]));
+    localStorage.setItem('rustudio_conversation_categories', JSON.stringify([{ id: 'category' }]));
 
     await handleCommand('delete_conversation_category', { id: 'category' });
 
-    const persisted = JSON.parse(localStorage.getItem('aqbot_conversations') ?? '[]');
+    const persisted = JSON.parse(localStorage.getItem('rustudio_conversations') ?? '[]');
     expect(persisted.find((conversation: any) => conversation.id === 'category-first')).toMatchObject({
       category_id: null,
       sort_order: -2,
@@ -466,7 +466,7 @@ describe('browserMock conversation ordering', () => {
   });
 
   it('pins conversations to the tab bar without changing updated_at or sidebar pin state', async () => {
-    localStorage.setItem('aqbot_conversations', JSON.stringify([
+    localStorage.setItem('rustudio_conversations', JSON.stringify([
       mockConversation('first', { is_pinned: false, sort_order: 0, updated_at: 11, tab_pin_order: null }),
       mockConversation('second', { is_pinned: true, sort_order: 1, updated_at: 22, tab_pin_order: null }),
       mockConversation('archived', { is_archived: true, updated_at: 33, tab_pin_order: 1 }),
@@ -499,7 +499,7 @@ describe('browserMock gateway templates', () => {
     localStorage.clear();
   });
 
-  it('returns Claude and Cursor templates that match AQBot runtime contracts', async () => {
+  it('returns Claude and Cursor templates that match Rustudio runtime contracts', async () => {
     const templates = await handleCommand<GatewayTemplate[]>('list_gateway_templates');
 
     const cursor = templates.find((template) => template.target === 'cursor');
@@ -532,7 +532,7 @@ describe('browserMock gateway templates', () => {
   });
 
   it('exposes raw stored-file ids for files-page image protocol URLs', async () => {
-    localStorage.setItem('aqbot_drawing_files', JSON.stringify([{
+    localStorage.setItem('rustudio_drawing_files', JSON.stringify([{
       id: 'stored-image-1',
       original_name: 'preview.png',
       mime_type: 'image/png',
@@ -555,7 +555,7 @@ describe('browserMock gateway templates', () => {
   it('stores S3 config and supports S3 backup list/delete commands', async () => {
     await handleCommand('save_s3_config', {
       config: {
-        bucket: 'aqbot-backups',
+        bucket: 'rustudio-backups',
         region: 'us-west-2',
         prefix: 'desktop/',
         endpointUrl: null,
@@ -568,7 +568,7 @@ describe('browserMock gateway templates', () => {
     });
 
     const config = await handleCommand<any>('get_s3_config');
-    expect(config.bucket).toBe('aqbot-backups');
+    expect(config.bucket).toBe('rustudio-backups');
 
     const fileName = await handleCommand<string>('s3_backup');
     const backups = await handleCommand<any[]>('s3_list_backups');
@@ -613,7 +613,7 @@ describe('browserMock gateway templates', () => {
 describe('browserMock role model bindings', () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem('aqbot_providers', JSON.stringify([
+    localStorage.setItem('rustudio_providers', JSON.stringify([
       { id: 'first', enabled: true, models: [{ model_id: 'shared', enabled: true, model_type: 'Chat' }] },
       { id: 'second', enabled: true, models: [{ model_id: 'shared', enabled: true, model_type: 'Chat' }] },
       { id: 'disabled', enabled: false, models: [{ model_id: 'shared', enabled: true, model_type: 'Chat' }] },
@@ -636,7 +636,7 @@ describe('browserMock role model bindings', () => {
   });
 
   it('normalizes legacy roles and rejects duplicate, empty and unavailable bindings', async () => {
-    localStorage.setItem('aqbot_roles', JSON.stringify([{ id: 'old', name: 'Old', system_prompt: '' }]));
+    localStorage.setItem('rustudio_roles', JSON.stringify([{ id: 'old', name: 'Old', system_prompt: '' }]));
     expect((await handleCommand<any[]>('list_roles'))[0].model_bindings).toEqual([]);
     expect((await handleCommand<any>('get_role', { id: 'old' })).model_bindings).toEqual([]);
     for (const [model_bindings, code] of [

@@ -121,9 +121,9 @@ impl SseModelRewriter {
 /// Turn on `gateway_model_provider_prefix` (shared by handler test modules).
 #[cfg(test)]
 pub(crate) async fn enable_provider_prefix_mode(db: &sea_orm::DatabaseConnection) {
-    let mut settings = aqbot_core::repo::settings::get_settings(db).await.unwrap();
+    let mut settings = rustudio_core::repo::settings::get_settings(db).await.unwrap();
     settings.gateway_model_provider_prefix = true;
-    aqbot_core::repo::settings::save_settings(db, &settings)
+    rustudio_core::repo::settings::save_settings(db, &settings)
         .await
         .unwrap();
 }

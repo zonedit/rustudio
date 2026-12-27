@@ -1,8 +1,8 @@
 [简体中文](./README.md) | [繁體中文](./README-ZH-TW.md) | [English](./README-EN.md) | [日本語](./README-JA.md) | [한국어](./README-KO.md) | [Français](./README-FR.md) | [Deutsch](./README-DE.md) | [Español](./README-ES.md) | [Русский](./README-RU.md) | [हिन्दी](./README-HI.md) | **العربية**
 
-[![AQBot](https://socialify.git.ci/AQBot-Desktop/AQBot/image?description=1&font=JetBrains+Mono&forks=1&issues=1&logo=https%3A%2F%2Fgithub.com%2FAQBot-Desktop%2FAQBot%2Fblob%2Fmain%2Fsrc%2Fassets%2Fimage%2Flogo.png%3Fraw%3Dtrue&name=1&owner=1&pattern=Floating+Cogs&pulls=1&stargazers=1&theme=Auto)](https://github.com/AQBot-Desktop/AQBot)
+# Rustudio
 
-AQBot هو مساحة عمل مكتبية للذكاء الاصطناعي تعتمد على التخزين المحلي، وتجمع المحادثة عبر عدة مزودين ووكلاء ACP وقواعد المعرفة وأدوات MCP وبوابة API، مع إبقاء بيانات التطبيق وملفات المستخدم تحت سيطرتك.
+Rustudio هو مساحة عمل مكتبية للذكاء الاصطناعي تعتمد على التخزين المحلي، وتجمع المحادثة عبر عدة مزودين ووكلاء ACP وقواعد المعرفة وأدوات MCP وبوابة API، مع إبقاء بيانات التطبيق وملفات المستخدم تحت سيطرتك.
 
 ## لقطات الشاشة
 
@@ -31,13 +31,13 @@ AQBot هو مساحة عمل مكتبية للذكاء الاصطناعي تعت
 ### الدردشة والنماذج
 
 - **Multi-provider chat** — اربط OpenAI وClaude وGemini وDeepSeek وQwen وأي OpenAI-compatible endpoint مع Base URL وAPI Path وheaders وproxy rules.
-- **تهيئة المزوّدين** — استخدم aqbot:// provider links وCC Switch import لجلب provider profiles إلى AQBot بعد تأكيد المستخدم.
+- **تهيئة المزوّدين** — استخدم rustudio:// provider links وCC Switch import لجلب provider profiles إلى Rustudio بعد تأكيد المستخدم.
 - **إدارة النماذج** — زامن remote model lists، ونظّم groups، واختبر latency، واضبط capabilities وcontext length وsampling defaults وreasoning profiles وper-model extra_body.
 - **مسارات المحادثة** — Streaming replies وthinking blocks وmessage versions وbranches وtitle-generation status وlong chat compression وmulti-model comparison.
 
 ### AI Agent
 
-- **طريقتان لاستخدام الوكلاء** — يوفر AQBot وكيلاً مدمجًا في المحادثة ومساحة عمل مستقلة لوكلاء ACP. يستخدم الأول واجهات API لمزودي الخدمة التي يضبطها المستخدم، بينما يتصل الثاني بعمليات وكلاء خارجية متوافقة مع ACP، لتختار الأنسب للنموذج وسير العمل.
+- **طريقتان لاستخدام الوكلاء** — يوفر Rustudio وكيلاً مدمجًا في المحادثة ومساحة عمل مستقلة لوكلاء ACP. يستخدم الأول واجهات API لمزودي الخدمة التي يضبطها المستخدم، بينما يتصل الثاني بعمليات وكلاء خارجية متوافقة مع ACP، لتختار الأنسب للنموذج وسير العمل.
 - **وكيل المحادثة (API مزود الخدمة)** — حوّل أي محادثة عادية إلى وضع Agent واستخدم API المزود والنموذج المضبوطين مباشرةً لقراءة الملفات أو تعديلها وتشغيل الأوامر وتحليل الشيفرة داخل مجلد عمل معزول.
 - **التحكم في وكيل المحادثة** — اختر أوضاع الصلاحيات مثل السؤال في كل مرة أو قبول التعديلات أو الوصول الكامل، وراجع استدعاءات الأدوات والموافقات لحظيًا، وتابع الرموز والتكلفة لكل تشغيل.
 - **مساحة عمل وكلاء ACP** — شغّل وكلاء البرمجة المتوافقين عبر [Agent Client Protocol (ACP)](https://agentclientprotocol.com/) في مساحة عمل مستقلة، مع بث الردود والاستدلال واستدعاءات الأدوات.
@@ -53,7 +53,7 @@ AQBot هو مساحة عمل مكتبية للذكاء الاصطناعي تعت
 
 ### Skills Management
 
-- **Multi-source skill directories** — أدر AQBot وCodex وClaude وAgents skill roots، بما فيها `~/.aqbot/skills` و`~/.codex/skills` و`~/.claude/skills` و`~/.agents/skills`.
+- **Multi-source skill directories** — أدر Rustudio وCodex وClaude وAgents skill roots، بما فيها `~/.rustudio/skills` و`~/.codex/skills` و`~/.claude/skills` و`~/.agents/skills`.
 - **My Skills** — يدعم source filter وenable/disable وdetail view وcopy name وopen directory وuninstall.
 - **Skill groups and install targets** — اطوِ حسب group، ونفّذ bulk enable/disable، وافتح group folder، واحذف whole group، وثبّت من `owner/repo` أو GitHub URL إلى target تختاره.
 - **Marketplace** — ابحث في skills.sh وGitHub، وعاين details، وافتح GitHub، واعرض installed status.
@@ -73,7 +73,7 @@ AQBot هو مساحة عمل مكتبية للذكاء الاصطناعي تعت
 ### الأدوات والامتدادات
 
 - **MCP protocol** — شغّل Model Context Protocol servers عبر stdio أو SSE أو StreamableHTTP.
-- **Built-in tools** — استخدم @aqbot/fetch وfile search بدون تثبيت server منفصل.
+- **Built-in tools** — استخدم @rustudio/fetch وfile search بدون تثبيت server منفصل.
 - **Tool loop limit** — اضبط MCP tool-call loop count واستعد بشكل أفضل من interrupted أو stuck tool sessions.
 
 ### API gateway
@@ -90,7 +90,7 @@ AQBot هو مساحة عمل مكتبية للذكاء الاصطناعي تعت
 
 ### سطح المكتب والأمان
 
-- **Local encryption** — يُحفظ app state في ~/.aqbot/ وuser files في ~/Documents/aqbot/، وتُحمى API keys عبر AES-256 وlocal master key.
+- **Local encryption** — يُحفظ app state في ~/.rustudio/ وuser files في ~/Documents/rustudio/، وتُحمى API keys عبر AES-256 وlocal master key.
 - **Desktop integration** — Tray وalways-on-top وglobal shortcuts وauto-start وproxy settings وautomatic update checks.
 - **11 interface languages** — بدّل بين Simplified Chinese وTraditional Chinese وEnglish وJapanese وKorean وFrench وGerman وSpanish وRussian وHindi وArabic.
 
@@ -104,15 +104,15 @@ AQBot هو مساحة عمل مكتبية للذكاء الاصطناعي تعت
 
 ## البدء
 
-توجه إلى صفحة [Releases](https://github.com/AQBot-Desktop/AQBot/releases) وقم بتنزيل المثبّت الخاص بمنصتك.
+Rustudio · Pre-release
 
 ## الأسئلة الشائعة
 
-### macOS: هل AQBot موقَّع وموثَّق من Apple؟
+### macOS: هل Rustudio موقَّع وموثَّق من Apple؟
 
-نعم. حزم تثبيت macOS موقَّعة بشهادة Apple Developer ID وموثَّقة (Notarized) من Apple. بعد سحب AQBot إلى مجلد **Applications** يُفتح مباشرة، دون الحاجة إلى تعطيل Gatekeeper أو تنفيذ أي أوامر في الطرفية.
+نعم. حزم تثبيت macOS موقَّعة بشهادة Apple Developer ID وموثَّقة (Notarized) من Apple. بعد سحب Rustudio إلى مجلد **Applications** يُفتح مباشرة، دون الحاجة إلى تعطيل Gatekeeper أو تنفيذ أي أوامر في الطرفية.
 
-لاستخدام شريط أدوات تحديد النص، فعّل AQBot في **إعدادات النظام ← الخصوصية والأمان ← تسهيلات الاستخدام** باتباع التنبيه داخل التطبيق. إذا رقّيت من إصدار قديم لم يكن موقَّعاً بشهادة Developer ID، فاحذف إدخال AQBot القديم من تلك القائمة ثم أضفه مرة أخرى.
+لاستخدام شريط أدوات تحديد النص، فعّل Rustudio في **إعدادات النظام ← الخصوصية والأمان ← تسهيلات الاستخدام** باتباع التنبيه داخل التطبيق. إذا رقّيت من إصدار قديم لم يكن موقَّعاً بشهادة Developer ID، فاحذف إدخال Rustudio القديم من تلك القائمة ثم أضفه مرة أخرى.
 
 ## المجتمع
 - [LinuxDO](https://linux.do)

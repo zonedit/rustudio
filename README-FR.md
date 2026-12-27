@@ -1,8 +1,8 @@
 [简体中文](./README.md) | [繁體中文](./README-ZH-TW.md) | [English](./README-EN.md) | [日本語](./README-JA.md) | [한국어](./README-KO.md) | **Français** | [Deutsch](./README-DE.md) | [Español](./README-ES.md) | [Русский](./README-RU.md) | [हिन्दी](./README-HI.md) | [العربية](./README-AR.md)
 
-[![AQBot](https://socialify.git.ci/AQBot-Desktop/AQBot/image?description=1&font=JetBrains+Mono&forks=1&issues=1&logo=https%3A%2F%2Fgithub.com%2FAQBot-Desktop%2FAQBot%2Fblob%2Fmain%2Fsrc%2Fassets%2Fimage%2Flogo.png%3Fraw%3Dtrue&name=1&owner=1&pattern=Floating+Cogs&pulls=1&stargazers=1&theme=Auto)](https://github.com/AQBot-Desktop/AQBot)
+# Rustudio
 
-AQBot est un espace de travail IA local pour ordinateur qui réunit chat multi-fournisseurs, agents ACP, bases de connaissances, outils MCP et passerelle API, tout en vous laissant le contrôle des données et fichiers stockés sur votre machine.
+Rustudio est un espace de travail IA local pour ordinateur qui réunit chat multi-fournisseurs, agents ACP, bases de connaissances, outils MCP et passerelle API, tout en vous laissant le contrôle des données et fichiers stockés sur votre machine.
 
 ## Captures d'écran
 
@@ -31,13 +31,13 @@ AQBot est un espace de travail IA local pour ordinateur qui réunit chat multi-f
 ### Chat et modèles
 
 - **Chat multi-fournisseurs** — Connectez OpenAI, Claude, Gemini, DeepSeek, Qwen et tout endpoint compatible OpenAI avec Base URL, API Path, headers et proxy.
-- **Onboarding fournisseur** — Utilisez les liens aqbot:// et l’import CC Switch pour importer des profils fournisseur après confirmation.
+- **Onboarding fournisseur** — Utilisez les liens rustudio:// et l’import CC Switch pour importer des profils fournisseur après confirmation.
 - **Gestion des modèles** — Synchronisez les modèles distants, groupes, latence, capacités, contexte, sampling, profils de raisonnement et extra_body par modèle.
 - **Workflows de conversation** — Streaming, blocs de réflexion, versions de messages, branches, état de génération du titre, compression et réponses multi-modèles.
 
 ### AI Agent
 
-- **Deux façons d'utiliser les agents** — AQBot propose à la fois un agent intégré au chat et un atelier ACP indépendant. Le premier utilise les API de fournisseurs que vous avez configurées ; le second se connecte à des processus d'agents externes compatibles ACP, afin de choisir selon le modèle et le workflow.
+- **Deux façons d'utiliser les agents** — Rustudio propose à la fois un agent intégré au chat et un atelier ACP indépendant. Le premier utilise les API de fournisseurs que vous avez configurées ; le second se connecte à des processus d'agents externes compatibles ACP, afin de choisir selon le modèle et le workflow.
 - **Agent de chat (API fournisseur)** — Passez une conversation ordinaire en mode Agent et utilisez directement l'API du fournisseur et du modèle configurés pour lire ou modifier des fichiers, exécuter des commandes et analyser du code dans un répertoire isolé.
 - **Contrôle de l'agent de chat** — Choisissez entre confirmation systématique, acceptation des modifications ou accès complet, examinez les appels d'outils et les autorisations en temps réel, et suivez les tokens et le coût de chaque exécution.
 - **Atelier d'agents ACP** — Exécutez des agents de programmation compatibles via l'[Agent Client Protocol (ACP)](https://agentclientprotocol.com/) dans un atelier dédié, avec réponses, raisonnement et appels d'outils en streaming.
@@ -53,7 +53,7 @@ AQBot est un espace de travail IA local pour ordinateur qui réunit chat multi-f
 
 ### Gestion des skills
 
-- **Répertoires multi-sources** — Gérez les racines AQBot, Codex, Claude et Agents, dont `~/.aqbot/skills`, `~/.codex/skills`, `~/.claude/skills` et `~/.agents/skills`.
+- **Répertoires multi-sources** — Gérez les racines Rustudio, Codex, Claude et Agents, dont `~/.rustudio/skills`, `~/.codex/skills`, `~/.claude/skills` et `~/.agents/skills`.
 - **Mes skills** — Filtrez par source, activez/désactivez, consultez les détails, copiez le nom, ouvrez le dossier et désinstallez.
 - **Groupes et cibles d'installation** — Repliez les skills par group, activez/désactivez en lot, ouvrez le dossier du groupe, désinstallez le groupe entier et installez depuis `owner/repo` ou une URL GitHub vers la cible choisie.
 - **Marketplace** — Recherchez dans skills.sh et GitHub, prévisualisez les détails, ouvrez GitHub et voyez l'état d'installation.
@@ -73,7 +73,7 @@ AQBot est un espace de travail IA local pour ordinateur qui réunit chat multi-f
 ### Outils et extensions
 
 - **Protocole MCP** — Exécutez des serveurs Model Context Protocol en stdio, SSE ou StreamableHTTP.
-- **Outils intégrés** — Utilisez @aqbot/fetch et la recherche de fichiers sans serveur séparé.
+- **Outils intégrés** — Utilisez @rustudio/fetch et la recherche de fichiers sans serveur séparé.
 - **Limite de boucle outils** — Configurez le nombre maximal de boucles MCP et récupérez mieux les sessions bloquées.
 
 ### Passerelle API
@@ -90,7 +90,7 @@ AQBot est un espace de travail IA local pour ordinateur qui réunit chat multi-f
 
 ### Bureau et sécurité
 
-- **Chiffrement local** — État dans ~/.aqbot/, fichiers utilisateur dans ~/Documents/aqbot/, clés API protégées par AES-256.
+- **Chiffrement local** — État dans ~/.rustudio/, fichiers utilisateur dans ~/Documents/rustudio/, clés API protégées par AES-256.
 - **Intégration desktop** — Tray, always-on-top, raccourcis globaux, auto-start, proxy et vérification des mises à jour.
 - **11 langues** — Interface disponible en chinois simplifié/traditionnel, anglais, japonais, coréen, français, allemand, espagnol, russe, hindi et arabe.
 
@@ -104,15 +104,15 @@ AQBot est un espace de travail IA local pour ordinateur qui réunit chat multi-f
 
 ## Démarrage rapide
 
-Rendez-vous sur la page [Releases](https://github.com/AQBot-Desktop/AQBot/releases) et téléchargez le programme d'installation pour votre plateforme.
+Rustudio · Pre-release
 
 ## FAQ
 
-### macOS : AQBot est-il signé et notarié ?
+### macOS : Rustudio est-il signé et notarié ?
 
-Oui. Les installateurs macOS sont signés avec un certificat Apple Developer ID et notariés par Apple. Après avoir glissé AQBot dans le dossier **Applications**, l'app s'ouvre directement, sans désactiver Gatekeeper ni exécuter de commande dans le Terminal.
+Oui. Les installateurs macOS sont signés avec un certificat Apple Developer ID et notariés par Apple. Après avoir glissé Rustudio dans le dossier **Applications**, l'app s'ouvre directement, sans désactiver Gatekeeper ni exécuter de commande dans le Terminal.
 
-Pour utiliser la barre d'outils de sélection de texte, activez AQBot dans **Réglages Système → Confidentialité et sécurité → Accessibilité** lorsque l'app vous y invite. Si vous avez mis à jour depuis une ancienne version qui n'était pas signée avec un Developer ID, supprimez l'ancienne entrée AQBot de cette liste puis ajoutez-la à nouveau.
+Pour utiliser la barre d'outils de sélection de texte, activez Rustudio dans **Réglages Système → Confidentialité et sécurité → Accessibilité** lorsque l'app vous y invite. Si vous avez mis à jour depuis une ancienne version qui n'était pas signée avec un Developer ID, supprimez l'ancienne entrée Rustudio de cette liste puis ajoutez-la à nouveau.
 
 ## Communauté
 - [LinuxDO](https://linux.do)

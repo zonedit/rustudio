@@ -1,4 +1,4 @@
-use aqbot_core::types::{AdapterTestKinds, ModelTestKind, ProviderType};
+use rustudio_core::types::{AdapterTestKinds, ModelTestKind, ProviderType};
 
 pub fn registry_key_for_type(provider_type: &ProviderType) -> &'static str {
     match provider_type {

@@ -1,5 +1,5 @@
 import { isTauri } from '@/lib/invoke'
-import { stripAqbotTags, safeParseChatMarkdown, type ChatMarkdownNode } from '@/lib/chatMarkdown'
+import { stripRustudioTags, safeParseChatMarkdown, type ChatMarkdownNode } from '@/lib/chatMarkdown'
 import { sanitizeExportFilename } from '@/lib/filename'
 import { formatChatTime } from '@/components/chat/chatTime'
 import type { Message } from '@/types'
@@ -91,7 +91,7 @@ export interface ExportMessagesPngOptions extends TranscriptExportOptions {
 
 function getExportMessageContent(message: Message, options?: TranscriptExportOptions) {
   if (options?.includeThinking === false) {
-    return stripAqbotTags(message.content, { stripThink: message.role !== 'user' })
+    return stripRustudioTags(message.content, { stripThink: message.role !== 'user' })
   }
   return message.content
 }
@@ -215,7 +215,7 @@ function renderInlineNode(node: ChatMarkdownNode): string {
       const alt = escapeHtml(String(rec.alt ?? ''))
       const src = String(rec.src ?? '')
       // Only embed data URLs / relative media in export; remote src may break html2canvas.
-      if (/^(data:|https?:|http:\/\/aqbot-media\.localhost)/i.test(src)) {
+      if (/^(data:|https?:|http:\/\/rustudio-media\.localhost)/i.test(src)) {
         return `<img class="export-img" src="${escapeHtml(src)}" alt="${alt}" />`
       }
       return alt ? `<span class="export-img-fallback">[${alt}]</span>` : ''
@@ -514,7 +514,7 @@ function prepareClonedExportRoot(cloned: HTMLElement) {
   cloned.querySelectorAll<HTMLElement>([
     '.ant-bubble-footer',
     '.ant-actions',
-    '[class*="aqbot-action"]',
+    '[class*="rustudio-action"]',
     '[data-export-hide="true"]',
   ].join(',')).forEach((node) => {
     node.style.display = 'none'

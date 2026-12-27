@@ -222,7 +222,7 @@ export function decodeAcpAgentIcon(icon?: string | null): {
     raw.startsWith('http://')
     || raw.startsWith('https://')
     || raw.startsWith('data:image/')
-    || raw.startsWith('aqbot-media://')
+    || raw.startsWith('rustudio-media://')
   ) {
     return { type: 'url', value: raw };
   }
@@ -276,7 +276,7 @@ function DefaultBot({
 }) {
   return (
     <span
-      className="aqbot-conversation-model-icon"
+      className="rustudio-conversation-model-icon"
       style={{
         ...shellStyle(size),
         backgroundColor: colorFill,
@@ -327,7 +327,7 @@ export const AcpAgentIcon = memo(function AcpAgentIcon({
   if (decoded.type === 'emoji' && decoded.value) {
     return (
       <span
-        className="aqbot-conversation-model-icon"
+        className="rustudio-conversation-model-icon"
         style={{
           ...shellStyle(size),
           fontSize: Math.round(size * 0.62),
@@ -343,7 +343,7 @@ export const AcpAgentIcon = memo(function AcpAgentIcon({
   if (decoded.type === 'model_icon' && decoded.value) {
     return (
       <span
-        className="aqbot-conversation-model-icon"
+        className="rustudio-conversation-model-icon"
         style={shellStyle(size, { round: Math.max(4, Math.round(size * 0.18)), overflow: 'visible' })}
         title={title}
       >
@@ -359,7 +359,7 @@ export const AcpAgentIcon = memo(function AcpAgentIcon({
 
   if (customUrl && !imgFailed) {
     return (
-      <span className="aqbot-conversation-model-icon" style={shellStyle(size)} title={title}>
+      <span className="rustudio-conversation-model-icon" style={shellStyle(size)} title={title}>
         <img
           alt=""
           src={customUrl}
@@ -377,7 +377,7 @@ export const AcpAgentIcon = memo(function AcpAgentIcon({
         : undefined);
     if (src) {
       return (
-        <span className="aqbot-conversation-model-icon" style={shellStyle(size)} title={title}>
+        <span className="rustudio-conversation-model-icon" style={shellStyle(size)} title={title}>
           <img
             alt=""
             src={src}
@@ -400,7 +400,7 @@ export const AcpAgentIcon = memo(function AcpAgentIcon({
         // gradient fill id collides or fails. Keep a slight round to match app avatars.
         return (
           <span
-            className="aqbot-conversation-model-icon"
+            className="rustudio-conversation-model-icon"
             style={shellStyle(size, {
               round: Math.max(4, Math.round(size * 0.18)),
               overflow: 'hidden',
@@ -413,7 +413,7 @@ export const AcpAgentIcon = memo(function AcpAgentIcon({
       }
       return (
         <span
-          className="aqbot-conversation-model-icon"
+          className="rustudio-conversation-model-icon"
           style={{
             ...shellStyle(size),
             backgroundColor: token.colorFillSecondary,
@@ -438,7 +438,7 @@ export const AcpAgentIcon = memo(function AcpAgentIcon({
   if (registryUrl && !imgFailed) {
     return (
       <span
-        className="aqbot-conversation-model-icon"
+        className="rustudio-conversation-model-icon"
         style={shellStyle(size, {
           round: Math.max(4, Math.round(size * 0.18)),
           overflow: 'hidden',

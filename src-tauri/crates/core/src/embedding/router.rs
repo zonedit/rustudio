@@ -27,9 +27,9 @@ pub enum EmbeddingRouterError {
     Coded(String),
 }
 
-impl From<EmbeddingRouterError> for crate::error::AQBotError {
+impl From<EmbeddingRouterError> for crate::error::RustudioError {
     fn from(value: EmbeddingRouterError) -> Self {
-        crate::error::AQBotError::Coded(value.to_string())
+        crate::error::RustudioError::Coded(value.to_string())
     }
 }
 
@@ -112,7 +112,7 @@ fn validate_embeddings(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::error::AQBotError;
+    use crate::error::RustudioError;
 
     struct OkBackend {
         vectors: Vec<Vec<f32>>,
@@ -158,7 +158,7 @@ mod tests {
         }
     }
 
-    fn is_code(err: &AQBotError, code: &str) -> bool {
+    fn is_code(err: &RustudioError, code: &str) -> bool {
         err.to_string().contains(code)
     }
 

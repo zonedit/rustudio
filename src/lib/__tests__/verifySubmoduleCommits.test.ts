@@ -16,16 +16,16 @@ describe('submodule commit verification', () => {
         path: 'src-tauri/crates/open-agent-sdk',
       },
     ]);
-    expect(githubRepoFromUrl('git@github.com:AQBot-Desktop/open-agent-sdk-rust.git')).toBe(
-      'AQBot-Desktop/open-agent-sdk-rust',
+    expect(githubRepoFromUrl('git@github.com:Rustudio-Desktop/open-agent-sdk-rust.git')).toBe(
+      'Rustudio-Desktop/open-agent-sdk-rust',
     );
     expect(parseGitmodules(`[submodule "src-tauri/crates/open-agent-sdk"]
 	path = src-tauri/crates/open-agent-sdk
-	url = git@github.com:AQBot-Desktop/open-agent-sdk-rust.git
+	url = git@github.com:Rustudio-Desktop/open-agent-sdk-rust.git
 `).map(({ path, url }: { path: string; url: string }) => ({ path, url }))).toEqual([
       {
         path: 'src-tauri/crates/open-agent-sdk',
-        url: 'git@github.com:AQBot-Desktop/open-agent-sdk-rust.git',
+        url: 'git@github.com:Rustudio-Desktop/open-agent-sdk-rust.git',
       },
     ]);
   });
@@ -34,7 +34,7 @@ describe('submodule commit verification', () => {
     const missing = missingSubmoduleCommits({
       gitmodules: `[submodule "sdk"]
 	path = src-tauri/crates/open-agent-sdk
-	url = git@github.com:AQBot-Desktop/open-agent-sdk-rust.git
+	url = git@github.com:Rustudio-Desktop/open-agent-sdk-rust.git
 `,
       lsTree: '160000 commit 12140844418d749fd7059ec4622b203e6b7f181a\tsrc-tauri/crates/open-agent-sdk',
       exists: () => false,
@@ -43,8 +43,8 @@ describe('submodule commit verification', () => {
       {
         path: 'src-tauri/crates/open-agent-sdk',
         sha: '12140844418d749fd7059ec4622b203e6b7f181a',
-        repo: 'AQBot-Desktop/open-agent-sdk-rust',
-        reason: 'not on AQBot-Desktop/open-agent-sdk-rust',
+        repo: 'Rustudio-Desktop/open-agent-sdk-rust',
+        reason: 'not on Rustudio-Desktop/open-agent-sdk-rust',
       },
     ]);
   });

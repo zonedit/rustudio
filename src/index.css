@@ -45,7 +45,7 @@ body {
   outline: none !important;
 }
 
-.aqbot-acp-tool-button:focus-visible {
+.rustudio-acp-tool-button:focus-visible {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
 
@@ -211,47 +211,47 @@ b, strong, th,
   scrollbar-width: none !important;
 }
 
-.aqbot-input-textarea {
+.rustudio-input-textarea {
   scrollbar-width: thin !important;
   scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
 }
 
-.aqbot-input-textarea::-webkit-scrollbar {
+.rustudio-input-textarea::-webkit-scrollbar {
   width: 6px;
 }
 
-.aqbot-input-textarea::-webkit-scrollbar-track {
+.rustudio-input-textarea::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.aqbot-input-textarea::-webkit-scrollbar-thumb {
+.rustudio-input-textarea::-webkit-scrollbar-thumb {
   background: rgba(0, 0, 0, 0.18);
   border-radius: 999px;
 }
 
-.aqbot-input-textarea::-webkit-scrollbar-thumb:hover {
+.rustudio-input-textarea::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 0, 0, 0.28);
 }
 
-html[data-theme="dark"] .aqbot-input-textarea {
+html[data-theme="dark"] .rustudio-input-textarea {
   scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
 }
 
-html[data-theme="dark"] .aqbot-input-textarea::-webkit-scrollbar-thumb {
+html[data-theme="dark"] .rustudio-input-textarea::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.24);
 }
 
-html[data-theme="dark"] .aqbot-input-textarea::-webkit-scrollbar-thumb:hover {
+html[data-theme="dark"] .rustudio-input-textarea::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.34);
 }
 
 /* ACP nested model config choice rows */
-.aqbot-acp-model-choice[data-selected='false']:hover {
+.rustudio-acp-model-choice[data-selected='false']:hover {
   background: var(--ant-color-fill-tertiary, rgba(0, 0, 0, 0.04)) !important;
 }
 
 /* ── OverlayScrollbars custom theme ──────────────────────────────── */
-.os-theme-aqbot {
+.os-theme-rustudio {
   --os-size: 5px;
   --os-padding-perpendicular: 0;
   --os-padding-axis: 2px;
@@ -267,7 +267,7 @@ html[data-theme="dark"] .aqbot-input-textarea::-webkit-scrollbar-thumb:hover {
   --os-handle-perpendicular-size-hover: 100%;
   --os-handle-perpendicular-size-active: 100%;
 }
-html[data-theme="dark"] .os-theme-aqbot {
+html[data-theme="dark"] .os-theme-rustudio {
   --os-handle-bg: rgba(255, 255, 255, 0.08);
   --os-handle-bg-hover: rgba(255, 255, 255, 0.18);
   --os-handle-bg-active: rgba(255, 255, 255, 0.28);
@@ -295,26 +295,26 @@ html[data-theme="dark"] .chat-scroll-indicator-track.is-dragging .chat-scroll-in
   background: rgba(255, 255, 255, 0.28);
 }
 
-.aqbot-chat-tool-output-pre {
+.rustudio-chat-tool-output-pre {
   scrollbar-width: thin !important;
   scrollbar-color: rgba(0, 0, 0, 0.22) transparent;
 }
 
-.aqbot-chat-tool-output-pre::-webkit-scrollbar {
+.rustudio-chat-tool-output-pre::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-.aqbot-chat-tool-output-pre::-webkit-scrollbar-track {
+.rustudio-chat-tool-output-pre::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.aqbot-chat-tool-output-pre::-webkit-scrollbar-thumb {
+.rustudio-chat-tool-output-pre::-webkit-scrollbar-thumb {
   background: rgba(0, 0, 0, 0.22);
   border-radius: 999px;
 }
 
-html[data-theme="dark"] .aqbot-chat-tool-output-pre::-webkit-scrollbar-thumb {
+html[data-theme="dark"] .rustudio-chat-tool-output-pre::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.28);
 }
 
@@ -411,7 +411,7 @@ html[data-theme="dark"] .drawing-image-action-button.ant-btn-variant-filled:hove
 }
 
 /* Custom action item hover style (for actionRender items in @ant-design/x Actions) */
-.aqbot-action-item {
+.rustudio-action-item {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -420,11 +420,11 @@ html[data-theme="dark"] .drawing-image-action-button.ant-btn-variant-filled:hove
   border-radius: 4px;
   transition: all 0.2s ease-in-out;
 }
-.aqbot-action-item:hover {
+.rustudio-action-item:hover {
   background: var(--ant-color-bg-text-hover, rgba(0, 0, 0, 0.06));
 }
 
-.aqbot-layout-mode-button:focus-visible {
+.rustudio-layout-mode-button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
@@ -587,7 +587,7 @@ svg.lucide {
  * 2) Open state: text + icon gray out; while typing, hide selected label
  * 3) Provider "(name)" uses opacity so open-state color inherits
  */
-.aqbot-model-select.ant-select {
+.rustudio-model-select.ant-select {
   align-items: center;
 }
 
@@ -596,7 +596,7 @@ svg.lucide {
  * Absolute search input fills this box; if it collapses to icon height (16px),
  * typed characters are vertically clipped in half.
  */
-.aqbot-model-select.ant-select-single .ant-select-content {
+.rustudio-model-select.ant-select-single .ant-select-content {
   display: flex !important;
   align-items: center;
   min-width: 0;
@@ -605,7 +605,7 @@ svg.lucide {
 }
 
 /* Match input line box to the content height so caret + typed text are centered */
-.aqbot-model-select.ant-select-single:not(.ant-select-customize) .ant-select-input {
+.rustudio-model-select.ant-select-single:not(.ant-select-customize) .ant-select-input {
   line-height: var(--ant-select-font-height, 22px) !important;
   height: 100% !important;
   top: 0 !important;
@@ -614,8 +614,8 @@ svg.lucide {
   padding: 0 !important;
 }
 
-.aqbot-model-select-label,
-.aqbot-model-select-option {
+.rustudio-model-select-label,
+.rustudio-model-select-option {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -625,7 +625,7 @@ svg.lucide {
   vertical-align: middle;
 }
 
-.aqbot-model-select-icon {
+.rustudio-model-select-icon {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -638,7 +638,7 @@ svg.lucide {
   transition: opacity 0.2s ease, filter 0.2s ease;
 }
 
-.aqbot-model-select-icon > * {
+.rustudio-model-select-icon > * {
   display: flex !important;
   align-items: center;
   justify-content: center;
@@ -648,18 +648,18 @@ svg.lucide {
   line-height: 16px !important;
 }
 
-.ant-select-dropdown .aqbot-model-select-option {
+.ant-select-dropdown .rustudio-model-select-option {
   display: flex;
   align-items: center;
   min-height: 22px;
 }
 
-.aqbot-embedding-select {
+.rustudio-embedding-select {
   min-width: 0;
   max-width: 100%;
 }
 
-.aqbot-embedding-select-hint {
+.rustudio-embedding-select-hint {
   margin: 8px 0 0;
   font-size: 12px;
   line-height: 1.5;
@@ -668,7 +668,7 @@ svg.lucide {
   overflow-wrap: anywhere;
 }
 
-.aqbot-model-select-name {
+.rustudio-model-select-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -676,7 +676,7 @@ svg.lucide {
 }
 
 /* Opacity (not color) so .ant-select-open .ant-select-content color inherits */
-.aqbot-model-select-provider {
+.rustudio-model-select-provider {
   font-size: 11px;
   opacity: 0.55;
   flex-shrink: 0;
@@ -684,17 +684,17 @@ svg.lucide {
 }
 
 /* Open + no search text: dim selected icon (color/filter; avatars ignore `color`) */
-.aqbot-model-select.ant-select-open
+.rustudio-model-select.ant-select-open
   .ant-select-content:not(.ant-select-content-has-search-value)
-  .aqbot-model-select-icon {
+  .rustudio-model-select-icon {
   opacity: 0.4;
   filter: grayscale(1);
 }
 
 /* Open + typing: hide entire selected label so only search text is visible */
-.aqbot-model-select.ant-select-open
+.rustudio-model-select.ant-select-open
   .ant-select-content-has-search-value
-  .aqbot-model-select-label {
+  .rustudio-model-select-label {
   visibility: hidden;
 }
 
@@ -732,7 +732,7 @@ svg.lucide {
   pointer-events: none;
 }
 
-@keyframes aqbot-drawing-shimmer {
+@keyframes rustudio-drawing-shimmer {
   0% { background-position: 120% 0; }
   100% { background-position: -120% 0; }
 }
@@ -742,9 +742,9 @@ html[data-theme="dark"] .markstream-react .thematic-break {
   border-top-color: var(--hr-border-color, var(--border-color));
 }
 
-.aqbot-chat-text,
-.aqbot-chat-markdown,
-.aqbot-chat-markdown .markdown-renderer {
+.rustudio-chat-text,
+.rustudio-chat-markdown,
+.rustudio-chat-markdown .markdown-renderer {
   font-family: var(--chat-font-family, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
   font-size: var(--chat-font-size, 15px);
   line-height: var(--chat-line-height, 1.7);
@@ -757,8 +757,8 @@ html[data-theme="dark"] {
   --chat-text-color: rgba(255, 255, 255, 0.9);
 }
 
-.aqbot-chat-markdown .link-node,
-.aqbot-chat-markdown .link-loading {
+.rustudio-chat-markdown .link-node,
+.rustudio-chat-markdown .link-loading {
   color: var(--color-primary, #1677ff);
 }
 
@@ -768,25 +768,25 @@ html[data-theme="dark"] .ms-tooltip[data-dark="true"] {
   color: #fff;
 }
 
-.aqbot-chat-markdown p,
-.aqbot-chat-markdown .paragraph-node {
+.rustudio-chat-markdown p,
+.rustudio-chat-markdown .paragraph-node {
   margin-block: 0.45em;
 }
 
-.aqbot-chat-markdown {
+.rustudio-chat-markdown {
   /* Keep the marker box, its gap, and the list gutter in one place.
      ACP plan, the selection toolbar, and update notes clip overflow, so the
      gutter is the marker box plus 0.2em and the marker must not leave the list. */
-  --aqbot-list-marker-gap: 0.25em;
-  --aqbot-list-marker-min: 1.6em;
-  --aqbot-list-marker-box: calc(var(--aqbot-list-marker-min) + var(--aqbot-list-marker-gap));
-  --aqbot-list-gutter: calc(var(--aqbot-list-marker-box) + 0.2em);
+  --rustudio-list-marker-gap: 0.25em;
+  --rustudio-list-marker-min: 1.6em;
+  --rustudio-list-marker-box: calc(var(--rustudio-list-marker-min) + var(--rustudio-list-marker-gap));
+  --rustudio-list-gutter: calc(var(--rustudio-list-marker-box) + 0.2em);
 }
 
-.aqbot-chat-markdown ul,
-.aqbot-chat-markdown ol {
+.rustudio-chat-markdown ul,
+.rustudio-chat-markdown ol {
   margin-block: 0.35em;
-  padding-inline-start: var(--aqbot-list-gutter);
+  padding-inline-start: var(--rustudio-list-gutter);
   /* Native ::marker boxes are unreliable inside the chat WebViews: WKWebView
      anchors `outside` markers to overflowing inner containers (e.g. Monaco
      code blocks) where ancestor overflow clips them (webkit.org/b/292989),
@@ -800,22 +800,22 @@ html[data-theme="dark"] .ms-tooltip[data-dark="true"] {
 
 /* `display: block` drops the UA list-item marker. Tailwind's my-* / pl-1.5
    otherwise stack a second inset and uneven gaps around nested lists. */
-.aqbot-chat-markdown li.list-item {
+.rustudio-chat-markdown li.list-item {
   display: block;
   list-style: none;
   margin-block: 0;
   padding-inline-start: 0;
 }
 
-.aqbot-chat-markdown li::marker {
+.rustudio-chat-markdown li::marker {
   content: none;
 }
 
-.aqbot-chat-markdown li.list-item + li.list-item {
+.rustudio-chat-markdown li.list-item + li.list-item {
   margin-top: 0.35em;
 }
 
-.aqbot-chat-markdown li::before {
+.rustudio-chat-markdown li::before {
   /* An in-flow inline-block can neither be mis-anchored onto an inner
      container nor clipped by ancestor overflow. The box is pulled back by
      its full width so it parks inside the list's inline padding: markers
@@ -828,34 +828,34 @@ html[data-theme="dark"] .ms-tooltip[data-dark="true"] {
      Tailwind's global border-box reset, so the negative margin lands the
      text back on the li content edge. */
   box-sizing: content-box;
-  min-width: var(--aqbot-list-marker-min);
-  padding-inline-end: var(--aqbot-list-marker-gap);
-  margin-inline-start: calc(var(--aqbot-list-marker-box) * -1);
+  min-width: var(--rustudio-list-marker-min);
+  padding-inline-end: var(--rustudio-list-marker-gap);
+  margin-inline-start: calc(var(--rustudio-list-marker-box) * -1);
   text-align: end;
   white-space: nowrap;
 }
 
-.aqbot-chat-markdown ul > li::before {
+.rustudio-chat-markdown ul > li::before {
   content: "•";
 }
 
-.aqbot-chat-markdown ol > li::before {
+.rustudio-chat-markdown ol > li::before {
   /* ListItemNode stamps the resolved ordinal (start + index) on `value`, so
      attr() shows the right number without depending on counter(list-item). */
   content: attr(value) ".";
 }
 
 /* `display: block` stops the UA list-item counter. Number raw <li>s ourselves. */
-.aqbot-chat-markdown ol {
-  counter-reset: aqbot-list-item;
+.rustudio-chat-markdown ol {
+  counter-reset: rustudio-list-item;
 }
 
-.aqbot-chat-markdown ol > li {
-  counter-increment: aqbot-list-item;
+.rustudio-chat-markdown ol > li {
+  counter-increment: rustudio-list-item;
 }
 
-.aqbot-chat-markdown ol > li:not([value])::before {
-  content: counter(aqbot-list-item) ".";
+.rustudio-chat-markdown ol > li:not([value])::before {
+  content: counter(rustudio-list-item) ".";
 }
 
 /* markstream-react wraps every list item's text in a block-level
@@ -863,34 +863,34 @@ html[data-theme="dark"] .ms-tooltip[data-dark="true"] {
    onto its own line. Keeping the first paragraph inline puts the marker
    back on the text line; later block children (code blocks, nested lists)
    still break onto their own lines as before. */
-.aqbot-chat-markdown li > p:first-child,
-.aqbot-chat-markdown li > .paragraph-node:first-child {
+.rustudio-chat-markdown li > p:first-child,
+.rustudio-chat-markdown li > .paragraph-node:first-child {
   display: inline;
 }
 
-.aqbot-chat-markdown li + li {
+.rustudio-chat-markdown li + li {
   margin-top: 0.35em;
 }
 
-.aqbot-chat-markdown blockquote {
+.rustudio-chat-markdown blockquote {
   margin-block: 0.7em;
 }
 
-.aqbot-chat-markdown pre,
-.aqbot-chat-markdown code {
+.rustudio-chat-markdown pre,
+.rustudio-chat-markdown code {
   font-family: var(--code-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace);
 }
 
 /* Chat markdown runs inside a Tauri WebView where `content-visibility:auto`
  * can leave freshly completed assistant content unpainted until the next
  * scroll/repaint. Keep chat message renderers painted in this shell only. */
-.aqbot-chat-markdown > .markdown-renderer,
-.aqbot-chat-markdown .code-block-container {
+.rustudio-chat-markdown > .markdown-renderer,
+.rustudio-chat-markdown .code-block-container {
   content-visibility: visible;
   contain-intrinsic-size: auto;
 }
 
-/* Let AQBot own chat bottom-lock behavior instead of browser scroll anchoring.
+/* Let Rustudio own chat bottom-lock behavior instead of browser scroll anchoring.
  * Async math / diagram rendering can otherwise move the viewport without any
  * user input and trick the chat into thinking the user scrolled away. */
 [data-message-area] .ant-bubble-list-scroll-box {
@@ -932,52 +932,52 @@ html[data-theme="dark"] .katex-display {
 }
 
 /* Multi-model side-by-side: constrain bubble ancestors so overflow works */
-.ant-bubble:has(.aqbot-multi-model-scroll) {
+.ant-bubble:has(.rustudio-multi-model-scroll) {
   overflow: hidden;
   min-width: 0;
 }
-.ant-bubble:has(.aqbot-multi-model-scroll) .ant-bubble-body {
+.ant-bubble:has(.rustudio-multi-model-scroll) .ant-bubble-body {
   overflow: hidden;
   min-width: 0;
 }
-.ant-bubble:has(.aqbot-multi-model-scroll) .ant-bubble-content {
+.ant-bubble:has(.rustudio-multi-model-scroll) .ant-bubble-content {
   overflow: hidden;
   min-width: 0;
 }
 
-.aqbot-multi-model-scroll,
-.aqbot-multi-model-lane-scroll {
+.rustudio-multi-model-scroll,
+.rustudio-multi-model-lane-scroll {
   container-type: inline-size;
   --os-size: 10px;
 }
-.aqbot-multi-model-track {
+.rustudio-multi-model-track {
   display: flex;
   gap: 12px;
   min-width: 100%;
   width: max-content;
   align-items: stretch;
 }
-.aqbot-multi-model-card {
+.rustudio-multi-model-card {
   flex: 0 0 auto;
   min-width: 420px;
   width: max(420px, calc((100cqw - 12px) / 2));
 }
-.aqbot-multi-model-card-fit {
+.rustudio-multi-model-card-fit {
   flex: 1 1 0;
   min-width: 0;
   width: auto;
 }
-.aqbot-multi-model-card-custom {
+.rustudio-multi-model-card-custom {
   flex: 0 0 auto;
 }
-.aqbot-multi-model-lane-scroll .ant-bubble {
+.rustudio-multi-model-lane-scroll .ant-bubble {
   padding-inline: 0;
 }
-.aqbot-multi-model-lane-scroll .ant-bubble-content-wrapper {
+.rustudio-multi-model-lane-scroll .ant-bubble-content-wrapper {
   min-width: 0;
 }
-.aqbot-multi-model-card-fit .ant-bubble-start .ant-bubble-content-wrapper,
-.aqbot-multi-model-card-fit .ant-bubble-start .ant-bubble-body {
+.rustudio-multi-model-card-fit .ant-bubble-start .ant-bubble-content-wrapper,
+.rustudio-multi-model-card-fit .ant-bubble-start .ant-bubble-body {
   flex: 1;
   width: 100%;
   min-width: 0;

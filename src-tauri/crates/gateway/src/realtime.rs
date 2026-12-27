@@ -67,13 +67,13 @@ pub async fn realtime_handler(
     };
 
     // Verify key before upgrading
-    match aqbot_core::repo::gateway::verify_key(&state.db, &api_key).await {
+    match rustudio_core::repo::gateway::verify_key(&state.db, &api_key).await {
         Ok(key) => {
             // Update last_used_at in background
             let pool_bg = state.db.clone();
             let key_id = key.id.clone();
             tokio::spawn(async move {
-                let _ = aqbot_core::repo::gateway::update_last_used(&pool_bg, &key_id).await;
+                let _ = rustudio_core::repo::gateway::update_last_used(&pool_bg, &key_id).await;
             });
 
             ws.on_upgrade(move |socket| handle_realtime_session(socket, state.db))

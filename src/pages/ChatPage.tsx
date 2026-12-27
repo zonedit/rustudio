@@ -31,11 +31,11 @@ export function ChatPage() {
     };
     const handleOpenSearch = () => setSearchOpen(true);
 
-    window.addEventListener('aqbot:toggle-chat-sidebar', handleToggleChatSidebar);
-    window.addEventListener('aqbot:open-conversation-search', handleOpenSearch);
+    window.addEventListener('rustudio:toggle-chat-sidebar', handleToggleChatSidebar);
+    window.addEventListener('rustudio:open-conversation-search', handleOpenSearch);
     return () => {
-      window.removeEventListener('aqbot:toggle-chat-sidebar', handleToggleChatSidebar);
-      window.removeEventListener('aqbot:open-conversation-search', handleOpenSearch);
+      window.removeEventListener('rustudio:toggle-chat-sidebar', handleToggleChatSidebar);
+      window.removeEventListener('rustudio:open-conversation-search', handleOpenSearch);
     };
   }, [saveSettings]);
 

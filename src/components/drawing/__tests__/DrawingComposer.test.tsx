@@ -1,3 +1,4 @@
+import { translateZhCN } from '@/test/i18nTestTranslator';
 import { App } from 'antd';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,7 +17,7 @@ vi.mock('@/lib/invoke', () => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (_key: string, fallback?: string) => fallback ?? _key,
+    t: (_key: string, _fallback?: string) => translateZhCN(_key),
   }),
 }));
 

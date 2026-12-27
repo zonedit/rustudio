@@ -11,7 +11,7 @@ use super::{
 pub(super) fn create_backup(codex_home: &Path, changes: &[SessionChange]) -> Result<PathBuf> {
     let backup_dir = codex_home
         .join("backups_state")
-        .join("aqbot-session-visibility")
+        .join("rustudio-session-visibility")
         .join(Utc::now().format("%Y%m%d-%H%M%S-%3f").to_string());
     fs::create_dir_all(&backup_dir)?;
     for change in changes {
@@ -38,7 +38,7 @@ fn copy_if_exists(src: &Path, dest: &Path) -> Result<()> {
 fn write_backup_metadata(backup_dir: &Path, changed_files: usize) -> Result<()> {
     let content = serde_json::to_string_pretty(&json!({
         "version": 1,
-        "namespace": "aqbot-session-visibility",
+        "namespace": "rustudio-session-visibility",
         "createdAt": Utc::now().to_rfc3339(),
         "changedSessionFiles": changed_files
     }))

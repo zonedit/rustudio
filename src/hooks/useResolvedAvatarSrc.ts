@@ -15,9 +15,9 @@ function getDirectAvatarSource(value: string): string | undefined {
   const normalizedPrefix = value.slice(0, 64).toLowerCase();
   if (
     normalizedPrefix.startsWith('data:image/')
-    || normalizedPrefix.startsWith('aqbot-media://stored/')
-    || normalizedPrefix.startsWith('http://aqbot-media.localhost/stored/')
-    || normalizedPrefix.startsWith('https://aqbot-media.localhost/stored/')
+    || normalizedPrefix.startsWith('rustudio-media://stored/')
+    || normalizedPrefix.startsWith('http://rustudio-media.localhost/stored/')
+    || normalizedPrefix.startsWith('https://rustudio-media.localhost/stored/')
   ) {
     return value;
   }

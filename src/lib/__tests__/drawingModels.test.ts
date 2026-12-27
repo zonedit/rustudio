@@ -242,7 +242,7 @@ describe('drawing model/provider filtering', () => {
     ]);
   });
 
-  it('hides unsupported gpt-image-2 parameters instead of disabling them', () => {
+  it('filters background and compression options by model and format', () => {
     const labels: Record<string, string> = {
       'drawing.option.auto': '自动',
       'drawing.option.background.opaque': '不透明',
@@ -255,7 +255,7 @@ describe('drawing model/provider filtering', () => {
       'opaque',
     ]);
     expect(getDrawingBackgroundOptions(t, 'gpt-image-1').map((item) => item.value)).toContain('transparent');
-    expect(isDrawingOutputCompressionSupported('gpt-image-2', 'jpeg')).toBe(false);
+    expect(isDrawingOutputCompressionSupported('gpt-image-2', 'jpeg')).toBe(true);
     expect(isDrawingOutputCompressionSupported('gpt-image-1', 'jpeg')).toBe(true);
     expect(isDrawingOutputCompressionSupported('gpt-image-1', 'png')).toBe(false);
   });
@@ -294,7 +294,7 @@ describe('drawing model/provider filtering', () => {
     expect(compression?.visibleWhen?.(renderContext(settingsFixture({
       modelId: 'gpt-image-2',
       outputFormat: 'jpeg',
-    })))).toBe(false);
+    })))).toBe(true);
     expect(compression?.visibleWhen?.(renderContext(settingsFixture({
       modelId: 'gpt-image-1',
       outputFormat: 'jpeg',
@@ -313,7 +313,7 @@ describe('drawing model/provider filtering', () => {
       outputCompression: 80,
     }))).toMatchObject({
       background: 'auto',
-      outputCompression: undefined,
+      outputCompression: 80,
     });
     expect(normalizeDrawingSettingsByConfig(settingsFixture({
       modelId: 'gpt-image-1',
@@ -324,5 +324,12 @@ describe('drawing model/provider filtering', () => {
       background: 'transparent',
       outputCompression: 80,
     });
+  });
+
+  it('accepts valid GPT-Image-2 dimensions and resets invalid dimensions', () => {
+    const settings = settingsFixture({ modelId: 'gpt-image-2' });
+    expect(normalizeDrawingSettingsByConfig({ ...settings, size: '1536x1024' }).size).toBe('1536x1024');
+    expect(normalizeDrawingSettingsByConfig({ ...settings, size: 'invalid-size' }).size).toBe('auto');
+    expect(normalizeDrawingSettingsByConfig({ ...settings, size: '3840x16' }).size).toBe('auto');
   });
 });

@@ -29,7 +29,7 @@ pub(crate) fn get_shell_path() -> String {
 /// Re-read the login-shell PATH unless the cached value is younger than
 /// `min_age`.
 ///
-/// Agent CLIs are often installed while AQBot is running, and their installers
+/// Agent CLIs are often installed while Rustudio is running, and their installers
 /// append to the shell profile. Call this before user-initiated lookups (adding
 /// or probing an Agent, or a launch whose command is missing) so a fresh
 /// install is visible without restarting the app.
@@ -115,8 +115,8 @@ fn shell_candidates() -> Vec<String> {
 
 #[cfg(unix)]
 fn read_path_from_shell(shell: &str) -> Option<String> {
-    const START: &str = "__AQBOT_PATH_START__";
-    const END: &str = "__AQBOT_PATH_END__";
+    const START: &str = "__RUSTUDIO_PATH_START__";
+    const END: &str = "__RUSTUDIO_PATH_END__";
     let print_path = format!("printf '{START}'; printenv PATH; printf '{END}'");
     let output = std::process::Command::new(shell)
         .args(["-i", "-l", "-c", &print_path])
@@ -213,9 +213,9 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn marked_path_ignores_interactive_shell_noise() {
-        let output = b"noise\n__AQBOT_PATH_START__/opt/bin:/usr/bin__AQBOT_PATH_END__\n";
+        let output = b"noise\n__RUSTUDIO_PATH_START__/opt/bin:/usr/bin__RUSTUDIO_PATH_END__\n";
         let path =
-            extract_marked_path(output, "__AQBOT_PATH_START__", "__AQBOT_PATH_END__").unwrap();
+            extract_marked_path(output, "__RUSTUDIO_PATH_START__", "__RUSTUDIO_PATH_END__").unwrap();
         assert_eq!(path, "/opt/bin:/usr/bin");
     }
 

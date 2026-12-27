@@ -90,7 +90,7 @@ vi.mock('react-i18next', () => ({
         'settings.compressionKeepLastNHint': '此为全局默认',
         'settings.agentSettings': 'Agent',
         'settings.agentWorkspaceRoot': '默认工作目录',
-        'settings.agentWorkspaceRootDesc': '新 Agent 对话会在该目录下自动创建独立工作目录。留空时使用 ~/.aqbot/workspace。',
+        'settings.agentWorkspaceRootDesc': '新 Agent 对话会在该目录下自动创建独立工作目录。留空时使用 ~/.rustudio/workspace。',
         'settings.agentWorkspaceRootPlaceholder': '留空使用默认目录',
         'settings.selectAgentWorkspaceRoot': '选择默认工作目录',
         'settings.agentWorkspaceNameStrategy': '目录命名格式',
@@ -767,9 +767,9 @@ describe('ConversationSettings', () => {
     expect(within(agentGroup as HTMLElement).getByText('目录命名格式')).toBeInTheDocument();
     expect(within(agentGroup as HTMLElement).getByText('预览：2023-11-14-22-13-20')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText('默认工作目录'), { target: { value: '/tmp/aqbot-agents' } });
+    fireEvent.change(screen.getByLabelText('默认工作目录'), { target: { value: '/tmp/rustudio-agents' } });
     expect(mocks.saveSettings).toHaveBeenCalledWith({
-      agent_workspace_root: '/tmp/aqbot-agents',
+      agent_workspace_root: '/tmp/rustudio-agents',
     });
 
     const selects = screen.getAllByRole('combobox');

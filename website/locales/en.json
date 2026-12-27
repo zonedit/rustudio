@@ -1,15 +1,15 @@
 {
   "meta": {
     "site_tagline": "Local-first AI desktop client",
-    "home_title": "AQBot — Open-Source AI Desktop Client & Local API Gateway",
+    "home_title": "Rustudio — Open-Source AI Desktop Client & Local API Gateway",
     "home_description": "Free, open-source AI desktop app for macOS, Windows and Linux. Chat with OpenAI, Claude, Gemini, DeepSeek and Qwen, with agents, MCP tools, a local knowledge base and an API gateway.",
     "features_title": "Features: Multi-model Chat, Agents, MCP and API Gateway",
-    "features_description": "Every AQBot feature in one place: multi-provider chat, built-in and ACP agents, roles, Skills, MCP tools, web search, sqlite-vec knowledge bases, a local API gateway, imports and encrypted backups.",
-    "download_title": "Download AQBot for macOS, Windows & Linux — Free",
-    "download_description": "Download the latest AQBot release for macOS (Apple Silicon and Intel), Windows (x64 and ARM64) and Linux (AppImage, deb, rpm). Free and open source under AGPL-3.0.",
-    "faq_title": "AQBot FAQ — Privacy, Providers, Gateway & Data",
-    "faq_description": "Answers about AQBot: pricing and license, supported platforms and model providers, where data is stored, the API gateway, MCP, ACP agents, imports, backups and macOS signing and notarization.",
-    "docs_title_suffix": "AQBot Docs",
+    "features_description": "Every Rustudio feature in one place: multi-provider chat, built-in and ACP agents, roles, Skills, MCP tools, web search, sqlite-vec knowledge bases, a local API gateway, imports and encrypted backups.",
+    "download_title": "Download Rustudio for macOS, Windows & Linux — Free",
+    "download_description": "Download the latest Rustudio release for macOS (Apple Silicon and Intel), Windows (x64 and ARM64) and Linux (AppImage, deb, rpm). Free and open source under AGPL-3.0.",
+    "faq_title": "Rustudio FAQ — Privacy, Providers, Gateway & Data",
+    "faq_description": "Answers about Rustudio: pricing and license, supported platforms and model providers, where data is stored, the API gateway, MCP, ACP agents, imports, backups and macOS signing and notarization.",
+    "docs_title_suffix": "Rustudio Docs",
     "notfound_title": "Page not found"
   },
   "nav": {
@@ -47,8 +47,8 @@
     "learn_more": "Learn more",
     "read_guide": "Read the guide",
     "enlarge": "Enlarge screenshot: {{name}}",
-    "screenshot_alt": "AQBot screenshot: {{name}}",
-    "logo_alt": "AQBot logo",
+    "screenshot_alt": "Rustudio screenshot: {{name}}",
+    "logo_alt": "Rustudio logo",
     "callout_tip": "Tip",
     "callout_info": "Note",
     "callout_warning": "Warning",
@@ -61,9 +61,9 @@
   },
   "hero": {
     "title": "The open-source AI desktop client for every model",
-    "lede": "AQBot is a free, open-source AI desktop client. Chat with any provider, hand tasks to agents, ground answers in your own documents, and share your models with coding tools through a local API gateway.",
+    "lede": "Rustudio is a free, open-source AI desktop client. Chat with any provider, hand tasks to agents, ground answers in your own documents, and share your models with coding tools through a local API gateway.",
     "cta_download": "Download for {{os}}",
-    "cta_download_generic": "Download AQBot",
+    "cta_download_generic": "Download Rustudio",
     "cta_github": "Source on GitHub",
     "other_platforms": "Other platforms and formats",
     "meta_version": "Version {{version}}",
@@ -71,7 +71,7 @@
     "meta_license": "AGPL-3.0 open source"
   },
   "demo": {
-    "label": "Interactive preview of the AQBot window",
+    "label": "Interactive preview of the Rustudio window",
     "tabs_label": "Preview scenes",
     "tab_chat": "Chat",
     "tab_agent": "Agent",
@@ -113,23 +113,23 @@
     "gw_requests": "Requests today"
   },
   "home": {
-    "capabilities_title": "What you can do with AQBot",
+    "capabilities_title": "What you can do with Rustudio",
     "capabilities_lede": "One app covers the daily AI work that usually needs several: chatting, delegating, researching and serving models to other tools.",
     "cap_chat_title": "Chat with any model",
     "cap_chat_body": "Connect OpenAI, Claude, Gemini, DeepSeek, Qwen or any OpenAI-compatible endpoint. Compare answers from several models side by side, branch conversations and keep message versions.",
     "cap_agent_title": "Hand work to agents",
     "cap_agent_body": "Switch a chat into Agent mode to read, edit and run code in a folder with per-action approval, or open the ACP workbench to drive Codex, Claude Agent, Gemini CLI and other ACP agents.",
     "cap_tools_title": "Extend with MCP and Skills",
-    "cap_tools_body": "Run MCP servers over stdio, SSE or StreamableHTTP, use built-in tools such as @aqbot/fetch, and manage Skills folders for AQBot, Codex, Claude and Agents in one place.",
+    "cap_tools_body": "Run MCP servers over stdio, SSE or StreamableHTTP, use built-in tools such as @rustudio/fetch, and manage Skills folders for Rustudio, Codex, Claude and Agents in one place.",
     "cap_knowledge_title": "Answer from your documents",
     "cap_knowledge_body": "Index private files into a local sqlite-vec knowledge base, add web search from Tavily, Exa, Zhipu or Bocha, and attach memories and files to the context.",
     "cap_gateway_title": "Serve your models locally",
     "cap_gateway_body": "Expose configured providers as OpenAI, Claude and Gemini compatible endpoints, with gateway keys, TLS, request logs and usage stats for tools like Claude Code and Codex CLI.",
     "cap_data_title": "Keep data on your machine",
-    "cap_data_body": "App state lives in ~/.aqbot and your files in ~/Documents/aqbot. API keys are encrypted with AES-256, and backups go to a local folder, WebDAV or S3-compatible storage.",
+    "cap_data_body": "App state lives in ~/.rustudio and your files in ~/Documents/rustudio. API keys are encrypted with AES-256, and backups go to a local folder, WebDAV or S3-compatible storage.",
     "gallery_title": "A look inside",
     "gallery_lede": "Screenshots from the current desktop app. Select a view to enlarge it.",
-    "gateway_title": "Use AQBot as the backend for your coding tools",
+    "gateway_title": "Use Rustudio as the backend for your coding tools",
     "gateway_body": "Start the gateway once and the coding tools on your machine can reach every model you already configured. Keys, routing and usage stay in one place.",
     "gateway_point_1": "OpenAI Chat Completions, OpenAI Responses, Claude and Gemini native formats",
     "gateway_point_2": "Separate gateway keys, self-signed or custom TLS certificates",
@@ -137,7 +137,7 @@
     "gateway_snippets_label": "Client configuration examples",
     "gateway_note": "Replace YOUR_KEY with a key generated under API Gateway → Keys. 8080 is the default HTTP port.",
     "local_title": "Local-first by design",
-    "local_body": "AQBot keeps application state and user files in two predictable folders, so you can inspect, back up or move them with ordinary tools.",
+    "local_body": "Rustudio keeps application state and user files in two predictable folders, so you can inspect, back up or move them with ordinary tools.",
     "local_state": "Database, encryption key, vector store and TLS files",
     "local_files": "Images, attachments and backups you can browse",
     "local_point_1": "API keys protected with AES-256 and a local master key",
@@ -147,20 +147,20 @@
     "languages_body": "Both the app and this website can be read in the following languages.",
     "faq_title": "Questions people ask",
     "faq_more": "See all questions",
-    "cta_title": "Get AQBot",
+    "cta_title": "Get Rustudio",
     "cta_body": "Free and open source for macOS, Windows and Linux.",
     "cta_all": "All downloads",
     "gateway_quick": "Quick Connect writes the gateway address and key into the configuration of Claude Code, Codex, OpenCode, Gemini CLI and Cursor. The snippets below are the manual equivalent."
   },
   "features": {
     "title": "Features",
-    "lede": "Everything AQBot can do today, grouped by area. The list follows the project README and is updated with each release.",
+    "lede": "Everything Rustudio can do today, grouped by area. The list follows the project README and is updated with each release.",
     "toc_label": "Feature areas",
     "cta_title": "Try it on your desktop",
-    "cta_body": "Install AQBot and connect your first provider in a few minutes."
+    "cta_body": "Install Rustudio and connect your first provider in a few minutes."
   },
   "download": {
-    "title": "Download AQBot",
+    "title": "Download Rustudio",
     "lede": "Free and open source. Pick the installer for your system; every file comes from the official GitHub release.",
     "recommended": "Recommended for your device",
     "detected": "Detected: {{os}}",
@@ -187,10 +187,10 @@
     "kind_rpm": "Fedora / RHEL / openSUSE (.rpm)",
     "install_title": "Install",
     "install_macos_1": "Open the downloaded .dmg file.",
-    "install_macos_2": "Drag AQBot into the Applications folder.",
-    "install_macos_3": "Launch AQBot from Applications. The app is notarized by Apple and opens without extra steps.",
+    "install_macos_2": "Drag Rustudio into the Applications folder.",
+    "install_macos_3": "Launch Rustudio from Applications. The app is notarized by Apple and opens without extra steps.",
     "install_windows_1": "Run the .exe or .msi installer, or extract the portable .zip anywhere.",
-    "install_windows_2": "Follow the setup wizard and start AQBot from the Start menu.",
+    "install_windows_2": "Follow the setup wizard and start Rustudio from the Start menu.",
     "install_windows_3": "Launch at login and global shortcuts can be enabled in Settings.",
     "install_linux_1": "Debian and Ubuntu",
     "install_linux_2": "Fedora, RHEL and openSUSE",
@@ -204,51 +204,51 @@
   },
   "faq": {
     "title": "Frequently asked questions",
-    "lede": "Short answers about what AQBot is, how it handles your data and how to set it up.",
+    "lede": "Short answers about what Rustudio is, how it handles your data and how to set it up.",
     "items": [
       {
-        "q": "What is AQBot?",
-        "a": "AQBot is a free, open-source desktop AI client for macOS, Windows and Linux. It combines multi-provider chat, agents, MCP tools, local knowledge bases and a local API gateway in one application, and keeps app data and user files on your computer."
+        "q": "What is Rustudio?",
+        "a": "Rustudio is a free, open-source desktop AI client for macOS, Windows and Linux. It combines multi-provider chat, agents, MCP tools, local knowledge bases and a local API gateway in one application, and keeps app data and user files on your computer."
       },
       {
-        "q": "Is AQBot free?",
-        "a": "Yes. AQBot is free to download and use, and its source code is published on GitHub under the AGPL-3.0 license. You pay only the model providers you choose to connect, or nothing if you run local models."
+        "q": "Is Rustudio free?",
+        "a": "Yes. Rustudio is free to download and use, and its source code is published on GitHub under the AGPL-3.0 license. You pay only the model providers you choose to connect, or nothing if you run local models."
       },
       {
         "q": "Which AI providers and models can I use?",
-        "a": "AQBot connects to OpenAI, Claude, Gemini, DeepSeek, Qwen and any OpenAI-compatible endpoint, including local servers such as Ollama. You can set a custom Base URL, API path, headers and proxy per provider, and import providers from aqbot:// links or CC Switch."
+        "a": "Rustudio connects to OpenAI, Claude, Gemini, DeepSeek, Qwen and any OpenAI-compatible endpoint, including local servers such as Ollama. You can set a custom Base URL, API path, headers and proxy per provider, and import providers from rustudio:// links or CC Switch."
       },
       {
         "q": "Which operating systems are supported?",
         "a": "macOS on Apple Silicon and Intel, Windows 10 and 11 on x64 and ARM64, and Linux on x64 and ARM64 through AppImage, deb and rpm packages."
       },
       {
-        "q": "Where does AQBot store my data?",
-        "a": "Application state such as the database, encryption key and vector store lives in ~/.aqbot. Your images, attachments and backups live in ~/Documents/aqbot. API keys are encrypted with AES-256 using a local master key."
+        "q": "Where does Rustudio store my data?",
+        "a": "Application state such as the database, encryption key and vector store lives in ~/.rustudio. Your images, attachments and backups live in ~/Documents/rustudio. API keys are encrypted with AES-256 using a local master key."
       },
       {
-        "q": "How do I use AQBot with Claude Code, Codex CLI or Gemini CLI?",
-        "a": "Start the API gateway in AQBot and generate a gateway key. Quick Connect then writes the address and key into Claude Code, Codex, OpenCode, Gemini CLI or Cursor for you; manually, Claude Code needs ANTHROPIC_BASE_URL=http://localhost:8080/v1 and ANTHROPIC_AUTH_TOKEN set to the gateway key."
+        "q": "How do I use Rustudio with Claude Code, Codex CLI or Gemini CLI?",
+        "a": "Start the API gateway in Rustudio and generate a gateway key. Quick Connect then writes the address and key into Claude Code, Codex, OpenCode, Gemini CLI or Cursor for you; manually, Claude Code needs ANTHROPIC_BASE_URL=http://localhost:8080/v1 and ANTHROPIC_AUTH_TOKEN set to the gateway key."
       },
       {
-        "q": "Does AQBot support MCP?",
-        "a": "Yes. AQBot is an MCP client that runs Model Context Protocol servers over stdio, SSE or StreamableHTTP, and includes built-in tools such as @aqbot/fetch. The maximum number of tool-call rounds is configurable."
+        "q": "Does Rustudio support MCP?",
+        "a": "Yes. Rustudio is an MCP client that runs Model Context Protocol servers over stdio, SSE or StreamableHTTP, and includes built-in tools such as @rustudio/fetch. The maximum number of tool-call rounds is configurable."
       },
       {
         "q": "What is the difference between the chat Agent and the ACP workbench?",
-        "a": "The chat Agent uses the providers you configured in AQBot to read and edit files and run commands in a folder you choose, with approval modes; that folder is the starting working directory, not a sandbox. The ACP workbench runs external agents that speak the Agent Client Protocol, such as Codex, Claude Agent, Gemini CLI, Cline and OpenCode."
+        "a": "The chat Agent uses the providers you configured in Rustudio to read and edit files and run commands in a folder you choose, with approval modes; that folder is the starting working directory, not a sandbox. The ACP workbench runs external agents that speak the Agent Client Protocol, such as Codex, Claude Agent, Gemini CLI, Cline and OpenCode."
       },
       {
         "q": "Can I import my existing conversations?",
-        "a": "Yes. AQBot imports official ChatGPT exports, Cherry Studio backups and Kelivo backups with a preview, warnings and duplicate handling. Cherry Studio and Kelivo imports can also migrate providers, API keys and attachments."
+        "a": "Yes. Rustudio imports official ChatGPT exports, Cherry Studio backups and Kelivo backups with a preview, warnings and duplicate handling. Cherry Studio and Kelivo imports can also migrate providers, API keys and attachments."
       },
       {
         "q": "How do backups work?",
-        "a": "You can back up and restore manually or on a schedule to a local folder, a WebDAV server or S3-compatible storage. Local backups go to ~/Documents/aqbot/backups by default."
+        "a": "You can back up and restore manually or on a schedule to a local folder, a WebDAV server or S3-compatible storage. Local backups go to ~/Documents/rustudio/backups by default."
       },
       {
-        "q": "macOS: Is AQBot signed and notarized by Apple?",
-        "a": "Yes. The macOS installers are signed with an Apple Developer ID certificate and notarized by Apple, so AQBot opens directly after you drag it into Applications, without changing Gatekeeper settings. After upgrading from an older version, re-enable AQBot under System Settings → Privacy & Security → Accessibility to keep using the text-selection toolbar."
+        "q": "macOS: Is Rustudio signed and notarized by Apple?",
+        "a": "Yes. The macOS installers are signed with an Apple Developer ID certificate and notarized by Apple, so Rustudio opens directly after you drag it into Applications, without changing Gatekeeper settings. After upgrading from an older version, re-enable Rustudio under System Settings → Privacy & Security → Accessibility to keep using the text-selection toolbar."
       },
       {
         "q": "Which interface languages are available?",
@@ -266,7 +266,7 @@
     "updated": "Last updated {{date}}"
   },
   "footer": {
-    "about": "AQBot is a free, open-source, local-first AI desktop client for macOS, Windows and Linux.",
+    "about": "Rustudio is a free, open-source, local-first AI desktop client for macOS, Windows and Linux.",
     "product": "Product",
     "resources": "Resources",
     "community": "Community",

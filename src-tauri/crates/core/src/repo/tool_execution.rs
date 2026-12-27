@@ -1,7 +1,7 @@
 use sea_orm::*;
 
 use crate::entity::tool_executions;
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::inline_media::filter_complete_inline_data;
 use crate::types::ToolExecution;
 use crate::utils::gen_id;
@@ -76,7 +76,7 @@ pub async fn create_tool_execution(
     let model = tool_executions::Entity::find_by_id(&id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("ToolExecution {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("ToolExecution {}", id)))?;
 
     Ok(model_to_tool_execution(model))
 }
@@ -91,7 +91,7 @@ pub async fn update_tool_execution_status(
     let model = tool_executions::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("ToolExecution {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("ToolExecution {}", id)))?;
 
     let mut am: tool_executions::ActiveModel = model.into();
     am.status = Set(sanitize_text(status));
@@ -110,7 +110,7 @@ pub async fn update_tool_execution_approval_status(
     let model = tool_executions::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("ToolExecution {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("ToolExecution {}", id)))?;
 
     let mut am: tool_executions::ActiveModel = model.into();
     am.approval_status = Set(Some(sanitize_text(approval_status)));

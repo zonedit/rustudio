@@ -1,7 +1,7 @@
 use crate::AppState;
-use aqbot_core::crypto::{decrypt_key, encrypt_key};
-use aqbot_core::repo::{backup, settings as settings_repo};
-use aqbot_core::webdav::{self, WebDavClient, WebDavConfig, WebDavFileInfo};
+use rustudio_core::crypto::{decrypt_key, encrypt_key};
+use rustudio_core::repo::{backup, settings as settings_repo};
+use rustudio_core::webdav::{self, WebDavClient, WebDavConfig, WebDavFileInfo};
 use sea_orm::{ConnectionTrait, DatabaseConnection, EntityTrait, PaginatorTrait, Statement};
 use std::path::Path;
 use std::path::PathBuf;
@@ -105,7 +105,7 @@ pub async fn webdav_restore(
         .await
         .map_err(|e| e.to_string())?;
 
-    let decoded_backup_dir = aqbot_core::path_vars::decode_path_opt(&settings.backup_dir);
+    let decoded_backup_dir = rustudio_core::path_vars::decode_path_opt(&settings.backup_dir);
     let backup_dir = backup::resolve_backup_dir(decoded_backup_dir.as_deref(), &state.app_data_dir);
     backup::ensure_backup_dir(&backup_dir).map_err(|e| e.to_string())?;
 
@@ -120,10 +120,10 @@ pub async fn webdav_restore(
         .await
         .map_err(|e| e.to_string())?;
 
-    aqbot_core::pending_restore::queue_pending_restore(
+    rustudio_core::pending_restore::queue_pending_restore(
         &zip_path,
         &state.app_data_dir,
-        &aqbot_core::storage_paths::default_documents_root(),
+        &rustudio_core::storage_paths::default_documents_root(),
     )
     .map_err(|error| error.to_string())?;
     drop(cleanup);
@@ -224,7 +224,7 @@ pub(crate) async fn get_webdav_config_from_db(
         password,
         path: settings
             .webdav_path
-            .unwrap_or_else(|| "/aqbot/".to_string()),
+            .unwrap_or_else(|| "/rustudio/".to_string()),
         accept_invalid_certs: settings.webdav_accept_invalid_certs,
     })
 }
@@ -256,7 +256,7 @@ async fn do_webdav_backup_once(
         .map_err(|e| e.to_string())?;
 
     // 2. Create local SQLite snapshot via VACUUM INTO
-    let decoded_backup_dir = aqbot_core::path_vars::decode_path_opt(&settings.backup_dir);
+    let decoded_backup_dir = rustudio_core::path_vars::decode_path_opt(&settings.backup_dir);
     let backup_dir = backup::resolve_backup_dir(decoded_backup_dir.as_deref(), app_data_dir);
     backup::ensure_backup_dir(&backup_dir).map_err(|e| e.to_string())?;
 
@@ -266,7 +266,7 @@ async fn do_webdav_backup_once(
         .as_millis();
     let temp_db_path = backup_dir.join(format!("_webdav_temp_{}.db", temp_id));
     let _ = std::fs::remove_file(&temp_db_path);
-    let file_reference_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let file_reference_guard = rustudio_core::repo::stored_file::lock_file_references().await;
 
     let db_str = temp_db_path.to_string_lossy().to_string();
     db.execute(Statement::from_string(
@@ -292,12 +292,12 @@ async fn do_webdav_backup_once(
     } else {
         None
     };
-    let required_media = aqbot_core::repo::stored_file::list_all_stored_files(db)
+    let required_media = rustudio_core::repo::stored_file::list_all_stored_files(db)
         .await
         .map_err(|error| error.to_string())?
         .into_iter()
         .map(|file| {
-            Ok(aqbot_core::webdav::BackupMediaRequirement {
+            Ok(rustudio_core::webdav::BackupMediaRequirement {
                 storage_path: file.storage_path,
                 sha256: file.hash,
                 size: u64::try_from(file.size_bytes)
@@ -353,7 +353,7 @@ async fn do_webdav_backup_once(
 }
 
 async fn count_objects_json(db: &DatabaseConnection) -> String {
-    use aqbot_core::entity::*;
+    use rustudio_core::entity::*;
 
     let conv_count = conversations::Entity::find().count(db).await.unwrap_or(0);
     let msg_count = messages::Entity::find().count(db).await.unwrap_or(0);
@@ -426,8 +426,8 @@ mod tests {
     #[test]
     fn restore_cleanup_removes_tracked_safety_key_files() {
         let temp_root = std::env::temp_dir().join(format!(
-            "aqbot-webdav-restore-cleanup-{}",
-            aqbot_core::utils::gen_id()
+            "rustudio-webdav-restore-cleanup-{}",
+            rustudio_core::utils::gen_id()
         ));
         std::fs::create_dir_all(&temp_root).expect("create temp root");
         let safety_key = temp_root.join("_pre_webdav_restore_safety.key");
@@ -451,8 +451,8 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let temp_root = std::env::temp_dir().join(format!(
-            "aqbot-webdav-restore-perms-{}",
-            aqbot_core::utils::gen_id()
+            "rustudio-webdav-restore-perms-{}",
+            rustudio_core::utils::gen_id()
         ));
         std::fs::create_dir_all(&temp_root).expect("create temp root");
         let safety_key = temp_root.join("_pre_webdav_restore_safety.key");

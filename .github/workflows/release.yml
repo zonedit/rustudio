@@ -19,10 +19,14 @@ jobs:
   # ── Validate tag matches package.json version ──────────
   check-version:
     name: Check Version
-    if: ${{ !contains(github.ref_name, '-test') }}
+    if: ${{ vars.RUSTUDIO_RELEASE_ENABLED == 'true' && !contains(github.ref_name, '-test') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Verify the configured release repository
+        run: |
+          node -e "const u=require('./brand.config.json').repositoryUrl; if(u !== 'https://github.com/' + process.env.GITHUB_REPOSITORY) process.exit(1)"
 
       - name: Validate tag vs package.json
         run: |
@@ -69,7 +73,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: 'AQBot ${{ github.ref_name }}'
+          name: 'Rustudio ${{ github.ref_name }}'
           body: ${{ steps.cliff.outputs.content }}
           draft: true
           prerelease: ${{ contains(github.ref_name, '-rc') }}
@@ -217,7 +221,7 @@ jobs:
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY_ID }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: 'AQBot ${{ github.ref_name }}'
+          releaseName: 'Rustudio ${{ github.ref_name }}'
           releaseBody: ${{ needs.draft-release-notes.outputs.body }}
           releaseDraft: true
           prerelease: ${{ contains(github.ref_name, '-rc') }}
@@ -246,16 +250,16 @@ jobs:
         if: contains(matrix.target, 'windows')
         shell: pwsh
         run: |
-          $exe = "src-tauri/target/${{ matrix.target }}/release/AQBot.exe"
+          $exe = "src-tauri/target/${{ matrix.target }}/release/Rustudio.exe"
           $arch = if ("${{ matrix.target }}" -match "aarch64") { "arm64" } else { "x64" }
-          $zipName = "AQBot_${{ github.ref_name }}_windows-${arch}-portable.zip"
+          $zipName = "Rustudio_${{ github.ref_name }}_windows-${arch}-portable.zip"
           Compress-Archive -Path $exe -DestinationPath $zipName
 
       - name: Smoke-test Windows x64 portable ZIP
         if: matrix.target == 'x86_64-pc-windows-msvc'
         shell: pwsh
         run: |
-          ./scripts/windows/smoke-portable.ps1 -ArchivePath "AQBot_${{ github.ref_name }}_windows-x64-portable.zip" -OutputDirectory "$env:RUNNER_TEMP/aqbot-windows-smoke"
+          ./scripts/windows/smoke-portable.ps1 -ArchivePath "Rustudio_${{ github.ref_name }}_windows-x64-portable.zip" -OutputDirectory "$env:RUNNER_TEMP/rustudio-windows-smoke"
 
       - name: Upload Windows startup diagnostics
         if: always() && matrix.target == 'x86_64-pc-windows-msvc'
@@ -263,8 +267,8 @@ jobs:
         with:
           name: windows-x64-startup-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/aqbot-windows-smoke/*.log
-            ${{ runner.temp }}/aqbot-windows-smoke/result.json
+            ${{ runner.temp }}/rustudio-windows-smoke/*.log
+            ${{ runner.temp }}/rustudio-windows-smoke/result.json
           if-no-files-found: warn
 
       - name: Upload Windows portable to release
@@ -274,7 +278,7 @@ jobs:
           tag_name: ${{ github.ref_name }}
           draft: true
           token: ${{ secrets.GITHUB_TOKEN }}
-          files: AQBot_${{ github.ref_name }}_windows-*-portable.zip
+          files: Rustudio_${{ github.ref_name }}_windows-*-portable.zip
 
   # ── Build for Linux ARM64 (cross-compile) ──────────────
   release-linux-arm:
@@ -395,7 +399,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: 'AQBot ${{ github.ref_name }}'
+          name: 'Rustudio ${{ github.ref_name }}'
           draft: true
           prerelease: ${{ contains(github.ref_name, '-rc') }}
           token: ${{ secrets.GITHUB_TOKEN }}

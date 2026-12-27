@@ -132,7 +132,7 @@ function placeConversationsAtTop(
 
 function getStore<T>(key: string, defaultValue: T): T {
   try {
-    const data = localStorage.getItem(`aqbot_${key}`);
+    const data = localStorage.getItem(`rustudio_${key}`);
     return data ? JSON.parse(data) : defaultValue;
   } catch {
     return defaultValue;
@@ -140,13 +140,13 @@ function getStore<T>(key: string, defaultValue: T): T {
 }
 
 function setStore<T>(key: string, value: T): void {
-  localStorage.setItem(`aqbot_${key}`, JSON.stringify(value));
+  localStorage.setItem(`rustudio_${key}`, JSON.stringify(value));
 }
 
 function generateBrowserResponse(userContent: string): string {
   const greeting = /^(你好|hi|hello|hey|嗨)/i.test(userContent.trim());
   if (greeting) {
-    return '你好！我是 AQBot 的浏览器预览模式。在此模式下，我无法连接真实的 AI 服务，但你可以体验完整的聊天界面交互。\n\n如需真实 AI 对话，请通过 `cargo tauri dev` 启动 Tauri 后端。';
+    return '你好！我是 Rustudio 的浏览器预览模式。在此模式下，我无法连接真实的 AI 服务，但你可以体验完整的聊天界面交互。\n\n如需真实 AI 对话，请通过 `cargo tauri dev` 启动 Tauri 后端。';
   }
   return `收到你的消息：「${userContent.length > 50 ? userContent.slice(0, 50) + '...' : userContent}」\n\n当前为浏览器预览模式，无法调用真实 AI 接口。此模式用于 UI 开发和体验测试。\n\n如需 AI 回复，请使用 \`cargo tauri dev\` 启动完整应用。`;
 }
@@ -670,7 +670,7 @@ const DEFAULT_SETTINGS = {
   s3_bucket: null,
   s3_region: 'us-east-1',
   s3_endpoint: null,
-  s3_prefix: 'aqbot/',
+  s3_prefix: 'rustudio/',
   s3_force_path_style: false,
   s3_use_default_credentials: false,
   s3_sync_enabled: false,
@@ -2042,7 +2042,7 @@ export async function handleCommand<T>(cmd: string, args?: Record<string, unknow
         status: 'missing',
         artifactId: 'multilingual-e5-small',
         revision: '761b726',
-        path: '~/.aqbot/models/embeddings/multilingual-e5-small/761b726/onnx/model_int8.onnx',
+        path: '~/.rustudio/models/embeddings/multilingual-e5-small/761b726/onnx/model_int8.onnx',
         sizeBytes: 118054593,
         downloadedBytes: 0,
         license: 'MIT',
@@ -2066,7 +2066,7 @@ export async function handleCommand<T>(cmd: string, args?: Record<string, unknow
         status: 'missing',
         artifactId: 'multilingual-e5-small',
         revision: '761b726',
-        path: '~/.aqbot/models/embeddings/multilingual-e5-small/761b726/onnx/model_int8.onnx',
+        path: '~/.rustudio/models/embeddings/multilingual-e5-small/761b726/onnx/model_int8.onnx',
         sizeBytes: 118054593,
         downloadedBytes: 0,
         license: 'MIT',
@@ -2108,7 +2108,7 @@ export async function handleCommand<T>(cmd: string, args?: Record<string, unknow
       const mns = getStore<any[]>('memory_namespaces', []);
       const l1 = getStore<any>('memory_l1', { sortOrder: 0 });
       ids.forEach((id, index) => {
-        if (id === 'aqbot-memory-l1') {
+        if (id === 'rustudio-memory-l1') {
           l1.sortOrder = index;
         } else {
           const ns = mns.find((item) => item.id === id);
@@ -2259,7 +2259,7 @@ export async function handleCommand<T>(cmd: string, args?: Record<string, unknow
         checksum: 'mock-checksum',
         objectCountsJson: '{}',
         sourceAppVersion: '0.1.0',
-        filePath: '/mock/path/aqbot-backup.json',
+        filePath: '/mock/path/rustudio-backup.json',
         fileSize: 1024,
       };
       bkps.push(bkp);
@@ -2290,7 +2290,7 @@ export async function handleCommand<T>(cmd: string, args?: Record<string, unknow
       return getStore('s3_config', {
         bucket: '',
         region: 'us-east-1',
-        prefix: 'aqbot/',
+        prefix: 'rustudio/',
         endpointUrl: null,
         forcePathStyle: false,
         useDefaultCredentials: false,
@@ -2307,7 +2307,7 @@ export async function handleCommand<T>(cmd: string, args?: Record<string, unknow
       return true as T;
     case 's3_backup': {
       const backups = getStore<any[]>('s3_backups', []);
-      const fileName = `aqbot-backup-${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}.mock.zip`;
+      const fileName = `rustudio-backup-${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}.mock.zip`;
       backups.unshift({
         fileName,
         size: 2048,
@@ -2340,6 +2340,8 @@ export async function handleCommand<T>(cmd: string, args?: Record<string, unknow
       return undefined as T;
 
     // ── Drawing ───────────────────────────────────────────────────────
+    case 'list_drawing_targets':
+      return { targets: [], unavailable_reasons: [] } as T;
     case 'list_drawing_generations':
       return getStore('drawing_generations', []) as T;
     case 'upload_drawing_reference': {
@@ -2488,7 +2490,7 @@ export async function handleCommand<T>(cmd: string, args?: Record<string, unknow
       const filePath = (args as any)?.filePath || '';
       const file = getStore<any[]>('drawing_files', []).find((item: any) => item.storage_path === filePath);
       if (file?.data) return `data:${file.mime_type};base64,${file.data}` as T;
-      return svgDataUrl(filePath.split('/').pop() || 'AQBot') as T;
+      return svgDataUrl(filePath.split('/').pop() || 'Rustudio') as T;
     }
     case 'check_attachment_exists':
       return true as T;
@@ -2609,7 +2611,7 @@ export async function handleCommand<T>(cmd: string, args?: Record<string, unknow
       return { width: globalThis.innerWidth ?? 1280, height: globalThis.innerHeight ?? 800, focused: true, fullscreen: false } as T;
     case 'send_desktop_notification': {
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        new Notification((args as any)?.title ?? 'AQBot', { body: (args as any)?.body ?? '' });
+        new Notification((args as any)?.title ?? 'Rustudio', { body: (args as any)?.body ?? '' });
       }
       return undefined as T;
     }

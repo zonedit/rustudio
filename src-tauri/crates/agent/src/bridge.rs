@@ -1,4 +1,4 @@
-//! AQBotProviderBridge: adapts AQBot's ProviderAdapter to the SDK's LLMProvider trait.
+//! RustudioProviderBridge: adapts Rustudio's ProviderAdapter to the SDK's LLMProvider trait.
 
 use async_trait::async_trait;
 use futures::StreamExt;
@@ -9,17 +9,17 @@ use open_agent_sdk::{
     ApiType, ContentBlock, LLMProvider, Message, MessageRole, ProviderResponse, SDKMessage, Usage,
 };
 
-use aqbot_core::types::{
+use rustudio_core::types::{
     ChatContent, ChatFinishReason, ChatMessage, ChatRequest, ChatTool, ChatToolFunction,
     ContentPart, ImageUrl, ModelParamOverrides, TokenUsage, ToolCall, ToolCallFunction,
 };
-use aqbot_providers::{ProviderAdapter, ProviderRequestContext};
+use rustudio_providers::{ProviderAdapter, ProviderRequestContext};
 use serde_json::Value;
 use std::sync::Arc;
 use std::time::Duration;
 
-/// Bridge between AQBot providers and the open-agent-sdk LLMProvider interface.
-pub struct AQBotProviderBridge {
+/// Bridge between Rustudio providers and the open-agent-sdk LLMProvider interface.
+pub struct RustudioProviderBridge {
     adapter: Arc<dyn ProviderAdapter>,
     ctx: ProviderRequestContext,
     api_type: ApiType,
@@ -31,7 +31,7 @@ pub struct AQBotProviderBridge {
     idle_timeout: Option<Duration>,
 }
 
-impl AQBotProviderBridge {
+impl RustudioProviderBridge {
     pub fn new(
         adapter: Arc<dyn ProviderAdapter>,
         ctx: ProviderRequestContext,
@@ -98,7 +98,7 @@ impl AQBotProviderBridge {
 }
 
 #[async_trait]
-impl LLMProvider for AQBotProviderBridge {
+impl LLMProvider for RustudioProviderBridge {
     fn api_type(&self) -> ApiType {
         self.api_type.clone()
     }
@@ -250,7 +250,7 @@ impl LLMProvider for AQBotProviderBridge {
 
         let usage = final_usage.unwrap_or_default();
 
-        let response = aqbot_core::types::ChatResponse {
+        let response = rustudio_core::types::ChatResponse {
             id: String::new(),
             model: String::new(),
             content: accumulated_text,
@@ -277,7 +277,7 @@ impl LLMProvider for AQBotProviderBridge {
 }
 
 // ---------------------------------------------------------------------------
-// SDK ProviderRequest → AQBot ChatRequest
+// SDK ProviderRequest → Rustudio ChatRequest
 // ---------------------------------------------------------------------------
 
 fn convert_request(
@@ -378,7 +378,7 @@ fn convert_request(
     }
 }
 
-/// Convert a single SDK Message into one or more AQBot ChatMessages.
+/// Convert a single SDK Message into one or more Rustudio ChatMessages.
 /// ToolResult content blocks become separate tool-role messages.
 fn convert_sdk_message_to_chat_messages(msg: &Message) -> Vec<ChatMessage> {
     let role = match msg.role {
@@ -504,10 +504,10 @@ fn convert_sdk_message_to_chat_messages(msg: &Message) -> Vec<ChatMessage> {
 }
 
 // ---------------------------------------------------------------------------
-// AQBot ChatResponse → SDK ProviderResponse
+// Rustudio ChatResponse → SDK ProviderResponse
 // ---------------------------------------------------------------------------
 
-fn convert_response(response: aqbot_core::types::ChatResponse) -> ProviderResponse {
+fn convert_response(response: rustudio_core::types::ChatResponse) -> ProviderResponse {
     let mut content_blocks: Vec<ContentBlock> = Vec::new();
 
     if let Some(thinking) = &response.thinking {
@@ -556,7 +556,7 @@ fn convert_response(response: aqbot_core::types::ChatResponse) -> ProviderRespon
     }
 }
 
-/// Convert AQBot's normalized usage (where `prompt_tokens` includes cached
+/// Convert Rustudio's normalized usage (where `prompt_tokens` includes cached
 /// input) into the SDK's Anthropic-style usage, where `input_tokens` counts
 /// only the uncached portion and cache reads/writes are tracked separately.
 fn sdk_usage_from_token_usage(usage: &TokenUsage) -> Usage {
@@ -595,7 +595,7 @@ fn parse_http_status(err: &str) -> Option<u16> {
 
 /// Classify a provider error into the appropriate SDK ApiError variant,
 /// so the retry logic only retries truly transient errors.
-fn classify_provider_error(e: aqbot_core::error::AQBotError) -> ApiError {
+fn classify_provider_error(e: rustudio_core::error::RustudioError) -> ApiError {
     let err_str = e.to_string();
     if let Some(status) = parse_http_status(&err_str) {
         if status == 401 || status == 403 {
@@ -772,23 +772,23 @@ mod tests {
     struct PendingAdapter;
 
     #[async_trait::async_trait]
-    impl aqbot_providers::ProviderAdapter for PendingAdapter {
+    impl rustudio_providers::ProviderAdapter for PendingAdapter {
         async fn chat(
             &self,
-            _ctx: &aqbot_providers::ProviderRequestContext,
-            _request: aqbot_core::types::ChatRequest,
-        ) -> aqbot_core::error::Result<aqbot_core::types::ChatResponse> {
-            Err(aqbot_core::error::AQBotError::Provider("unused".into()))
+            _ctx: &rustudio_providers::ProviderRequestContext,
+            _request: rustudio_core::types::ChatRequest,
+        ) -> rustudio_core::error::Result<rustudio_core::types::ChatResponse> {
+            Err(rustudio_core::error::RustudioError::Provider("unused".into()))
         }
 
         fn chat_stream(
             &self,
-            _ctx: &aqbot_providers::ProviderRequestContext,
-            _request: aqbot_core::types::ChatRequest,
+            _ctx: &rustudio_providers::ProviderRequestContext,
+            _request: rustudio_core::types::ChatRequest,
         ) -> std::pin::Pin<
             Box<
                 dyn futures::Stream<
-                        Item = aqbot_core::error::Result<aqbot_core::types::ChatStreamChunk>,
+                        Item = rustudio_core::error::Result<rustudio_core::types::ChatStreamChunk>,
                     > + Send,
             >,
         > {
@@ -797,17 +797,17 @@ mod tests {
 
         async fn list_models(
             &self,
-            _ctx: &aqbot_providers::ProviderRequestContext,
-        ) -> aqbot_core::error::Result<Vec<aqbot_core::types::Model>> {
+            _ctx: &rustudio_providers::ProviderRequestContext,
+        ) -> rustudio_core::error::Result<Vec<rustudio_core::types::Model>> {
             Ok(Vec::new())
         }
 
         async fn embed(
             &self,
-            _ctx: &aqbot_providers::ProviderRequestContext,
-            _request: aqbot_core::types::EmbedRequest,
-        ) -> aqbot_core::error::Result<aqbot_core::types::EmbedResponse> {
-            Err(aqbot_core::error::AQBotError::Provider("unused".into()))
+            _ctx: &rustudio_providers::ProviderRequestContext,
+            _request: rustudio_core::types::EmbedRequest,
+        ) -> rustudio_core::error::Result<rustudio_core::types::EmbedResponse> {
+            Err(rustudio_core::error::RustudioError::Provider("unused".into()))
         }
     }
 
@@ -818,27 +818,27 @@ mod tests {
     }
 
     #[async_trait::async_trait]
-    impl aqbot_providers::ProviderAdapter for ScriptedAdapter {
+    impl rustudio_providers::ProviderAdapter for ScriptedAdapter {
         async fn chat(
             &self,
-            _ctx: &aqbot_providers::ProviderRequestContext,
-            _request: aqbot_core::types::ChatRequest,
-        ) -> aqbot_core::error::Result<aqbot_core::types::ChatResponse> {
-            Err(aqbot_core::error::AQBotError::Provider("unused".into()))
+            _ctx: &rustudio_providers::ProviderRequestContext,
+            _request: rustudio_core::types::ChatRequest,
+        ) -> rustudio_core::error::Result<rustudio_core::types::ChatResponse> {
+            Err(rustudio_core::error::RustudioError::Provider("unused".into()))
         }
 
         fn chat_stream(
             &self,
-            _ctx: &aqbot_providers::ProviderRequestContext,
-            _request: aqbot_core::types::ChatRequest,
+            _ctx: &rustudio_providers::ProviderRequestContext,
+            _request: rustudio_core::types::ChatRequest,
         ) -> std::pin::Pin<
             Box<
                 dyn futures::Stream<
-                        Item = aqbot_core::error::Result<aqbot_core::types::ChatStreamChunk>,
+                        Item = rustudio_core::error::Result<rustudio_core::types::ChatStreamChunk>,
                     > + Send,
             >,
         > {
-            let mut chunks = vec![Ok(aqbot_core::types::ChatStreamChunk {
+            let mut chunks = vec![Ok(rustudio_core::types::ChatStreamChunk {
                 content: Some("partial".to_string()),
                 thinking: None,
                 done: false,
@@ -848,9 +848,9 @@ mod tests {
                 finish_reason: None,
             })];
             if self.fail_after_text {
-                chunks.push(Err(aqbot_core::error::AQBotError::Provider("boom".into())));
+                chunks.push(Err(rustudio_core::error::RustudioError::Provider("boom".into())));
             } else if let Some(reason) = self.finish_reason {
-                chunks.push(Ok(aqbot_core::types::ChatStreamChunk {
+                chunks.push(Ok(rustudio_core::types::ChatStreamChunk {
                     done: true,
                     finish_reason: Some(reason),
                     tool_calls: self.tool_calls.then(|| {
@@ -877,22 +877,22 @@ mod tests {
 
         async fn list_models(
             &self,
-            _ctx: &aqbot_providers::ProviderRequestContext,
-        ) -> aqbot_core::error::Result<Vec<aqbot_core::types::Model>> {
+            _ctx: &rustudio_providers::ProviderRequestContext,
+        ) -> rustudio_core::error::Result<Vec<rustudio_core::types::Model>> {
             Ok(Vec::new())
         }
 
         async fn embed(
             &self,
-            _ctx: &aqbot_providers::ProviderRequestContext,
-            _request: aqbot_core::types::EmbedRequest,
-        ) -> aqbot_core::error::Result<aqbot_core::types::EmbedResponse> {
-            Err(aqbot_core::error::AQBotError::Provider("unused".into()))
+            _ctx: &rustudio_providers::ProviderRequestContext,
+            _request: rustudio_core::types::EmbedRequest,
+        ) -> rustudio_core::error::Result<rustudio_core::types::EmbedResponse> {
+            Err(rustudio_core::error::RustudioError::Provider("unused".into()))
         }
     }
 
-    fn dummy_ctx() -> aqbot_providers::ProviderRequestContext {
-        aqbot_providers::ProviderRequestContext {
+    fn dummy_ctx() -> rustudio_providers::ProviderRequestContext {
+        rustudio_providers::ProviderRequestContext {
             api_key: String::new(),
             key_id: String::new(),
             provider_id: "p".to_string(),
@@ -918,7 +918,7 @@ mod tests {
     #[tokio::test]
     async fn first_packet_timeout_is_not_retryable() {
         let bridge =
-            AQBotProviderBridge::new(std::sync::Arc::new(PendingAdapter), dummy_ctx(), "openai")
+            RustudioProviderBridge::new(std::sync::Arc::new(PendingAdapter), dummy_ctx(), "openai")
                 .unwrap()
                 .with_stream_timeouts(
                     Some(Duration::from_millis(50)),
@@ -943,7 +943,7 @@ mod tests {
 
     #[tokio::test]
     async fn provider_error_after_delta_is_stream_interrupted() {
-        let bridge = AQBotProviderBridge::new(
+        let bridge = RustudioProviderBridge::new(
             std::sync::Arc::new(ScriptedAdapter {
                 finish_reason: None,
                 fail_after_text: true,
@@ -981,7 +981,7 @@ mod tests {
             Some(ChatFinishReason::ContentFilter),
             None,
         ] {
-            let bridge = AQBotProviderBridge::new(
+            let bridge = RustudioProviderBridge::new(
                 std::sync::Arc::new(ScriptedAdapter {
                     finish_reason: reason,
                     fail_after_text: false,
@@ -1011,7 +1011,7 @@ mod tests {
 
     #[tokio::test]
     async fn output_limit_cannot_publish_incomplete_tool_calls_to_the_agent() {
-        let bridge = AQBotProviderBridge::new(
+        let bridge = RustudioProviderBridge::new(
             std::sync::Arc::new(ScriptedAdapter {
                 finish_reason: Some(ChatFinishReason::OutputLimit),
                 fail_after_text: false,

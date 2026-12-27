@@ -1,7 +1,7 @@
 use crate::gateway_runtime::load_gateway_runtime_settings;
 use crate::AppState;
-use aqbot_core::repo::cli_config::CliTool;
-use aqbot_core::types::*;
+use rustudio_core::repo::cli_config::CliTool;
+use rustudio_core::types::*;
 use tauri::State;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -166,19 +166,19 @@ fn detect_cli_tool_connection_state(
     tool: CliTool,
     gateway_urls: &GatewayUrlOptions,
 ) -> CliToolConnectionState {
-    let is_installed = aqbot_core::repo::cli_config::check_installed(tool);
+    let is_installed = rustudio_core::repo::cli_config::check_installed(tool);
     let http_connected = gateway_urls
         .http
         .as_deref()
         .map(|gateway_url| {
-            aqbot_core::repo::cli_config::validate_connection(tool, gateway_url).unwrap_or(false)
+            rustudio_core::repo::cli_config::validate_connection(tool, gateway_url).unwrap_or(false)
         })
         .unwrap_or(false);
     let https_connected = gateway_urls
         .https
         .as_deref()
         .map(|gateway_url| {
-            aqbot_core::repo::cli_config::validate_connection(tool, gateway_url).unwrap_or(false)
+            rustudio_core::repo::cli_config::validate_connection(tool, gateway_url).unwrap_or(false)
         })
         .unwrap_or(false);
 
@@ -283,17 +283,17 @@ pub async fn get_all_cli_tool_statuses(
     state: State<'_, AppState>,
 ) -> Result<Vec<CliToolInfo>, String> {
     let mut results = Vec::new();
-    for tool in aqbot_core::repo::cli_config::CliTool::all() {
+    for tool in rustudio_core::repo::cli_config::CliTool::all() {
         let gateway_urls = resolve_gateway_urls(&state, *tool).await?;
-        let version = aqbot_core::repo::cli_config::check_installed_version(*tool);
-        let config_exists = aqbot_core::repo::cli_config::check_config_exists(*tool);
+        let version = rustudio_core::repo::cli_config::check_installed_version(*tool);
+        let config_exists = rustudio_core::repo::cli_config::check_config_exists(*tool);
         let is_installed = version.is_some() || config_exists;
         let connection_state = if is_installed {
             let http_connected = gateway_urls
                 .http
                 .as_deref()
                 .map(|gateway_url| {
-                    aqbot_core::repo::cli_config::validate_connection(*tool, gateway_url)
+                    rustudio_core::repo::cli_config::validate_connection(*tool, gateway_url)
                         .unwrap_or(false)
                 })
                 .unwrap_or(false);
@@ -301,7 +301,7 @@ pub async fn get_all_cli_tool_statuses(
                 .https
                 .as_deref()
                 .map(|gateway_url| {
-                    aqbot_core::repo::cli_config::validate_connection(*tool, gateway_url)
+                    rustudio_core::repo::cli_config::validate_connection(*tool, gateway_url)
                         .unwrap_or(false)
                 })
                 .unwrap_or(false);
@@ -309,8 +309,8 @@ pub async fn get_all_cli_tool_statuses(
         } else {
             resolve_cli_tool_connection_state(false, false, false)
         };
-        let config_path = aqbot_core::repo::cli_config::get_config_path(*tool).ok();
-        let has_backup = aqbot_core::repo::cli_config::has_backup(*tool);
+        let config_path = rustudio_core::repo::cli_config::get_config_path(*tool).ok();
+        let has_backup = rustudio_core::repo::cli_config::has_backup(*tool);
         results.push(CliToolInfo {
             id: tool.id().to_string(),
             name: tool.display_name().to_string(),
@@ -338,13 +338,13 @@ pub async fn connect_cli_tool(
 
     // Get plain key via decryption
     let plain_key =
-        aqbot_core::repo::gateway_key::get_plain_key(&state.sea_db, &state.master_key, &key_id)
+        rustudio_core::repo::gateway_key::get_plain_key(&state.sea_db, &state.master_key, &key_id)
             .await
             .map_err(|e| e.to_string())?;
 
     let gateway_url = resolve_gateway_url_for_selected_protocol(&state, cli_tool, protocol).await?;
 
-    aqbot_core::repo::cli_config::connect(cli_tool, &gateway_url, &plain_key)
+    rustudio_core::repo::cli_config::connect(cli_tool, &gateway_url, &plain_key)
         .map_err(|e| e.to_string())
 }
 
@@ -358,13 +358,13 @@ pub async fn disconnect_cli_tool(
     let gateway_urls = resolve_gateway_urls(&state, cli_tool).await?;
     let connection_state = detect_cli_tool_connection_state(cli_tool, &gateway_urls);
     let gateway_url = disconnect_gateway_url_for_cli_tool(&gateway_urls, &connection_state)?;
-    aqbot_core::repo::cli_config::disconnect(cli_tool, restore_backup, &gateway_url)
+    rustudio_core::repo::cli_config::disconnect(cli_tool, restore_backup, &gateway_url)
         .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn get_codex_session_visibility_status() -> Result<CodexSessionVisibilityStatus, String> {
-    aqbot_core::repo::codex_session_visibility::get_codex_session_visibility_status()
+    rustudio_core::repo::codex_session_visibility::get_codex_session_visibility_status()
         .await
         .map_err(|e| e.to_string())
 }
@@ -373,7 +373,7 @@ pub async fn get_codex_session_visibility_status() -> Result<CodexSessionVisibil
 pub async fn repair_codex_session_visibility(
     create_backup: Option<bool>,
 ) -> Result<CodexSessionVisibilityRepairResult, String> {
-    aqbot_core::repo::codex_session_visibility::repair_codex_session_visibility_with_backup(
+    rustudio_core::repo::codex_session_visibility::repair_codex_session_visibility_with_backup(
         create_backup.unwrap_or(true),
     )
     .await
@@ -384,7 +384,7 @@ pub async fn repair_codex_session_visibility(
 
 #[tauri::command]
 pub async fn list_gateway_keys(state: State<'_, AppState>) -> Result<Vec<GatewayKey>, String> {
-    aqbot_core::repo::gateway::list_gateway_keys(&state.sea_db)
+    rustudio_core::repo::gateway::list_gateway_keys(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
 }
@@ -394,14 +394,14 @@ pub async fn create_gateway_key(
     state: State<'_, AppState>,
     name: String,
 ) -> Result<CreateGatewayKeyResult, String> {
-    aqbot_core::repo::gateway_key::create_gateway_key(&state.sea_db, &name, Some(&state.master_key))
+    rustudio_core::repo::gateway_key::create_gateway_key(&state.sea_db, &name, Some(&state.master_key))
         .await
         .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn delete_gateway_key(state: State<'_, AppState>, id: String) -> Result<(), String> {
-    aqbot_core::repo::gateway::delete_gateway_key(&state.sea_db, &id)
+    rustudio_core::repo::gateway::delete_gateway_key(&state.sea_db, &id)
         .await
         .map_err(|e| e.to_string())
 }
@@ -412,21 +412,21 @@ pub async fn toggle_gateway_key(
     id: String,
     enabled: bool,
 ) -> Result<(), String> {
-    aqbot_core::repo::gateway::toggle_gateway_key(&state.sea_db, &id, enabled)
+    rustudio_core::repo::gateway::toggle_gateway_key(&state.sea_db, &id, enabled)
         .await
         .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn decrypt_gateway_key(state: State<'_, AppState>, id: String) -> Result<String, String> {
-    aqbot_core::repo::gateway_key::get_plain_key(&state.sea_db, &state.master_key, &id)
+    rustudio_core::repo::gateway_key::get_plain_key(&state.sea_db, &state.master_key, &id)
         .await
         .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn get_gateway_metrics(state: State<'_, AppState>) -> Result<GatewayMetrics, String> {
-    aqbot_core::repo::gateway::get_gateway_metrics(&state.sea_db)
+    rustudio_core::repo::gateway::get_gateway_metrics(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
 }
@@ -455,7 +455,7 @@ pub async fn get_gateway_status(state: State<'_, AppState>) -> Result<GatewaySta
 pub async fn get_gateway_usage_by_key(
     state: State<'_, AppState>,
 ) -> Result<Vec<UsageByKey>, String> {
-    aqbot_core::repo::gateway::get_usage_by_key(&state.sea_db)
+    rustudio_core::repo::gateway::get_usage_by_key(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
 }
@@ -464,7 +464,7 @@ pub async fn get_gateway_usage_by_key(
 pub async fn get_gateway_usage_by_provider(
     state: State<'_, AppState>,
 ) -> Result<Vec<UsageByProvider>, String> {
-    aqbot_core::repo::gateway::get_usage_by_provider(&state.sea_db)
+    rustudio_core::repo::gateway::get_usage_by_provider(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
 }
@@ -474,7 +474,7 @@ pub async fn get_gateway_usage_by_day(
     state: State<'_, AppState>,
     days: Option<u32>,
 ) -> Result<Vec<UsageByDay>, String> {
-    aqbot_core::repo::gateway::get_usage_by_day(&state.sea_db, days.unwrap_or(30))
+    rustudio_core::repo::gateway::get_usage_by_day(&state.sea_db, days.unwrap_or(30))
         .await
         .map_err(|e| e.to_string())
 }
@@ -483,7 +483,7 @@ pub async fn get_gateway_usage_by_day(
 pub async fn get_connected_programs(
     state: State<'_, AppState>,
 ) -> Result<Vec<ConnectedProgram>, String> {
-    aqbot_core::repo::gateway::get_connected_programs(&state.sea_db)
+    rustudio_core::repo::gateway::get_connected_programs(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
 }
@@ -492,7 +492,7 @@ pub async fn get_connected_programs(
 pub async fn get_gateway_diagnostics(
     state: State<'_, AppState>,
 ) -> Result<Vec<GatewayDiagnostic>, String> {
-    aqbot_core::repo::gateway_diagnostic::get_diagnostics(&state.sea_db)
+    rustudio_core::repo::gateway_diagnostic::get_diagnostics(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
 }
@@ -502,10 +502,10 @@ pub async fn get_gateway_diagnostics(
 pub async fn get_gateway_provider_prefixes(
     state: State<'_, AppState>,
 ) -> Result<std::collections::HashMap<String, String>, String> {
-    let providers = aqbot_core::repo::provider::list_providers(&state.sea_db)
+    let providers = rustudio_core::repo::provider::list_providers(&state.sea_db)
         .await
         .map_err(|e| e.to_string())?;
-    Ok(aqbot_gateway::handlers::build_provider_public_id_map(
+    Ok(rustudio_gateway::handlers::build_provider_public_id_map(
         &providers,
     ))
 }
@@ -514,7 +514,7 @@ pub async fn get_gateway_provider_prefixes(
 pub async fn get_program_policies(
     state: State<'_, AppState>,
 ) -> Result<Vec<ProgramPolicy>, String> {
-    aqbot_core::repo::program_policy::list_program_policies(&state.sea_db)
+    rustudio_core::repo::program_policy::list_program_policies(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
 }
@@ -524,14 +524,14 @@ pub async fn save_program_policy(
     state: State<'_, AppState>,
     input: SaveProgramPolicyInput,
 ) -> Result<ProgramPolicy, String> {
-    aqbot_core::repo::program_policy::save_program_policy(&state.sea_db, &input)
+    rustudio_core::repo::program_policy::save_program_policy(&state.sea_db, &input)
         .await
         .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn delete_program_policy(state: State<'_, AppState>, id: String) -> Result<(), String> {
-    aqbot_core::repo::program_policy::delete_program_policy(&state.sea_db, &id)
+    rustudio_core::repo::program_policy::delete_program_policy(&state.sea_db, &id)
         .await
         .map_err(|e| e.to_string())
 }
@@ -558,7 +558,7 @@ pub async fn list_gateway_templates() -> Result<Vec<GatewayTemplate>, String> {
             format: "json".to_string(),
             content: r#"{
   "models": [{
-    "title": "AQBot Gateway",
+    "title": "Rustudio Gateway",
     "provider": "openai",
     "apiBase": "http://localhost:8080/v1",
     "apiKey": "YOUR_KEY"
@@ -609,7 +609,7 @@ pub async fn list_gateway_request_logs(
     limit: Option<u64>,
     offset: Option<u64>,
 ) -> Result<Vec<GatewayRequestLog>, String> {
-    aqbot_core::repo::gateway_request_log::list_request_logs(
+    rustudio_core::repo::gateway_request_log::list_request_logs(
         &state.sea_db,
         limit.unwrap_or(100),
         offset.unwrap_or(0),
@@ -620,7 +620,7 @@ pub async fn list_gateway_request_logs(
 
 #[tauri::command]
 pub async fn clear_gateway_request_logs(state: State<'_, AppState>) -> Result<u64, String> {
-    aqbot_core::repo::gateway_request_log::clear_request_logs(&state.sea_db)
+    rustudio_core::repo::gateway_request_log::clear_request_logs(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
 }
@@ -651,11 +651,11 @@ pub async fn generate_self_signed_cert(
     let mut params = CertificateParams::new(subject_alt_names).map_err(|e| e.to_string())?;
     params.distinguished_name.push(
         rcgen::DnType::CommonName,
-        rcgen::DnValue::Utf8String("AQBot Gateway".to_string()),
+        rcgen::DnValue::Utf8String("Rustudio Gateway".to_string()),
     );
     params.distinguished_name.push(
         rcgen::DnType::OrganizationName,
-        rcgen::DnValue::Utf8String("AQBot".to_string()),
+        rcgen::DnValue::Utf8String("Rustudio".to_string()),
     );
 
     let cert = params.self_signed(&key_pair).map_err(|e| e.to_string())?;
@@ -715,7 +715,7 @@ mod tests {
         disconnect_gateway_url_for_cli_tool, gateway_api_base_path, list_gateway_templates,
         resolve_cli_tool_connection_state, GatewayUrlOptions, QuickConnectProtocol,
     };
-    use aqbot_core::repo::cli_config::CliTool;
+    use rustudio_core::repo::cli_config::CliTool;
 
     #[test]
     fn gateway_api_base_path_matches_native_protocols() {

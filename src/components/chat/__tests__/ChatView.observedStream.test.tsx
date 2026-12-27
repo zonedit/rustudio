@@ -56,8 +56,8 @@ vi.mock('../ChatAssistantMarkdown', () => ({
   MINIMAP_JUMP_BEFORE_LIMIT: 10,
   USER_SCROLL_INTENT_GRACE_MS: 500,
   shouldDeferAssistantMarkdownParse: () => false,
-  stripAssistantAqbotTags: (content: string) => content,
-  stripUserAqbotTags: (content: string) => content,
+  stripAssistantRustudioTags: (content: string) => content,
+  stripUserRustudioTags: (content: string) => content,
 }));
 
 vi.mock('../ChatAssistantFooter', () => ({
@@ -188,7 +188,7 @@ describe('ChatView remote multi-model stream', () => {
   it('shows a stopped tag when a partial reply is not streaming anywhere', () => {
     render(<App><ChatView /></App>);
     expect(screen.getByText('chat.partial')).toBeInTheDocument();
-    expect(document.querySelector('.aqbot-streaming-dots')).toBeNull();
+    expect(document.querySelector('.rustudio-streaming-dots')).toBeNull();
   });
 
   it('shows live loading instead of stopped when another window is still streaming', () => {
@@ -210,6 +210,6 @@ describe('ChatView remote multi-model stream', () => {
     render(<App><ChatView /></App>);
 
     expect(screen.queryByText('chat.partial')).not.toBeInTheDocument();
-    expect(document.querySelector('.aqbot-streaming-dots')).not.toBeNull();
+    expect(document.querySelector('.rustudio-streaming-dots')).not.toBeNull();
   });
 });

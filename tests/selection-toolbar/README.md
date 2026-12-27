@@ -7,7 +7,7 @@
 - Windows UIA、macOS AX、Linux AT-SPI 主采集路径读取完整选区，没有通用字数或行数上限
 - `100 / 500 / 1000` 行回归检查去抖、发布决策、快捷键候选缓存、复制取文、输入视图与请求内容，另检查长文本提示词保留 Unicode、缩进、空行及字面占位符
 - 延迟事件检查回放公共去抖器的 `selection → clear → pointer selection → range selection`，不代表已复现系统事件竞态
-- 尚无报告者的操作系统、编辑器、AQBot 版本、选中方式及故障日志；本机 UI 自动化工具读取界面超时，未完成鼠标或键盘划词实测，这不是 AQBot 原生选区读取超时的证据
+- 尚无报告者的操作系统、编辑器、Rustudio 版本、选中方式及故障日志；本机 UI 自动化工具读取界面超时，未完成鼠标或键盘划词实测，这不是 Rustudio 原生选区读取超时的证据
 - 因此没有已确认的 #201 故障分支，也没有实施推测性修复
 
 ## 生成对照文本
@@ -22,30 +22,30 @@ node scripts/selection-toolbar-fixture.mjs
 
 先使用不调用 AI 的复制功能确认全文，再使用首轮确认发送模式查看“解释”的原文输入；需要验证实际 AI 请求时只发送上述合成文本，记录输入发送失败与工具栏未显示的区别
 
-记录以下信息：系统及版本、AQBot 版本或 commit、源应用及版本、触发模式、选中方式、样本行数、操作时间、是否显示、显示位置、复制全文是否一致、原文输入是否完整
+记录以下信息：系统及版本、Rustudio 版本或 commit、源应用及版本、触发模式、选中方式、样本行数、操作时间、是否显示、显示位置、复制全文是否一致、原文输入是否完整
 
 ## 开启诊断
 
-退出现有 AQBot 进程后，从终端启动本次构建；macOS/Linux 示例中的变量仅传给该次命令，PowerShell 示例会保留于当前终端及后续子进程，测试结束后关闭该 PowerShell 窗口
+退出现有 Rustudio 进程后，从终端启动本次构建；macOS/Linux 示例中的变量仅传给该次命令，PowerShell 示例会保留于当前终端及后续子进程，测试结束后关闭该 PowerShell 窗口
 
 macOS 开发环境，在仓库根目录执行：
 
 ```sh
-RUST_LOG='info,aqbot_lib::selection_toolbar=debug' AQBOT_LOG_FILE=/tmp/aqbot-selection-201.log pnpm dev
+RUST_LOG='info,rustudio_lib::selection_toolbar=debug' RUSTUDIO_LOG_FILE=/tmp/rustudio-selection-201.log pnpm dev
 ```
 
 Windows PowerShell，将可执行文件路径替换为本次构建的实际路径：
 
 ```powershell
-$env:RUST_LOG = 'info,aqbot_lib::selection_toolbar=debug'
-$env:AQBOT_LOG_FILE = "$env:TEMP\aqbot-selection-201.log"
-& 'C:\path\to\AQBot.exe'
+$env:RUST_LOG = 'info,rustudio_lib::selection_toolbar=debug'
+$env:RUSTUDIO_LOG_FILE = "$env:TEMP\rustudio-selection-201.log"
+& 'C:\path\to\Rustudio.exe'
 ```
 
 Linux，从终端运行本次构建的实际可执行文件：
 
 ```sh
-RUST_LOG='info,aqbot_lib::selection_toolbar=debug' AQBOT_LOG_FILE=/tmp/aqbot-selection-201.log /path/to/AQBot
+RUST_LOG='info,rustudio_lib::selection_toolbar=debug' RUSTUDIO_LOG_FILE=/tmp/rustudio-selection-201.log /path/to/Rustudio
 ```
 
 只开启划词模块 debug，不开启全局 debug；诊断记录长度、耗时、来源应用标识、坐标、原生错误及忽略原因，选区正文和窗口标题不作为诊断字段

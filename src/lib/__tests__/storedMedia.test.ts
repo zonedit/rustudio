@@ -19,9 +19,9 @@ describe('stored media sources', () => {
   it('builds the native and Windows custom protocol URLs', async () => {
     const { buildStoredMediaUrl } = await import('../storedMedia');
 
-    expect(buildStoredMediaUrl('file-123', false)).toBe('aqbot-media://stored/file-123');
+    expect(buildStoredMediaUrl('file-123', false)).toBe('rustudio-media://stored/file-123');
     expect(buildStoredMediaUrl('file-123', true)).toBe(
-      'http://aqbot-media.localhost/stored/file-123',
+      'http://rustudio-media.localhost/stored/file-123',
     );
     expect(() => buildStoredMediaUrl('../bad', false)).toThrow('Invalid stored file id');
   });
@@ -29,20 +29,20 @@ describe('stored media sources', () => {
   it('normalizes renderable media URLs without changing code examples', async () => {
     const { normalizeStoredMediaUrlsForPlatform } = await import('../storedMedia');
     const content = [
-      '![markdown](aqbot-media://stored/image-1)',
-      '<img src="aqbot-media://stored/image_2">',
-      '`aqbot-media://stored/inline-code`',
+      '![markdown](rustudio-media://stored/image-1)',
+      '<img src="rustudio-media://stored/image_2">',
+      '`rustudio-media://stored/inline-code`',
       '```md',
-      '![code](aqbot-media://stored/fenced-code)',
+      '![code](rustudio-media://stored/fenced-code)',
       '```',
     ].join('\n');
 
     expect(normalizeStoredMediaUrlsForPlatform(content, true)).toBe([
-      '![markdown](http://aqbot-media.localhost/stored/image-1)',
-      '<img src="http://aqbot-media.localhost/stored/image_2">',
-      '`aqbot-media://stored/inline-code`',
+      '![markdown](http://rustudio-media.localhost/stored/image-1)',
+      '<img src="http://rustudio-media.localhost/stored/image_2">',
+      '`rustudio-media://stored/inline-code`',
       '```md',
-      '![code](aqbot-media://stored/fenced-code)',
+      '![code](rustudio-media://stored/fenced-code)',
       '```',
     ].join('\n'));
   });
@@ -51,22 +51,22 @@ describe('stored media sources', () => {
     const { normalizeStoredMediaUrlsForPlatform } = await import('../storedMedia');
 
     expect(normalizeStoredMediaUrlsForPlatform(
-      '![image](http://aqbot-media.localhost/stored/image-1)',
+      '![image](http://rustudio-media.localhost/stored/image-1)',
       false,
-    )).toBe('![image](aqbot-media://stored/image-1)');
+    )).toBe('![image](rustudio-media://stored/image-1)');
   });
 
   it('normalizes stored media scheme and host casing without touching code', async () => {
     const { normalizeStoredMediaUrlsForPlatform } = await import('../storedMedia');
 
     expect(normalizeStoredMediaUrlsForPlatform([
-      '![native](AQBOT-MEDIA://STORED/image-1)',
-      '<img src="HTTP://AQBOT-MEDIA.LOCALHOST/STORED/image_2">',
-      '`AQBOT-MEDIA://STORED/code-example`',
+      '![native](RUSTUDIO-MEDIA://STORED/image-1)',
+      '<img src="HTTP://RUSTUDIO-MEDIA.LOCALHOST/STORED/image_2">',
+      '`RUSTUDIO-MEDIA://STORED/code-example`',
     ].join('\n'), false)).toBe([
-      '![native](aqbot-media://stored/image-1)',
-      '<img src="aqbot-media://stored/image_2">',
-      '`AQBOT-MEDIA://STORED/code-example`',
+      '![native](rustudio-media://stored/image-1)',
+      '<img src="rustudio-media://stored/image_2">',
+      '`RUSTUDIO-MEDIA://STORED/code-example`',
     ].join('\n'));
   });
 

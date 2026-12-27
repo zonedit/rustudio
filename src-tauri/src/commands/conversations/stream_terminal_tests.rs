@@ -188,8 +188,8 @@ mod stream_terminal_tests {
 
     #[tokio::test]
     async fn terminal_assistant_error_is_persisted_before_message_count() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "Terminal persistence",
             "model-1",
@@ -198,7 +198,7 @@ mod stream_terminal_tests {
         )
         .await
         .unwrap();
-        let user_message = aqbot_core::repo::message::create_message(
+        let user_message = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::User,
@@ -209,7 +209,7 @@ mod stream_terminal_tests {
         )
         .await
         .unwrap();
-        let assistant_message = aqbot_core::repo::message::create_message(
+        let assistant_message = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::Assistant,
@@ -232,11 +232,11 @@ mod stream_terminal_tests {
         .await
         .unwrap();
 
-        let stored_message = aqbot_core::repo::message::get_message(&db, &assistant_message.id)
+        let stored_message = rustudio_core::repo::message::get_message(&db, &assistant_message.id)
             .await
             .unwrap();
         let stored_conversation =
-            aqbot_core::repo::conversation::get_conversation(&db, &conversation.id)
+            rustudio_core::repo::conversation::get_conversation(&db, &conversation.id)
                 .await
                 .unwrap();
         assert_eq!(stored_message.status, "error");
@@ -246,8 +246,8 @@ mod stream_terminal_tests {
 
     #[tokio::test]
     async fn missing_terminal_assistant_does_not_increment_message_count() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "Missing terminal message",
             "model-1",
@@ -269,7 +269,7 @@ mod stream_terminal_tests {
         .unwrap_err();
 
         let stored_conversation =
-            aqbot_core::repo::conversation::get_conversation(&db, &conversation.id)
+            rustudio_core::repo::conversation::get_conversation(&db, &conversation.id)
                 .await
                 .unwrap();
         assert!(error.contains("Failed to load terminal assistant message"));
@@ -278,8 +278,8 @@ mod stream_terminal_tests {
 
     #[tokio::test]
     async fn rag_cancel_persists_a_readable_partial_assistant_before_terminal() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "RAG cancel persistence",
             "model-1",
@@ -288,7 +288,7 @@ mod stream_terminal_tests {
         )
         .await
         .unwrap();
-        let user_message = aqbot_core::repo::message::create_message(
+        let user_message = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::User,
@@ -319,11 +319,11 @@ mod stream_terminal_tests {
         .await
         .unwrap();
 
-        let stored_message = aqbot_core::repo::message::get_message(&db, "rag-cancelled-assistant")
+        let stored_message = rustudio_core::repo::message::get_message(&db, "rag-cancelled-assistant")
             .await
             .unwrap();
         let stored_conversation =
-            aqbot_core::repo::conversation::get_conversation(&db, &conversation.id)
+            rustudio_core::repo::conversation::get_conversation(&db, &conversation.id)
                 .await
                 .unwrap();
         assert_eq!(stored_message.status, "partial");
@@ -334,8 +334,8 @@ mod stream_terminal_tests {
 
     #[tokio::test]
     async fn rag_cancelled_regeneration_replaces_the_active_version_atomically() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "RAG regeneration cancel",
             "model-1",
@@ -344,7 +344,7 @@ mod stream_terminal_tests {
         )
         .await
         .unwrap();
-        let user_message = aqbot_core::repo::message::create_message(
+        let user_message = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::User,
@@ -355,7 +355,7 @@ mod stream_terminal_tests {
         )
         .await
         .unwrap();
-        let previous_assistant = aqbot_core::repo::message::create_message(
+        let previous_assistant = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::Assistant,
@@ -386,10 +386,10 @@ mod stream_terminal_tests {
         .await
         .unwrap();
 
-        let previous = aqbot_core::repo::message::get_message(&db, &previous_assistant.id)
+        let previous = rustudio_core::repo::message::get_message(&db, &previous_assistant.id)
             .await
             .unwrap();
-        let replacement = aqbot_core::repo::message::get_message(&db, "cancelled-regeneration")
+        let replacement = rustudio_core::repo::message::get_message(&db, "cancelled-regeneration")
             .await
             .unwrap();
         assert!(!previous.is_active);
@@ -400,8 +400,8 @@ mod stream_terminal_tests {
 
     #[tokio::test]
     async fn regeneration_setup_error_updates_the_persisted_placeholder_once() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "Regeneration setup failure",
             "model-1",
@@ -410,7 +410,7 @@ mod stream_terminal_tests {
         )
         .await
         .unwrap();
-        let user_message = aqbot_core::repo::message::create_message(
+        let user_message = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::User,
@@ -451,11 +451,11 @@ mod stream_terminal_tests {
         .await
         .unwrap();
 
-        let stored_message = aqbot_core::repo::message::get_message(&db, "setup-error-assistant")
+        let stored_message = rustudio_core::repo::message::get_message(&db, "setup-error-assistant")
             .await
             .unwrap();
         let stored_conversation =
-            aqbot_core::repo::conversation::get_conversation(&db, &conversation.id)
+            rustudio_core::repo::conversation::get_conversation(&db, &conversation.id)
                 .await
                 .unwrap();
         assert_eq!(stored_message.status, "error");
@@ -463,7 +463,7 @@ mod stream_terminal_tests {
         assert_eq!(stored_conversation.message_count, 1);
     }
 
-    fn pending_chat_stream() -> impl futures::Stream<Item = aqbot_core::error::Result<ChatStreamChunk>> + Unpin
+    fn pending_chat_stream() -> impl futures::Stream<Item = rustudio_core::error::Result<ChatStreamChunk>> + Unpin
     {
         futures::stream::pending()
     }
@@ -485,7 +485,7 @@ mod stream_terminal_tests {
         cancel_flag: &Arc<AtomicBool>,
         timeout: Option<Duration>,
     ) where
-        S: futures::Stream<Item = aqbot_core::error::Result<ChatStreamChunk>> + Unpin,
+        S: futures::Stream<Item = rustudio_core::error::Result<ChatStreamChunk>> + Unpin,
     {
         let cancel = cancel_flag.clone();
         tokio::spawn(async move {

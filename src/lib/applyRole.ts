@@ -3,9 +3,9 @@ import { CONV_ICON_KEY } from '@/lib/convIcon';
 import { ROLE_INTRO_KEY, saveRoleIntro } from '@/lib/roleIntro';
 import type { Conversation, ProviderConfig, Role, RoleModelBinding, UpdateConversationInput } from '@/types';
 
-export const CONV_ROLE_ID_KEY = (conversationId: string) => `aqbot_conv_role_${conversationId}`;
+export const CONV_ROLE_ID_KEY = (conversationId: string) => `rustudio_conv_role_${conversationId}`;
 
-export const CONV_ROLE_MODELS_KEY = (conversationId: string) => `aqbot_conv_role_models_${conversationId}`;
+export const CONV_ROLE_MODELS_KEY = (conversationId: string) => `rustudio_conv_role_models_${conversationId}`;
 
 export function getConversationRoleModels(conversationId: string): RoleModelBinding[] {
   const raw = readLocalStorageItem(CONV_ROLE_MODELS_KEY(conversationId));

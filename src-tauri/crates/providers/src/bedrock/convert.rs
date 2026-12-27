@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use aqbot_core::error::{AQBotError, Result};
-use aqbot_core::types::{
+use rustudio_core::error::{RustudioError, Result};
+use rustudio_core::types::{
     ChatContent, ChatMessage, ChatRequest, ChatTool, Model, ModelCapability, ModelType, TokenUsage,
     ToolCall, ToolCallFunction,
 };
@@ -111,7 +111,7 @@ fn convert_message_blocks(message: &ChatMessage) -> Result<(ConversationRole, Ve
         ),
         "tool" => (ConversationRole::User, vec![tool_result_block(message)?]),
         role => {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Unsupported Bedrock message role: {role}"
             )))
         }
@@ -122,7 +122,7 @@ fn convert_message_blocks(message: &ChatMessage) -> Result<(ConversationRole, Ve
     }
     if let Some(tool_calls) = &message.tool_calls {
         if message.role != "assistant" {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Tool calls are only valid on assistant messages".into(),
             ));
         }
@@ -147,7 +147,7 @@ fn content_blocks(content: &ChatContent, allow_images: bool) -> Result<Vec<Conte
                     return Ok(ContentBlock::Text(text.clone()));
                 }
                 let image = part.image_url.as_ref().ok_or_else(|| {
-                    AQBotError::Validation("Bedrock content part has no supported content".into())
+                    RustudioError::Validation("Bedrock content part has no supported content".into())
                 })?;
                 if !allow_images {
                     return Err(unsupported("images in assistant messages"));
@@ -167,14 +167,14 @@ fn image_block(url: &str) -> Result<ContentBlock> {
         "image/gif" => ImageFormat::Gif,
         "image/webp" => ImageFormat::Webp,
         _ => {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Unsupported Bedrock image MIME type: {mime}"
             )))
         }
     };
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(encoded)
-        .map_err(|_| AQBotError::Validation("Invalid Base64 image data".into()))?;
+        .map_err(|_| RustudioError::Validation("Invalid Base64 image data".into()))?;
     let image = ImageBlock::builder()
         .format(format)
         .source(ImageSource::Bytes(Blob::new(bytes)))
@@ -185,7 +185,7 @@ fn image_block(url: &str) -> Result<ContentBlock> {
 
 fn tool_use_block(tool_call: &ToolCall) -> Result<ContentBlock> {
     let input: serde_json::Value = serde_json::from_str(&tool_call.function.arguments)
-        .map_err(|error| AQBotError::Validation(format!("Invalid tool arguments JSON: {error}")))?;
+        .map_err(|error| RustudioError::Validation(format!("Invalid tool arguments JSON: {error}")))?;
     let block = ToolUseBlock::builder()
         .tool_use_id(tool_call.id.clone())
         .name(tool_call.function.name.clone())
@@ -200,7 +200,7 @@ fn tool_result_block(message: &ChatMessage) -> Result<ContentBlock> {
         .tool_call_id
         .as_deref()
         .filter(|value| !value.is_empty())
-        .ok_or_else(|| AQBotError::Validation("Tool result is missing tool_call_id".into()))?;
+        .ok_or_else(|| RustudioError::Validation("Tool result is missing tool_call_id".into()))?;
     let result = ToolResultBlock::builder()
         .tool_use_id(tool_use_id)
         .content(ToolResultContentBlock::Text(extract_text(
@@ -234,7 +234,7 @@ fn convert_inference(request: &ChatRequest) -> Result<Option<InferenceConfigurat
         .max_tokens
         .map(|value| {
             i32::try_from(value)
-                .map_err(|_| AQBotError::Validation("max_tokens exceeds Bedrock limit".into()))
+                .map_err(|_| RustudioError::Validation("max_tokens exceeds Bedrock limit".into()))
         })
         .transpose()?;
     let inference = InferenceConfiguration::builder()
@@ -249,7 +249,7 @@ fn optional_f32(value: Option<f64>, field: &str) -> Result<Option<f32>> {
     value
         .map(|value| {
             if !value.is_finite() || value < f32::MIN as f64 || value > f32::MAX as f64 {
-                Err(AQBotError::Validation(format!(
+                Err(RustudioError::Validation(format!(
                     "{field} is outside the supported range"
                 )))
             } else {
@@ -267,7 +267,7 @@ fn convert_tools(tools: Option<&[ChatTool]>) -> Result<Option<ToolConfiguration>
         .iter()
         .map(|tool| {
             if tool.r#type != "function" {
-                return Err(AQBotError::Validation(format!(
+                return Err(RustudioError::Validation(format!(
                     "Unsupported Bedrock tool type: {}",
                     tool.r#type
                 )));
@@ -307,7 +307,7 @@ pub(super) fn parse_response_content(
                 function: ToolCallFunction {
                     name: tool.name().to_owned(),
                     arguments: serde_json::to_string(&document_to_json(tool.input()))
-                        .map_err(|error| AQBotError::Provider(error.to_string()))?,
+                        .map_err(|error| RustudioError::Provider(error.to_string()))?,
                 },
             }),
             ContentBlock::ReasoningContent(_) => {
@@ -407,7 +407,7 @@ pub(super) fn json_to_document(value: &serde_json::Value) -> Result<Document> {
                 Number::Float(
                     value
                         .as_f64()
-                        .ok_or_else(|| AQBotError::Validation("Unsupported JSON number".into()))?,
+                        .ok_or_else(|| RustudioError::Validation("Unsupported JSON number".into()))?,
                 )
             };
             Document::Number(number)
@@ -441,18 +441,18 @@ fn non_negative(value: i32) -> u32 {
     u32::try_from(value).unwrap_or(0)
 }
 
-fn unsupported(feature: &str) -> AQBotError {
-    AQBotError::Provider(format!("AWS Bedrock does not support {feature}"))
+fn unsupported(feature: &str) -> RustudioError {
+    RustudioError::Provider(format!("AWS Bedrock does not support {feature}"))
 }
 
-fn build_error(error: impl std::fmt::Display) -> AQBotError {
-    AQBotError::Provider(format!("Failed to build Bedrock request: {error}"))
+fn build_error(error: impl std::fmt::Display) -> RustudioError {
+    RustudioError::Provider(format!("Failed to build Bedrock request: {error}"))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aqbot_core::types::{ChatToolFunction, ContentPart, ImageUrl, ProviderProxyConfig};
+    use rustudio_core::types::{ChatToolFunction, ContentPart, ImageUrl, ProviderProxyConfig};
     use aws_sdk_bedrock::types::{FoundationModelLifecycle, FoundationModelLifecycleStatus};
 
     fn request(messages: Vec<ChatMessage>) -> ChatRequest {

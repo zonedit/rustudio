@@ -1,5 +1,5 @@
 [package]
-name = "aqbot-core"
+name = "rustudio-core"
 version = "0.0.1"
 edition = "2021"
 
@@ -37,6 +37,6 @@ dirs = "5"
 gethostname = "1"
 tempfile = "3"
 urlencoding = "2"
-aqbot-migration = { path = "../migration" }
-aqbot-process = { path = "../process" }
+rustudio-migration = { path = "../migration" }
+rustudio-process = { path = "../process" }
 

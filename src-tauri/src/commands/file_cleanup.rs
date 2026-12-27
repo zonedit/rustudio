@@ -5,43 +5,43 @@ use std::collections::HashSet;
 
 pub async fn delete_attachment_reference(
     db: &DatabaseConnection,
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     record_id: &str,
 ) -> Result<(), String> {
-    let _guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let _guard = rustudio_core::repo::stored_file::lock_file_references().await;
     delete_attachment_reference_locked(db, file_store, record_id).await
 }
 
 pub async fn delete_attachment_reference_locked(
     db: &DatabaseConnection,
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     record_id: &str,
 ) -> Result<(), String> {
     let txn = db.begin().await.map_err(|e| e.to_string())?;
     let operation = async {
-        if aqbot_core::repo::tray_icon::file_id(&txn).await?.as_deref() == Some(record_id) {
-            return Err(aqbot_core::error::AQBotError::Validation("tray_icon_in_use".into()));
+        if rustudio_core::repo::tray_icon::file_id(&txn).await?.as_deref() == Some(record_id) {
+            return Err(rustudio_core::error::RustudioError::Validation("tray_icon_in_use".into()));
         }
-        aqbot_core::entity::stored_files::Entity::find_by_id(record_id)
+        rustudio_core::entity::stored_files::Entity::find_by_id(record_id)
             .one(&txn)
             .await?
             .ok_or_else(|| {
-                aqbot_core::error::AQBotError::NotFound(format!("StoredFile {record_id}"))
+                rustudio_core::error::RustudioError::NotFound(format!("StoredFile {record_id}"))
             })?;
         let candidates = HashSet::from([record_id.to_string()]);
         let storage_paths =
-            aqbot_core::repo::stored_file::delete_unreferenced_candidates(&txn, &candidates)
+            rustudio_core::repo::stored_file::delete_unreferenced_candidates(&txn, &candidates)
                 .await?;
-        if aqbot_core::entity::stored_files::Entity::find_by_id(record_id)
+        if rustudio_core::entity::stored_files::Entity::find_by_id(record_id)
             .one(&txn)
             .await?
             .is_some()
         {
-            return Err(aqbot_core::error::AQBotError::Validation(format!(
+            return Err(rustudio_core::error::RustudioError::Validation(format!(
                 "Stored file {record_id} is still referenced by a message, ACP message, or Drawing resource"
             )));
         }
-        Ok::<_, aqbot_core::error::AQBotError>(storage_paths)
+        Ok::<_, rustudio_core::error::RustudioError>(storage_paths)
     }
     .await;
     let storage_paths = match operation {
@@ -77,42 +77,42 @@ pub async fn delete_attachment_reference_locked(
 /// [`delete_attachment_reference`], this does not require the file to be unreferenced.
 pub async fn force_delete_stored_file_record(
     db: &DatabaseConnection,
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     record_id: &str,
 ) -> Result<(), String> {
-    let _guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let _guard = rustudio_core::repo::stored_file::lock_file_references().await;
     force_delete_stored_file_record_locked(db, file_store, record_id).await
 }
 
 async fn force_delete_stored_file_record_locked(
     db: &DatabaseConnection,
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     record_id: &str,
 ) -> Result<(), String> {
     let txn = db.begin().await.map_err(|e| e.to_string())?;
     let operation = async {
-        if aqbot_core::repo::stored_file::is_referenced_by_acp(&txn, record_id).await? {
-            return Err(aqbot_core::error::AQBotError::Validation(format!(
+        if rustudio_core::repo::stored_file::is_referenced_by_acp(&txn, record_id).await? {
+            return Err(rustudio_core::error::RustudioError::Validation(format!(
                 "Stored file {record_id} is still referenced by an ACP message"
             )));
         }
-        if aqbot_core::repo::tray_icon::file_id(&txn).await?.as_deref() == Some(record_id) {
-            return Err(aqbot_core::error::AQBotError::Validation(
+        if rustudio_core::repo::tray_icon::file_id(&txn).await?.as_deref() == Some(record_id) {
+            return Err(rustudio_core::error::RustudioError::Validation(
                 "tray_icon_in_use".to_string(),
             ));
         }
-        let file = aqbot_core::entity::stored_files::Entity::find_by_id(record_id)
+        let file = rustudio_core::entity::stored_files::Entity::find_by_id(record_id)
             .one(&txn)
             .await?
             .ok_or_else(|| {
-                aqbot_core::error::AQBotError::NotFound(format!("StoredFile {record_id}"))
+                rustudio_core::error::RustudioError::NotFound(format!("StoredFile {record_id}"))
             })?;
         let storage_path = file.storage_path.clone();
-        aqbot_core::entity::stored_files::Entity::delete_by_id(record_id)
+        rustudio_core::entity::stored_files::Entity::delete_by_id(record_id)
             .exec(&txn)
             .await?;
-        let remaining = aqbot_core::entity::stored_files::Entity::find()
-            .filter(aqbot_core::entity::stored_files::Column::StoragePath.eq(&storage_path))
+        let remaining = rustudio_core::entity::stored_files::Entity::find()
+            .filter(rustudio_core::entity::stored_files::Column::StoragePath.eq(&storage_path))
             .count(&txn)
             .await?;
         let paths = if remaining == 0 {
@@ -120,7 +120,7 @@ async fn force_delete_stored_file_record_locked(
         } else {
             Vec::new()
         };
-        Ok::<_, aqbot_core::error::AQBotError>(paths)
+        Ok::<_, rustudio_core::error::RustudioError>(paths)
     }
     .await;
     let storage_paths = match operation {
@@ -157,15 +157,15 @@ mod tests {
 
     #[tokio::test]
     async fn tray_icon_is_protected_from_normal_and_missing_file_deletion() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let root = tempfile::tempdir().unwrap();
-        let store = aqbot_core::file_store::FileStore::with_root(root.path().into());
+        let store = rustudio_core::file_store::FileStore::with_root(root.path().into());
         let saved = store.save_file(b"icon", "tray.png", "image/png").unwrap();
         {
-            let _guard = aqbot_core::repo::stored_file::lock_file_references().await;
-            aqbot_core::repo::tray_icon::commit_change(
+            let _guard = rustudio_core::repo::stored_file::lock_file_references().await;
+            rustudio_core::repo::tray_icon::commit_change(
                 &db,
-                Some(aqbot_core::repo::tray_icon::NewIcon {
+                Some(rustudio_core::repo::tray_icon::NewIcon {
                     id: "tray",
                     saved: &saved,
                     name: "tray.png",
@@ -185,23 +185,23 @@ mod tests {
             .unwrap_err()
             .contains("tray_icon_in_use"));
         assert_eq!(
-            aqbot_core::repo::tray_icon::file_id(&db)
+            rustudio_core::repo::tray_icon::file_id(&db)
                 .await
                 .unwrap()
                 .as_deref(),
             Some("tray")
         );
-        assert!(aqbot_core::repo::stored_file::get_stored_file(&db, "tray")
+        assert!(rustudio_core::repo::stored_file::get_stored_file(&db, "tray")
             .await
             .is_ok());
     }
 
     #[tokio::test]
     async fn refuses_to_delete_a_file_that_is_still_referenced_by_chat() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let root = tempfile::tempdir().unwrap();
-        let file_store = aqbot_core::file_store::FileStore::with_root(root.path().to_path_buf());
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let file_store = rustudio_core::file_store::FileStore::with_root(root.path().to_path_buf());
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "Referenced file",
             "model",
@@ -213,7 +213,7 @@ mod tests {
         let saved = file_store
             .save_file(b"referenced", "referenced.png", "image/png")
             .unwrap();
-        let stored = aqbot_core::repo::stored_file::create_stored_file(
+        let stored = rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "referenced-file",
             &saved.hash,
@@ -225,11 +225,11 @@ mod tests {
         )
         .await
         .unwrap();
-        aqbot_core::repo::message::create_message(
+        rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
-            aqbot_core::types::MessageRole::User,
-            &format!("![attachment](aqbot-media://stored/{})", stored.id),
+            rustudio_core::types::MessageRole::User,
+            &format!("![attachment](rustudio-media://stored/{})", stored.id),
             &[],
             None,
             0,
@@ -243,7 +243,7 @@ mod tests {
 
         assert!(error.contains("still referenced"));
         assert!(
-            aqbot_core::repo::stored_file::get_stored_file(&db, &stored.id)
+            rustudio_core::repo::stored_file::get_stored_file(&db, &stored.id)
                 .await
                 .is_ok()
         );
@@ -252,13 +252,13 @@ mod tests {
 
     #[tokio::test]
     async fn refuses_to_delete_a_file_that_is_still_referenced_by_acp() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let root = tempfile::tempdir().unwrap();
-        let file_store = aqbot_core::file_store::FileStore::with_root(root.path().to_path_buf());
-        let project = aqbot_core::repo::acp::create_project(&db, "ACP files", "/tmp")
+        let file_store = rustudio_core::file_store::FileStore::with_root(root.path().to_path_buf());
+        let project = rustudio_core::repo::acp::create_project(&db, "ACP files", "/tmp")
             .await
             .unwrap();
-        let thread = aqbot_core::repo::acp::create_thread(
+        let thread = rustudio_core::repo::acp::create_thread(
             &db,
             &project.id,
             "test-agent",
@@ -269,7 +269,7 @@ mod tests {
         let saved = file_store
             .save_file(b"acp-reference", "workspace.tar", "application/x-tar")
             .unwrap();
-        let stored = aqbot_core::repo::stored_file::create_stored_file(
+        let stored = rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "referenced-acp-file",
             &saved.hash,
@@ -281,7 +281,7 @@ mod tests {
         )
         .await
         .unwrap();
-        let attachment = aqbot_core::types::Attachment {
+        let attachment = rustudio_core::types::Attachment {
             id: stored.id.clone(),
             file_type: stored.mime_type.clone(),
             file_name: stored.original_name.clone(),
@@ -289,7 +289,7 @@ mod tests {
             file_size: stored.size_bytes as u64,
             data: None,
         };
-        aqbot_core::entity::acp_messages::ActiveModel {
+        rustudio_core::entity::acp_messages::ActiveModel {
             id: Set("acp-message-with-file".to_string()),
             thread_id: Set(thread.id),
             role: Set("user".to_string()),
@@ -309,7 +309,7 @@ mod tests {
 
         assert!(error.contains("still referenced"));
         assert!(
-            aqbot_core::repo::stored_file::get_stored_file(&db, &stored.id)
+            rustudio_core::repo::stored_file::get_stored_file(&db, &stored.id)
                 .await
                 .is_ok()
         );
@@ -318,13 +318,13 @@ mod tests {
 
     #[tokio::test]
     async fn force_delete_keeps_a_missing_file_record_referenced_by_acp() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let root = tempfile::tempdir().unwrap();
-        let file_store = aqbot_core::file_store::FileStore::with_root(root.path().to_path_buf());
-        let project = aqbot_core::repo::acp::create_project(&db, "ACP missing", "/tmp")
+        let file_store = rustudio_core::file_store::FileStore::with_root(root.path().to_path_buf());
+        let project = rustudio_core::repo::acp::create_project(&db, "ACP missing", "/tmp")
             .await
             .unwrap();
-        let thread = aqbot_core::repo::acp::create_thread(
+        let thread = rustudio_core::repo::acp::create_thread(
             &db,
             &project.id,
             "test-agent",
@@ -335,7 +335,7 @@ mod tests {
         let saved = file_store
             .save_file(b"missing-acp-reference", "missing.zip", "application/zip")
             .unwrap();
-        let stored = aqbot_core::repo::stored_file::create_stored_file(
+        let stored = rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "missing-acp-file",
             &saved.hash,
@@ -347,7 +347,7 @@ mod tests {
         )
         .await
         .unwrap();
-        let attachment = aqbot_core::types::Attachment {
+        let attachment = rustudio_core::types::Attachment {
             id: stored.id.clone(),
             file_type: stored.mime_type.clone(),
             file_name: stored.original_name.clone(),
@@ -355,7 +355,7 @@ mod tests {
             file_size: stored.size_bytes as u64,
             data: None,
         };
-        aqbot_core::entity::acp_messages::ActiveModel {
+        rustudio_core::entity::acp_messages::ActiveModel {
             id: Set("acp-message-with-missing-file".to_string()),
             thread_id: Set(thread.id),
             role: Set("user".to_string()),
@@ -376,7 +376,7 @@ mod tests {
 
         assert!(error.contains("ACP message"));
         assert!(
-            aqbot_core::repo::stored_file::get_stored_file(&db, &stored.id)
+            rustudio_core::repo::stored_file::get_stored_file(&db, &stored.id)
                 .await
                 .is_ok()
         );
@@ -384,10 +384,10 @@ mod tests {
 
     #[tokio::test]
     async fn force_delete_removes_missing_file_still_referenced_by_chat() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let root = tempfile::tempdir().unwrap();
-        let file_store = aqbot_core::file_store::FileStore::with_root(root.path().to_path_buf());
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let file_store = rustudio_core::file_store::FileStore::with_root(root.path().to_path_buf());
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "Missing referenced file",
             "model",
@@ -399,7 +399,7 @@ mod tests {
         let saved = file_store
             .save_file(b"missing-ref", "missing.png", "image/png")
             .unwrap();
-        let stored = aqbot_core::repo::stored_file::create_stored_file(
+        let stored = rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "missing-chat-file",
             &saved.hash,
@@ -411,11 +411,11 @@ mod tests {
         )
         .await
         .unwrap();
-        aqbot_core::repo::message::create_message(
+        rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
-            aqbot_core::types::MessageRole::User,
-            &format!("![attachment](aqbot-media://stored/{})", stored.id),
+            rustudio_core::types::MessageRole::User,
+            &format!("![attachment](rustudio-media://stored/{})", stored.id),
             &[],
             None,
             0,
@@ -431,13 +431,13 @@ mod tests {
             .expect("force cleanup of missing referenced file should succeed");
 
         assert!(
-            aqbot_core::repo::stored_file::get_stored_file(&db, &stored.id)
+            rustudio_core::repo::stored_file::get_stored_file(&db, &stored.id)
                 .await
                 .is_err(),
             "stored_files row must be removed"
         );
         // Message is intentionally left in place with a dead media id.
-        let messages = aqbot_core::repo::message::list_messages(&db, &conversation.id)
+        let messages = rustudio_core::repo::message::list_messages(&db, &conversation.id)
             .await
             .unwrap();
         assert_eq!(messages.len(), 1);
@@ -446,13 +446,13 @@ mod tests {
 
     #[tokio::test]
     async fn force_delete_removes_missing_file_still_referenced_by_drawing() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let root = tempfile::tempdir().unwrap();
-        let file_store = aqbot_core::file_store::FileStore::with_root(root.path().to_path_buf());
+        let file_store = rustudio_core::file_store::FileStore::with_root(root.path().to_path_buf());
         let saved = file_store
             .save_file(b"drawing-missing", "drawing-missing.png", "image/png")
             .unwrap();
-        let stored = aqbot_core::repo::stored_file::create_stored_file(
+        let stored = rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "missing-drawing-file",
             &saved.hash,
@@ -465,9 +465,9 @@ mod tests {
         .await
         .unwrap();
 
-        let generation = aqbot_core::repo::drawing::create_generation(
+        let generation = rustudio_core::repo::drawing::create_generation(
             &db,
-            aqbot_core::repo::drawing::NewDrawingGeneration {
+            rustudio_core::repo::drawing::NewDrawingGeneration {
                 parent_generation_id: None,
                 provider_id: "provider".to_string(),
                 key_id: "key".to_string(),
@@ -486,7 +486,7 @@ mod tests {
         .await
         .unwrap();
 
-        aqbot_core::entity::drawing_images::ActiveModel {
+        rustudio_core::entity::drawing_images::ActiveModel {
             id: Set("drawing-image-1".to_string()),
             generation_id: Set(generation.id.clone()),
             stored_file_id: Set(stored.id.clone()),
@@ -495,7 +495,7 @@ mod tests {
             width: Set(Some(64)),
             height: Set(Some(64)),
             revised_prompt: Set(None),
-            created_at: Set(aqbot_core::utils::now_ts()),
+            created_at: Set(rustudio_core::utils::now_ts()),
         }
         .insert(&db)
         .await
@@ -508,7 +508,7 @@ mod tests {
             .expect("force cleanup of missing Drawing-referenced file should succeed");
 
         assert!(
-            aqbot_core::repo::stored_file::get_stored_file(&db, &stored.id)
+            rustudio_core::repo::stored_file::get_stored_file(&db, &stored.id)
                 .await
                 .is_err(),
             "stored_files row must be removed even when Drawing still references it"
@@ -517,14 +517,14 @@ mod tests {
 
     #[tokio::test]
     async fn force_delete_keeps_shared_backing_file_until_last_record() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let root = tempfile::tempdir().unwrap();
-        let file_store = aqbot_core::file_store::FileStore::with_root(root.path().to_path_buf());
+        let file_store = rustudio_core::file_store::FileStore::with_root(root.path().to_path_buf());
         let saved = file_store
             .save_file(b"shared-bytes", "shared.png", "image/png")
             .unwrap();
         for file_id in ["shared-1", "shared-2"] {
-            aqbot_core::repo::stored_file::create_stored_file(
+            rustudio_core::repo::stored_file::create_stored_file(
                 &db,
                 file_id,
                 &saved.hash,
@@ -544,7 +544,7 @@ mod tests {
 
         assert!(file_store.resolve_path(&saved.storage_path).exists());
         assert!(
-            aqbot_core::repo::stored_file::get_stored_file(&db, "shared-2")
+            rustudio_core::repo::stored_file::get_stored_file(&db, "shared-2")
                 .await
                 .is_ok()
         );

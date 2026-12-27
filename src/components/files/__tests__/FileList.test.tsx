@@ -16,7 +16,7 @@ describe('FileList image thumbnails', () => {
   });
 
   it('loads a thumbnail with the raw stored-file id and relative storage path', async () => {
-    loadStoredMediaSourceMock.mockResolvedValue('aqbot-media://stored/stored-image-1');
+    loadStoredMediaSourceMock.mockResolvedValue('rustudio-media://stored/stored-image-1');
 
     const { container } = render(<FileList category="images" rows={[{
       id: 'attachment::stored-image-1',
@@ -32,7 +32,7 @@ describe('FileList image thumbnails', () => {
       'images/preview.png',
     ));
     await waitFor(() => expect(container.querySelector('img')).toHaveAttribute(
-      'src', 'aqbot-media://stored/stored-image-1',
+      'src', 'rustudio-media://stored/stored-image-1',
     ));
   });
 

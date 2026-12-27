@@ -100,7 +100,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
           onClose();
           // Defer so ChatPage is mounted and listening after page switch
           window.setTimeout(() => {
-            window.dispatchEvent(new CustomEvent('aqbot:open-conversation-search'));
+            window.dispatchEvent(new CustomEvent('rustudio:open-conversation-search'));
           }, 0);
         },
       },

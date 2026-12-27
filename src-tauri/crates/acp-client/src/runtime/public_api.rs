@@ -1,15 +1,15 @@
 /// Stable host-owned status codes. The UI localizes these values; free-form
 /// Agent status messages remain untouched.
-pub const ACP_STATUS_CANCEL_RESTARTING: &str = "aqbot:cancel-restarting";
-pub const ACP_STATUS_USING_SHARED_AGENT: &str = "aqbot:using-shared-agent";
-pub const ACP_STATUS_LAUNCHING_AGENT: &str = "aqbot:launching-agent";
-pub const ACP_STATUS_AGENT_READY: &str = "aqbot:agent-ready";
-pub const ACP_STATUS_RESTORING_SESSION: &str = "aqbot:restoring-session";
-pub const ACP_STATUS_SAVED_SESSION_EXPIRED: &str = "aqbot:saved-session-expired";
-pub const ACP_STATUS_CREATING_SESSION: &str = "aqbot:creating-session";
-pub const ACP_STATUS_SENDING_PROMPT: &str = "aqbot:sending-prompt";
-pub const ACP_STATUS_SESSION_EXPIRED: &str = "aqbot:session-expired";
-pub const ACP_STATUS_GROK_RETRY_PREFIX: &str = "aqbot:grok-retry:";
+pub const ACP_STATUS_CANCEL_RESTARTING: &str = "rustudio:cancel-restarting";
+pub const ACP_STATUS_USING_SHARED_AGENT: &str = "rustudio:using-shared-agent";
+pub const ACP_STATUS_LAUNCHING_AGENT: &str = "rustudio:launching-agent";
+pub const ACP_STATUS_AGENT_READY: &str = "rustudio:agent-ready";
+pub const ACP_STATUS_RESTORING_SESSION: &str = "rustudio:restoring-session";
+pub const ACP_STATUS_SAVED_SESSION_EXPIRED: &str = "rustudio:saved-session-expired";
+pub const ACP_STATUS_CREATING_SESSION: &str = "rustudio:creating-session";
+pub const ACP_STATUS_SENDING_PROMPT: &str = "rustudio:sending-prompt";
+pub const ACP_STATUS_SESSION_EXPIRED: &str = "rustudio:session-expired";
+pub const ACP_STATUS_GROK_RETRY_PREFIX: &str = "rustudio:grok-retry:";
 
 /// UI-facing events emitted during a prompt turn.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -150,7 +150,7 @@ pub struct AcpPromptAttachment {
     pub file_size: u64,
     /// Base64 payload. Required for images and unused for resource links.
     pub data: Option<String>,
-    /// URI of AQBot's persisted copy of the attachment.
+    /// URI of Rustudio's persisted copy of the attachment.
     pub file_uri: String,
 }
 

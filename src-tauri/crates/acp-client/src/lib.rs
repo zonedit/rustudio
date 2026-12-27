@@ -1,7 +1,7 @@
-//! Thin ACP Client layer for AQBot.
+//! Thin ACP Client layer for Rustudio.
 //!
 //! - Registry: builtin snapshot + live/cache fetch
-//! - Config: `~/.aqbot/acp/agents.toml`
+//! - Config: `~/.rustudio/acp/agents.toml`
 //! - Runtime: spawn external ACP agents over stdio via `agent-client-protocol`
 
 mod command_resolve;

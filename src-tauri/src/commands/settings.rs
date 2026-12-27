@@ -1,15 +1,15 @@
 use crate::AppState;
-use aqbot_core::repo::multi_model_column_layout::{
+use rustudio_core::repo::multi_model_column_layout::{
     self, MultiModelColumnLayout, MultiModelColumnLayoutView,
 };
-use aqbot_core::types::*;
+use rustudio_core::types::*;
 use std::sync::atomic::Ordering;
 use tauri::AppHandle;
 use tauri::Emitter;
 use tauri::Manager;
 use tauri::State;
 
-pub const MULTI_MODEL_COLUMN_LAYOUT_EVENT: &str = "aqbot:multi-model-column-layout";
+pub const MULTI_MODEL_COLUMN_LAYOUT_EVENT: &str = "rustudio:multi-model-column-layout";
 
 fn proxy_settings_changed(before: &AppSettings, after: &AppSettings) -> bool {
     before.proxy_type != after.proxy_type
@@ -19,16 +19,16 @@ fn proxy_settings_changed(before: &AppSettings, after: &AppSettings) -> bool {
 
 #[tauri::command]
 pub async fn get_settings(state: State<'_, AppState>) -> Result<AppSettings, String> {
-    let mut settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let mut settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|e| e.to_string())?;
-    settings.backup_dir = aqbot_core::path_vars::decode_path_opt(&settings.backup_dir);
+    settings.backup_dir = rustudio_core::path_vars::decode_path_opt(&settings.backup_dir);
     settings.gateway_ssl_cert_path =
-        aqbot_core::path_vars::decode_path_opt(&settings.gateway_ssl_cert_path);
+        rustudio_core::path_vars::decode_path_opt(&settings.gateway_ssl_cert_path);
     settings.gateway_ssl_key_path =
-        aqbot_core::path_vars::decode_path_opt(&settings.gateway_ssl_key_path);
+        rustudio_core::path_vars::decode_path_opt(&settings.gateway_ssl_key_path);
     settings.agent_workspace_root =
-        aqbot_core::path_vars::decode_path_opt(&settings.agent_workspace_root);
+        rustudio_core::path_vars::decode_path_opt(&settings.agent_workspace_root);
     Ok(settings)
 }
 
@@ -49,15 +49,15 @@ pub async fn save_settings(
         normalize_model_test_prompt(settings.model_test_prompt.as_deref())?;
     settings.selection_toolbar.validate()?;
     if settings.multi_model_sequential_interval_seconds
-        > aqbot_core::types::MAX_MULTI_MODEL_SEQUENTIAL_INTERVAL_SECONDS
+        > rustudio_core::types::MAX_MULTI_MODEL_SEQUENTIAL_INTERVAL_SECONDS
     {
         return Err(format!(
             "multi_model_sequential_interval_seconds must be 0..={}",
-            aqbot_core::types::MAX_MULTI_MODEL_SEQUENTIAL_INTERVAL_SECONDS
+            rustudio_core::types::MAX_MULTI_MODEL_SEQUENTIAL_INTERVAL_SECONDS
         ));
     }
     let mut tray_runtime = crate::tray_icon::runtime().lock().await;
-    let observed_settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let observed_settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|e| e.to_string())?;
     let acp_guard = if proxy_settings_changed(&observed_settings, &settings) {
@@ -66,7 +66,7 @@ pub async fn save_settings(
         None
     };
     let invalidated_agent_ids = if acp_guard.is_some() {
-        let current_settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+        let current_settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
             .await
             .map_err(|e| e.to_string())?;
         proxy_settings_changed(&current_settings, &settings)
@@ -75,14 +75,14 @@ pub async fn save_settings(
     } else {
         None
     };
-    settings.backup_dir = aqbot_core::path_vars::encode_path_opt(&settings.backup_dir);
+    settings.backup_dir = rustudio_core::path_vars::encode_path_opt(&settings.backup_dir);
     settings.gateway_ssl_cert_path =
-        aqbot_core::path_vars::encode_path_opt(&settings.gateway_ssl_cert_path);
+        rustudio_core::path_vars::encode_path_opt(&settings.gateway_ssl_cert_path);
     settings.gateway_ssl_key_path =
-        aqbot_core::path_vars::encode_path_opt(&settings.gateway_ssl_key_path);
+        rustudio_core::path_vars::encode_path_opt(&settings.gateway_ssl_key_path);
     settings.agent_workspace_root =
-        aqbot_core::path_vars::encode_path_opt(&settings.agent_workspace_root);
-    aqbot_core::repo::settings::save_settings(&state.sea_db, &settings)
+        rustudio_core::path_vars::encode_path_opt(&settings.agent_workspace_root);
+    rustudio_core::repo::settings::save_settings(&state.sea_db, &settings)
         .await
         .map_err(|e| e.to_string())?;
     if let Some(agent_ids) = invalidated_agent_ids {
@@ -192,7 +192,7 @@ pub async fn set_multi_model_column_width(
 #[cfg(test)]
 mod tests {
     use super::proxy_settings_changed;
-    use aqbot_core::types::AppSettings;
+    use rustudio_core::types::AppSettings;
 
     #[test]
     fn unrelated_settings_do_not_invalidate_acp_processes() {

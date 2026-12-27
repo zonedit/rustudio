@@ -309,7 +309,7 @@ fn questionnaire_partial_answers(
             let labels = selected_question_labels(question, answer);
             // Grok's plan-only partial_answers wire type is a single string.
             // Preserve multi-select choices in their original option order via
-            // an explicit AQBot compatibility convention instead of dropping
+            // an explicit Rustudio compatibility convention instead of dropping
             // all but the first selection.
             let label = (!labels.is_empty())
                 .then(|| labels.join(", "))

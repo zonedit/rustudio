@@ -38,6 +38,20 @@ playwright-report/
 *.key
 *.p8
 *.p12
+*.pem
+*.pfx
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+
+# Local planning and machine-specific benchmark captures
+/PLAN.md
+/docs/baselines/
 
 # Planning files
 task_plan.md

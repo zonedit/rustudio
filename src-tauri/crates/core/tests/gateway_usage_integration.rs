@@ -1,11 +1,11 @@
-use aqbot_core::db::create_test_pool;
-use aqbot_core::repo::{gateway, provider};
-use aqbot_core::types::{CreateProviderInput, ProviderType};
+use rustudio_core::db::create_test_pool;
+use rustudio_core::repo::{gateway, provider};
+use rustudio_core::types::{CreateProviderInput, ProviderType};
 
 async fn seed_gateway_usage() -> (
-    aqbot_core::db::DbHandle,
-    aqbot_core::types::GatewayKey,
-    aqbot_core::types::ProviderConfig,
+    rustudio_core::db::DbHandle,
+    rustudio_core::types::GatewayKey,
+    rustudio_core::types::ProviderConfig,
 ) {
     let h = create_test_pool().await.unwrap();
     let db = &h.conn;

@@ -1,5 +1,5 @@
-use aqbot_agent::permission::MCP_TOOL_ALIAS_PREFIX;
-use aqbot_core::mcp_client::{
+use rustudio_agent::permission::MCP_TOOL_ALIAS_PREFIX;
+use rustudio_core::mcp_client::{
     call_tool_for_server, truncate_mcp_tool_result_content, StdioClientManager,
 };
 use async_trait::async_trait;
@@ -20,7 +20,7 @@ pub(crate) async fn build_agent_mcp_tools(
     stdio_clients: Arc<StdioClientManager>,
     enabled_server_ids: &[String],
 ) -> Result<(Vec<Arc<dyn Tool>>, HashMap<String, String>), String> {
-    let enabled_servers: HashMap<_, _> = aqbot_core::repo::mcp_server::list_mcp_servers(db)
+    let enabled_servers: HashMap<_, _> = rustudio_core::repo::mcp_server::list_mcp_servers(db)
         .await
         .map_err(|error| format!("Failed to load MCP servers for Agent: {error}"))?
         .into_iter()
@@ -39,7 +39,7 @@ pub(crate) async fn build_agent_mcp_tools(
         let Some(server) = enabled_servers.get(server_id) else {
             continue;
         };
-        let descriptors = aqbot_core::repo::mcp_server::list_tools_for_server(db, server_id)
+        let descriptors = rustudio_core::repo::mcp_server::list_tools_for_server(db, server_id)
             .await
             .map_err(|error| {
                 format!(
@@ -171,8 +171,8 @@ struct AgentMcpTool {
 }
 
 impl AgentMcpTool {
-    async fn current_server(&self) -> Result<aqbot_core::types::McpServer, ToolError> {
-        let server = aqbot_core::repo::mcp_server::get_mcp_server(&self.db, &self.server_id)
+    async fn current_server(&self) -> Result<rustudio_core::types::McpServer, ToolError> {
+        let server = rustudio_core::repo::mcp_server::get_mcp_server(&self.db, &self.server_id)
             .await
             .map_err(|error| {
                 ToolError::ExecutionError(format!(
@@ -187,7 +187,7 @@ impl AgentMcpTool {
             )));
         }
         let descriptor =
-            aqbot_core::repo::mcp_server::list_tools_for_server(&self.db, &self.server_id)
+            rustudio_core::repo::mcp_server::list_tools_for_server(&self.db, &self.server_id)
                 .await
                 .map_err(|error| {
                     ToolError::ExecutionError(format!(
@@ -274,8 +274,8 @@ impl Tool for AgentMcpTool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aqbot_core::mcp_client::DiscoveredTool;
-    use aqbot_core::types::{CreateMcpServerInput, UpdateMcpServerInput};
+    use rustudio_core::mcp_client::DiscoveredTool;
+    use rustudio_core::types::{CreateMcpServerInput, UpdateMcpServerInput};
     use serde_json::json;
 
     fn custom_server(name: &str, enabled: bool) -> CreateMcpServerInput {
@@ -326,17 +326,17 @@ mod tests {
 
     #[tokio::test]
     async fn selected_servers_are_intersected_with_currently_enabled_servers() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let enabled =
-            aqbot_core::repo::mcp_server::create_mcp_server(&db, custom_server("Enabled", true))
+            rustudio_core::repo::mcp_server::create_mcp_server(&db, custom_server("Enabled", true))
                 .await
                 .unwrap();
         let disabled =
-            aqbot_core::repo::mcp_server::create_mcp_server(&db, custom_server("Disabled", false))
+            rustudio_core::repo::mcp_server::create_mcp_server(&db, custom_server("Disabled", false))
                 .await
                 .unwrap();
         for server in [&enabled, &disabled] {
-            aqbot_core::repo::mcp_server::save_tool_descriptors(
+            rustudio_core::repo::mcp_server::save_tool_descriptors(
                 &db,
                 &server.id,
                 vec![DiscoveredTool {
@@ -375,9 +375,9 @@ mod tests {
 
     #[tokio::test]
     async fn selected_enabled_server_without_descriptors_is_an_error() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let server =
-            aqbot_core::repo::mcp_server::create_mcp_server(&db, custom_server("Empty", true))
+            rustudio_core::repo::mcp_server::create_mcp_server(&db, custom_server("Empty", true))
                 .await
                 .unwrap();
 
@@ -395,8 +395,8 @@ mod tests {
 
     #[tokio::test]
     async fn adapter_calls_original_builtin_tool_and_preserves_result_semantics() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        aqbot_core::repo::mcp_server::set_builtin_enabled(&db, "builtin-search-file", true)
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        rustudio_core::repo::mcp_server::set_builtin_enabled(&db, "builtin-search-file", true)
             .await
             .unwrap();
         let stdio_clients = Arc::new(StdioClientManager::new());
@@ -438,21 +438,21 @@ mod tests {
         assert!(result.is_error);
         assert!(result
             .get_text()
-            .contains("MCP · @aqbot/search-file · read_file"));
+            .contains("MCP · @rustudio/search-file · read_file"));
     }
 
     #[cfg(unix)]
     #[tokio::test]
     async fn adapter_cancels_running_calls_and_enforces_server_timeout() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let mut input = custom_server("Slow", true);
         input.command = Some("sh".to_string());
         input.args = Some(vec!["-c".to_string(), "sleep 10".to_string()]);
         input.execute_timeout_secs = Some(1);
-        let server = aqbot_core::repo::mcp_server::create_mcp_server(&db, input)
+        let server = rustudio_core::repo::mcp_server::create_mcp_server(&db, input)
             .await
             .unwrap();
-        aqbot_core::repo::mcp_server::save_tool_descriptors(
+        rustudio_core::repo::mcp_server::save_tool_descriptors(
             &db,
             &server.id,
             vec![DiscoveredTool {
@@ -495,9 +495,9 @@ mod tests {
 
     #[tokio::test]
     async fn every_call_revalidates_server_and_descriptor() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let server =
-            aqbot_core::repo::mcp_server::create_mcp_server(&db, custom_server("Mutable", true))
+            rustudio_core::repo::mcp_server::create_mcp_server(&db, custom_server("Mutable", true))
                 .await
                 .unwrap();
         let descriptor = DiscoveredTool {
@@ -505,7 +505,7 @@ mod tests {
             description: None,
             input_schema: Some(json!({"type": "object"})),
         };
-        aqbot_core::repo::mcp_server::save_tool_descriptors(
+        rustudio_core::repo::mcp_server::save_tool_descriptors(
             &db,
             &server.id,
             vec![descriptor.clone()],
@@ -537,7 +537,7 @@ mod tests {
             .unwrap_err();
         assert!(error.to_string().contains("MCP · Mutable · query"));
 
-        aqbot_core::repo::mcp_server::update_mcp_server(
+        rustudio_core::repo::mcp_server::update_mcp_server(
             &db,
             &server.id,
             UpdateMcpServerInput {
@@ -553,7 +553,7 @@ mod tests {
             .unwrap_err();
         assert!(error.to_string().contains("disabled"));
 
-        aqbot_core::repo::mcp_server::update_mcp_server(
+        rustudio_core::repo::mcp_server::update_mcp_server(
             &db,
             &server.id,
             UpdateMcpServerInput {
@@ -563,7 +563,7 @@ mod tests {
         )
         .await
         .unwrap();
-        aqbot_core::repo::mcp_server::save_tool_descriptors(
+        rustudio_core::repo::mcp_server::save_tool_descriptors(
             &db,
             &server.id,
             vec![DiscoveredTool {
@@ -580,7 +580,7 @@ mod tests {
         assert!(error.to_string().contains("MCP · Mutable · query"));
         assert!(error.to_string().contains("Invalid input schema"));
 
-        aqbot_core::repo::mcp_server::save_tool_descriptors(&db, &server.id, Vec::new())
+        rustudio_core::repo::mcp_server::save_tool_descriptors(&db, &server.id, Vec::new())
             .await
             .unwrap();
         let error = tools[0]
@@ -589,7 +589,7 @@ mod tests {
             .unwrap_err();
         assert!(error.to_string().contains("no longer available"));
 
-        aqbot_core::repo::mcp_server::delete_mcp_server(&db, &server.id)
+        rustudio_core::repo::mcp_server::delete_mcp_server(&db, &server.id)
             .await
             .unwrap();
         let error = tools[0]

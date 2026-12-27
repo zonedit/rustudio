@@ -12,7 +12,7 @@ const { Text } = Typography;
 
 /** Keep option list visible; only long descriptions/previews scroll. */
 const QUESTION_CONTENT_MAX_HEIGHT = 280;
-const OTHER_VALUE = '__aqbot_other__';
+const OTHER_VALUE = '__rustudio_other__';
 
 interface QuestionnaireOption {
   value?: string;
@@ -537,25 +537,25 @@ export function AcpQuestionnaireComposer({
         }}
       >
         <style>{`
-          .aqbot-acp-question-option.ant-radio-wrapper,
-          .aqbot-acp-question-option.ant-checkbox-wrapper {
+          .rustudio-acp-question-option.ant-radio-wrapper,
+          .rustudio-acp-question-option.ant-checkbox-wrapper {
             display: flex !important;
             align-items: center;
             min-width: 0;
             margin-inline-end: 0 !important;
             white-space: normal;
           }
-          .aqbot-acp-question-option .ant-radio,
-          .aqbot-acp-question-option .ant-checkbox {
+          .rustudio-acp-question-option .ant-radio,
+          .rustudio-acp-question-option .ant-checkbox {
             align-self: center;
             top: 0;
           }
-          .aqbot-acp-question-option span.ant-radio + span,
-          .aqbot-acp-question-option span.ant-checkbox + span {
+          .rustudio-acp-question-option span.ant-radio + span,
+          .rustudio-acp-question-option span.ant-checkbox + span {
             min-width: 0;
             padding-inline-start: 8px;
           }
-          .aqbot-acp-question-summary:focus-visible {
+          .rustudio-acp-question-summary:focus-visible {
             outline: 2px solid ${token.colorPrimaryBorder};
             outline-offset: 2px;
           }
@@ -756,7 +756,7 @@ export function AcpQuestionnaireComposer({
                               firstControlRef.current = node as unknown as HTMLElement | null;
                             }
                           : undefined}
-                        className="aqbot-acp-question-option"
+                        className="rustudio-acp-question-option"
                         value={String(optionIndex)}
                         style={{ width: '100%' }}
                       >
@@ -781,7 +781,7 @@ export function AcpQuestionnaireComposer({
                             firstControlRef.current = node as unknown as HTMLElement | null;
                           }
                         : undefined}
-                      className="aqbot-acp-question-option"
+                      className="rustudio-acp-question-option"
                       checked={draft.otherSelected}
                       disabled={submitting}
                       onChange={(event) => {
@@ -833,7 +833,7 @@ export function AcpQuestionnaireComposer({
                             firstControlRef.current = node as unknown as HTMLElement | null;
                           }
                         : undefined}
-                      className="aqbot-acp-question-option"
+                      className="rustudio-acp-question-option"
                       value={optionIndex}
                       style={{ width: '100%' }}
                     >
@@ -857,7 +857,7 @@ export function AcpQuestionnaireComposer({
                             firstControlRef.current = node as unknown as HTMLElement | null;
                           }
                         : undefined}
-                      className="aqbot-acp-question-option"
+                      className="rustudio-acp-question-option"
                       value={OTHER_VALUE}
                     >
                       {t('agentPage.interactionOther')}
@@ -883,7 +883,7 @@ export function AcpQuestionnaireComposer({
         </fieldset>
 
         <details style={{ minWidth: 0, flexShrink: 0 }}>
-          <summary className="aqbot-acp-question-summary" style={{ cursor: 'pointer' }}>
+          <summary className="rustudio-acp-question-summary" style={{ cursor: 'pointer' }}>
             {t('agentPage.interactionRequestDetails')}
           </summary>
           <pre style={{ maxHeight: 120, overflow: 'auto', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>

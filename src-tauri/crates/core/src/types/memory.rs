@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 pub const MEMORY_L1_ID: &str = "global";
-pub const MEMORY_L1_SIDEBAR_ID: &str = "aqbot-memory-l1";
+pub const MEMORY_L1_SIDEBAR_ID: &str = "rustudio-memory-l1";
 pub const MEMORY_L1_MAX_BYTES: usize = 5000;
 pub const MEMORY_ACTIVATION_TOOL_ONLY: &str = "tool_only";
 pub const MEMORY_ACTIVATION_AUTO: &str = "auto";

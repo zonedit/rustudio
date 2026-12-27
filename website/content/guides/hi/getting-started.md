@@ -2,30 +2,30 @@
 
 ## इंस्टॉलेशन
 
-[डाउनलोड पेज](/hi/download) या [GitHub Releases](https://github.com/AQBot-Desktop/AQBot/releases) से नवीनतम इंस्टॉलर डाउनलोड करें।
+Rustudio · Pre-release
 
 ### macOS
 
 | चिप | फ़ाइल |
 |-----|-------|
-| Apple Silicon (M1 / M2 / M3 / M4) | `AQBot_x.x.x_aarch64.dmg` |
-| Intel | `AQBot_x.x.x_x64.dmg` |
+| Apple Silicon (M1 / M2 / M3 / M4) | `Rustudio_x.x.x_aarch64.dmg` |
+| Intel | `Rustudio_x.x.x_x64.dmg` |
 
-1. `.dmg` खोलें और **AQBot** को **Applications** फोल्डर में ड्रैग करें।
-2. **Applications** फ़ोल्डर से AQBot लॉन्च करें।
+1. `.dmg` खोलें और **Rustudio** को **Applications** फोल्डर में ड्रैग करें।
+2. **Applications** फ़ोल्डर से Rustudio लॉन्च करें।
 
 ::: tip साइन और नोटराइज़ किया गया
-macOS के लिए AQBot Apple Developer ID सर्टिफ़िकेट से साइन किया गया है और Apple द्वारा नोटराइज़ किया गया है, इसलिए यह Gatekeeper सेटिंग बदले बिना सीधे खुल जाता है।
+macOS के लिए Rustudio Apple Developer ID सर्टिफ़िकेट से साइन किया गया है और Apple द्वारा नोटराइज़ किया गया है, इसलिए यह Gatekeeper सेटिंग बदले बिना सीधे खुल जाता है।
 
-टेक्स्ट-सिलेक्शन टूलबार के लिए, ऐप में दिखने वाले संकेत के अनुसार **System Settings → Privacy & Security → Accessibility** में भी AQBot को चालू करें। पुराने वर्ज़न से अपग्रेड करने के बाद अगर टूलबार काम न करे, तो इस सूची से पुरानी AQBot एंट्री हटाएँ और फिर से अनुमति दें।
+टेक्स्ट-सिलेक्शन टूलबार के लिए, ऐप में दिखने वाले संकेत के अनुसार **System Settings → Privacy & Security → Accessibility** में भी Rustudio को चालू करें। पुराने वर्ज़न से अपग्रेड करने के बाद अगर टूलबार काम न करे, तो इस सूची से पुरानी Rustudio एंट्री हटाएँ और फिर से अनुमति दें।
 :::
 
 ### Windows
 
 | आर्किटेक्चर | फ़ाइल |
 |------------|-------|
-| x64 (अधिकांश PC) | `AQBot_x.x.x_x64-setup.exe` |
-| ARM64 | `AQBot_x.x.x_arm64-setup.exe` |
+| x64 (अधिकांश PC) | `Rustudio_x.x.x_x64-setup.exe` |
+| ARM64 | `Rustudio_x.x.x_arm64-setup.exe` |
 
 इंस्टॉलर चलाएं और विज़ार्ड का पालन करें।
 
@@ -33,14 +33,14 @@ macOS के लिए AQBot Apple Developer ID सर्टिफ़िके�
 
 ```bash
 # Debian / Ubuntu
-sudo dpkg -i AQBot_x.x.x_amd64.deb
+sudo dpkg -i Rustudio_x.x.x_amd64.deb
 
 # Fedora / openSUSE
-sudo rpm -i AQBot_x.x.x_x86_64.rpm
+sudo rpm -i Rustudio_x.x.x_x86_64.rpm
 
 # AppImage
-chmod +x AQBot_x.x.x_amd64.AppImage
-./AQBot_x.x.x_amd64.AppImage
+chmod +x Rustudio_x.x.x_amd64.AppImage
+./Rustudio_x.x.x_amd64.AppImage
 ```
 
 ---
@@ -49,7 +49,7 @@ chmod +x AQBot_x.x.x_amd64.AppImage
 
 ### 1. Settings खोलें
 
-AQBot लॉन्च करें और साइडबार के नीचे **gear आइकन** क्लिक करें, या <kbd>Cmd/Ctrl</kbd>+<kbd>,</kbd> दबाएं।
+Rustudio लॉन्च करें और साइडबार के नीचे **gear आइकन** क्लिक करें, या <kbd>Cmd/Ctrl</kbd>+<kbd>,</kbd> दबाएं।
 
 ### 2. प्रदाता जोड़ें
 
@@ -79,7 +79,7 @@ AQBot लॉन्च करें और साइडबार के नीच
 1. साइडबार में **New Chat** क्लिक करें (या <kbd>Cmd/Ctrl</kbd>+<kbd>N</kbd> दबाएं)।
 2. चैट के शीर्ष पर मॉडल सेलेक्टर से एक मॉडल चुनें।
 3. एक संदेश टाइप करें और <kbd>Enter</kbd> दबाएं।
-4. AQBot रियल-टाइम में रेस्पॉन्स स्ट्रीम करता है।
+4. Rustudio रियल-टाइम में रेस्पॉन्स स्ट्रीम करता है।
 
 ---
 
@@ -101,8 +101,8 @@ AQBot लॉन्च करें और साइडबार के नीच
 
 | पथ | सामग्री |
 |----|---------|
-| `~/.aqbot/` | एप्लिकेशन स्टेट — डेटाबेस, एन्क्रिप्शन कीज़, वेक्टर DB, SSL सर्टिफिकेट |
-| `~/Documents/aqbot/` | यूज़र फ़ाइलें — इमेज, दस्तावेज़, बैकअप |
+| `~/.rustudio/` | एप्लिकेशन स्टेट — डेटाबेस, एन्क्रिप्शन कीज़, वेक्टर DB, SSL सर्टिफिकेट |
+| `~/Documents/rustudio/` | यूज़र फ़ाइलें — इमेज, दस्तावेज़, बैकअप |
 
 ---
 

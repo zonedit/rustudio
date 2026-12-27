@@ -4,8 +4,8 @@ pub(crate) async fn persist_attachments(
     state: &AppState,
     conversation_id: &str,
     attachments: &[AttachmentInput],
-) -> aqbot_core::error::Result<Vec<Attachment>> {
-    aqbot_core::attachment_persistence::persist_attachments(
+) -> rustudio_core::error::Result<Vec<Attachment>> {
+    rustudio_core::attachment_persistence::persist_attachments(
         &state.sea_db,
         Some(conversation_id),
         attachments,
@@ -17,7 +17,7 @@ pub(crate) async fn cleanup_new_message_attachments(
     db: &DatabaseConnection,
     attachments: &[Attachment],
 ) -> Vec<String> {
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
     let mut ids = attachments
         .iter()
         .map(|attachment| attachment.id.as_str())
@@ -41,7 +41,7 @@ pub(crate) async fn rollback_new_message(
     message_id: &str,
     attachments: &[Attachment],
 ) -> Vec<String> {
-    if let Err(error) = aqbot_core::repo::message::delete_message(db, message_id).await {
+    if let Err(error) = rustudio_core::repo::message::delete_message(db, message_id).await {
         return vec![format!(
             "failed to remove message {message_id}; attachments were retained: {error}"
         )];
@@ -55,7 +55,7 @@ async fn rollback_counted_new_message(
     message_id: &str,
     attachments: &[Attachment],
 ) -> Vec<String> {
-    if let Err(error) = aqbot_core::repo::message::delete_message(db, message_id).await {
+    if let Err(error) = rustudio_core::repo::message::delete_message(db, message_id).await {
         return vec![format!(
             "failed to remove message {message_id}; count and attachments were retained: {error}"
         )];
@@ -63,7 +63,7 @@ async fn rollback_counted_new_message(
 
     let mut errors = Vec::new();
     if let Err(error) =
-        aqbot_core::repo::conversation::decrement_message_count(db, conversation_id).await
+        rustudio_core::repo::conversation::decrement_message_count(db, conversation_id).await
     {
         errors.push(format!(
             "failed to restore conversation message count: {error}"
@@ -93,7 +93,7 @@ pub(crate) async fn persist_user_message_turn(
     content: &str,
     attachments: Vec<AttachmentInput>,
 ) -> Result<Message, String> {
-    let prepared_inline_media = aqbot_core::inline_media::prepare_message_inline_images(content)
+    let prepared_inline_media = rustudio_core::inline_media::prepare_message_inline_images(content)
         .map_err(|error| format!("Message content rejected before persistence: {error}"))?;
     let persisted_attachments = persist_attachments(state, conversation_id, &attachments)
         .await
@@ -102,7 +102,7 @@ pub(crate) async fn persist_user_message_turn(
         .as_ref()
         .map(|prepared| prepared.safe_content())
         .unwrap_or(content);
-    let user_message = match aqbot_core::repo::message::create_message(
+    let user_message = match rustudio_core::repo::message::create_message(
         &state.sea_db,
         conversation_id,
         MessageRole::User,
@@ -131,7 +131,7 @@ pub(crate) async fn persist_user_message_turn(
         finalize_new_message_for_ipc(&state.sea_db, user_message, prepared_inline_media.as_ref())
             .await?;
     if let Err(error) =
-        aqbot_core::repo::conversation::increment_message_count(&state.sea_db, conversation_id).await
+        rustudio_core::repo::conversation::increment_message_count(&state.sea_db, conversation_id).await
     {
         let rollback_errors =
             rollback_new_message(&state.sea_db, &user_message.id, &user_message.attachments).await;
@@ -148,14 +148,14 @@ pub(crate) async fn persist_user_message_turn(
 async fn finalize_new_message_for_ipc(
     db: &DatabaseConnection,
     message: Message,
-    prepared: Option<&aqbot_core::inline_media::PreparedInlineMedia>,
+    prepared: Option<&rustudio_core::inline_media::PreparedInlineMedia>,
 ) -> Result<Message, String> {
     let message_id = message.id.clone();
     let mut rollback_attachments = message.attachments.clone();
     let finalized = match prepared {
         Some(prepared) => {
-            let file_store = aqbot_core::file_store::FileStore::new();
-            match aqbot_core::inline_media::materialize_prepared_message_inline_images(
+            let file_store = rustudio_core::file_store::FileStore::new();
+            match rustudio_core::inline_media::materialize_prepared_message_inline_images(
                 db,
                 &file_store,
                 &message_id,

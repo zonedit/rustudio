@@ -4,7 +4,7 @@ import {
   parseChatMarkdown,
   safeParseChatMarkdown,
   shouldUsePlainTextChatContent,
-  stripAqbotTags,
+  stripRustudioTags,
 } from '../chatMarkdown';
 
 describe('parseChatMarkdown', () => {
@@ -112,7 +112,7 @@ UI -> App: 携带token访问
   it('keeps a tool-call summary that ends with a Windows path backslash', () => {
     const summary = 'C:\\';
     const nodes = parseChatMarkdown(
-      `<tool-call data-aqbot="1" id="a" name="Bash">${summary}</tool-call>\n\n## 标题\n\n1. 内容`,
+      `<tool-call data-rustudio="1" id="a" name="Bash">${summary}</tool-call>\n\n## 标题\n\n1. 内容`,
     );
 
     expect(nodes.some((node) => node.type === 'tool-call' && (node as { content?: string }).content === summary)).toBe(true);
@@ -130,12 +130,12 @@ UI -> App: 携带token访问
     expect(serialized).toContain('6%');
   });
 
-  it('strips think and aqbot-only tags when preparing export-safe transcript text', () => {
-    const cleaned = stripAqbotTags(`Final answer
+  it('strips think and rustudio-only tags when preparing export-safe transcript text', () => {
+    const cleaned = stripRustudioTags(`Final answer
 <think>Hidden reasoning</think>
-<web-search-query data-aqbot="1">query</web-search-query>
-<knowledge-retrieval data-aqbot="1">retrieved</knowledge-retrieval>
-<web-search data-aqbot="1">[{"title":"A"}]</web-search>
+<web-search-query data-rustudio="1">query</web-search-query>
+<knowledge-retrieval data-rustudio="1">retrieved</knowledge-retrieval>
+<web-search data-rustudio="1">[{"title":"A"}]</web-search>
 :::mcp tool
 payload
 :::
@@ -147,34 +147,34 @@ Visible tail`);
   it('keeps user-visible html-render content in export-safe transcript text', () => {
     const content = '<html-render><div>visible html</div></html-render>';
 
-    expect(stripAqbotTags(content)).toBe(content);
+    expect(stripRustudioTags(content)).toBe(content);
   });
 
   it('preserves user pasted think-like logs when think stripping is disabled', () => {
     const content = 'before\n<think>literal user log</think>\nafter';
 
-    expect(stripAqbotTags(content, { stripThink: false })).toBe(content);
-    expect(stripAqbotTags(content, { stripThink: true })).toBe('before\nafter');
+    expect(stripRustudioTags(content, { stripThink: false })).toBe(content);
+    expect(stripRustudioTags(content, { stripThink: true })).toBe('before\nafter');
   });
 
-  it('keeps malformed or non-aqbot display tags as literal transcript text', () => {
+  it('keeps malformed or non-rustudio display tags as literal transcript text', () => {
     const content = [
       'visible',
       '<web-search status="done">user-visible</web-search>',
-      '<knowledge-retrieval data-aqbot="1">missing close',
-      '<tool-call data-aqbot="1">also missing close',
+      '<knowledge-retrieval data-rustudio="1">missing close',
+      '<tool-call data-rustudio="1">also missing close',
       'tail',
     ].join('\n');
 
-    expect(stripAqbotTags(content)).toBe(content);
+    expect(stripRustudioTags(content)).toBe(content);
   });
 
   it('strips only complete mcp fenced blocks and preserves incomplete user logs', () => {
     const complete = 'before\n:::mcp tool\npayload\n:::\nafter';
     const incomplete = 'before\n:::mcp tool\npayload\nafter';
 
-    expect(stripAqbotTags(complete)).toBe('before\nafter');
-    expect(stripAqbotTags(incomplete)).toBe(incomplete);
+    expect(stripRustudioTags(complete)).toBe('before\nafter');
+    expect(stripRustudioTags(incomplete)).toBe(incomplete);
   });
 
   it('handles a 130kb malformed ai-system-log paste without dropping user text', () => {
@@ -186,8 +186,8 @@ Visible tail`);
       'visible tail',
     ].join('\n').slice(0, 130_268);
 
-    expect(() => stripAqbotTags(malformedLog, { stripThink: false })).not.toThrow();
-    const cleaned = stripAqbotTags(malformedLog, { stripThink: false });
+    expect(() => stripRustudioTags(malformedLog, { stripThink: false })).not.toThrow();
+    const cleaned = stripRustudioTags(malformedLog, { stripThink: false });
     expect(cleaned).toContain('<system-reminder>do not drop this');
     expect(cleaned).toContain('<user_input>keep this input');
     expect(cleaned).toContain('<think>literal log start');

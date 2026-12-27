@@ -9,6 +9,8 @@ import { isTauri, invoke } from '@/lib/invoke';
 import { getShortcutBinding, formatShortcutForDisplay } from '@/lib/shortcuts';
 import { isTitlebarIconVisible } from '@/lib/titlebarIcons';
 import { useUpdateChecker } from '@/hooks/useUpdateChecker';
+import { updatesConfigured } from '@/lib/updateAvailability';
+import { repositoryUrl } from '@/lib/brand';
 import appLogo from '@/assets/image/logo.png';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { titleBarPaddingLeft } from '@/lib/titleBarLayout';
@@ -362,7 +364,6 @@ export function TitleBar({ variant = 'main' }: { variant?: 'main' | 'popout' }) 
     }
   }, [message, t]);
 
-  const GITHUB_REPO = 'https://github.com/AQBot-Desktop/AQBot';
   const githubMenuItems: MenuProps['items'] = [
     {
       key: 'feature',
@@ -382,9 +383,10 @@ export function TitleBar({ variant = 'main' }: { variant?: 'main' | 'popout' }) 
     },
   ];
   const handleGithubClick: MenuProps['onClick'] = ({ key }) => {
-    let url = GITHUB_REPO;
-    if (key === 'feature') url = `${GITHUB_REPO}/issues/new?labels=enhancement&template=feature_request.yml`;
-    else if (key === 'bug') url = `${GITHUB_REPO}/issues/new?labels=bug&template=bug_report.yml`;
+    if (!repositoryUrl) return;
+    let url = repositoryUrl;
+    if (key === 'feature') url = `${repositoryUrl}/issues/new?labels=enhancement&template=feature_request.yml`;
+    else if (key === 'bug') url = `${repositoryUrl}/issues/new?labels=bug&template=bug_report.yml`;
     if (isTauri()) {
       import('@tauri-apps/plugin-opener').then(({ openUrl }) => openUrl(url)).catch(() => window.open(url, '_blank'));
     } else {
@@ -467,8 +469,8 @@ export function TitleBar({ variant = 'main' }: { variant?: 'main' | 'popout' }) 
       {/* Left: App icon + name (Windows only) */}
       {IS_WINDOWS ? (
         <div className="title-bar-nodrag" style={{ display: 'flex', alignItems: 'center', gap: 6, marginRight: 8 }}>
-          <img src={appLogo} alt="AQBot" style={{ width: 18, height: 18 }} draggable={false} />
-          <span style={{ fontSize: 13, fontWeight: 600, color: token.colorTextBase, userSelect: 'none' }}>AQBot</span>
+          <img src={appLogo} alt="Rustudio" style={{ width: 18, height: 18 }} draggable={false} />
+          <span style={{ fontSize: 13, fontWeight: 600, color: token.colorTextBase, userSelect: 'none' }}>Rustudio</span>
         </div>
       ) : <div style={{ flexShrink: 0 }} />}
 
@@ -664,7 +666,7 @@ export function TitleBar({ variant = 'main' }: { variant?: 'main' | 'popout' }) 
         )}
 
         {/* GitHub */}
-        {!isPopout && isTitlebarIconVisible(settings, 'github') && (
+        {!isPopout && repositoryUrl && isTitlebarIconVisible(settings, 'github') && (
         <Dropdown
           menu={{ items: githubMenuItems, onClick: handleGithubClick }}
           trigger={['click']}
@@ -681,7 +683,7 @@ export function TitleBar({ variant = 'main' }: { variant?: 'main' | 'popout' }) 
         )}
 
         {/* Check Update */}
-        {!isPopout && isTitlebarIconVisible(settings, 'update') && isTauri() && (
+        {!isPopout && updatesConfigured && isTitlebarIconVisible(settings, 'update') && isTauri() && (
           <Tooltip title={t('settings.checkUpdate')}>
             <button
               onClick={handleCheckUpdate}

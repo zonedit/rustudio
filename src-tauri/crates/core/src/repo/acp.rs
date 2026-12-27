@@ -1,5 +1,5 @@
 use crate::entity::{acp_messages, acp_projects, acp_threads};
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::file_store::FileStore;
 use crate::types::{Attachment, AttachmentInput};
 use crate::utils::gen_id;
@@ -39,25 +39,25 @@ fn parse_attachments(message_id: &str, value: Option<&str>) -> Result<Vec<Attach
         return Ok(Vec::new());
     };
     let attachments: Vec<Attachment> = serde_json::from_str(value).map_err(|error| {
-        AQBotError::Validation(format!(
+        RustudioError::Validation(format!(
             "Invalid ACP message {message_id} attachments JSON: {error}"
         ))
     })?;
     for attachment in &attachments {
         if attachment.data.is_some() {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "ACP message {message_id} attachment metadata contains inline data"
             )));
         }
         if attachment.id.is_empty() {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "ACP message {message_id} attachment has no stored file id"
             )));
         }
         FileStore::new()
             .validated_path(&attachment.file_path)
             .map_err(|error| {
-                AQBotError::Validation(format!(
+                RustudioError::Validation(format!(
                     "ACP message {message_id} attachment path is invalid: {error}"
                 ))
             })?;
@@ -105,10 +105,10 @@ where
         .is_some())
 }
 
-fn transaction_failure(primary: AQBotError, rollback: Option<DbErr>) -> AQBotError {
+fn transaction_failure(primary: RustudioError, rollback: Option<DbErr>) -> RustudioError {
     match rollback {
         None => primary,
-        Some(rollback) => AQBotError::Validation(format!(
+        Some(rollback) => RustudioError::Validation(format!(
             "{primary}; transaction rollback failed: {rollback}"
         )),
     }
@@ -127,7 +127,7 @@ fn cleanup_paths(file_store: &FileStore, paths: Vec<String>) -> Result<()> {
     if failures.is_empty() {
         Ok(())
     } else {
-        Err(AQBotError::Validation(format!(
+        Err(RustudioError::Validation(format!(
             "ACP database changes committed, but backing file cleanup failed: {}",
             failures.join(", ")
         )))
@@ -269,7 +269,7 @@ async fn delete_project_using(
             .await?
             .is_none()
         {
-            return Err(AQBotError::NotFound(format!("ACP project {id}")));
+            return Err(RustudioError::NotFound(format!("ACP project {id}")));
         }
         let threads = acp_threads::Entity::find()
             .filter(acp_threads::Column::ProjectId.eq(id))
@@ -295,7 +295,7 @@ async fn delete_project_using(
                 .iter()
                 .any(|thread| thread.runtime_status == "running")
         {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Cannot delete an ACP project while one of its prompts is running".to_string(),
             ));
         }
@@ -416,9 +416,9 @@ pub async fn claim_recent_draft_thread(
         let project = acp_projects::Entity::find_by_id(project_id)
             .one(&txn)
             .await?
-            .ok_or_else(|| AQBotError::NotFound(format!("ACP project {project_id}")))?;
+            .ok_or_else(|| RustudioError::NotFound(format!("ACP project {project_id}")))?;
         if project.kind != "recent_draft" {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "ACP project {project_id} is no longer an unclaimed Recent draft"
             )));
         }
@@ -428,7 +428,7 @@ pub async fn claim_recent_draft_thread(
             .await?
             .is_some()
         {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "ACP Recent draft {project_id} already owns a thread"
             )));
         }
@@ -671,10 +671,10 @@ async fn delete_thread_using(
     let txn = db.begin().await?;
     let operation = async {
         let Some(thread) = acp_threads::Entity::find_by_id(id).one(&txn).await? else {
-            return Err(AQBotError::NotFound(format!("ACP thread {id}")));
+            return Err(RustudioError::NotFound(format!("ACP thread {id}")));
         };
         if thread.runtime_status == "running" || thread_has_streaming_prompt(&txn, id).await? {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Cannot delete an ACP thread while its prompt is running".to_string(),
             ));
         }
@@ -821,7 +821,7 @@ async fn create_prompt_messages_using(
     inputs: &[AttachmentInput],
 ) -> Result<(AcpMessageView, AcpMessageView)> {
     if content.trim().is_empty() && inputs.is_empty() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "ACP prompt must contain text or attachments".to_string(),
         ));
     }
@@ -830,12 +830,12 @@ async fn create_prompt_messages_using(
     let mut created_paths = Vec::new();
     let operation = async {
         let Some(thread) = acp_threads::Entity::find_by_id(thread_id).one(&txn).await? else {
-            return Err(AQBotError::NotFound(format!("ACP thread {thread_id}")));
+            return Err(RustudioError::NotFound(format!("ACP thread {thread_id}")));
         };
         if thread.runtime_status == "running"
             || thread_has_streaming_prompt(&txn, thread_id).await?
         {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Cannot send another ACP prompt while one is running".to_string(),
             ));
         }
@@ -851,7 +851,7 @@ async fn create_prompt_messages_using(
             None
         } else {
             Some(serde_json::to_string(&attachments).map_err(|error| {
-                AQBotError::Validation(format!(
+                RustudioError::Validation(format!(
                     "Failed to serialize ACP prompt attachments: {error}"
                 ))
             })?)
@@ -897,7 +897,7 @@ async fn create_prompt_messages_using(
             if cleanup.is_empty() {
                 return Err(primary);
             }
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "{primary}; physical rollback failed: {}",
                 cleanup.join(", ")
             )));
@@ -907,11 +907,11 @@ async fn create_prompt_messages_using(
         let cleanup =
             crate::attachment_persistence::cleanup_created_paths(db, file_store, &created_paths)
                 .await;
-        let primary = AQBotError::from(error);
+        let primary = RustudioError::from(error);
         if cleanup.is_empty() {
             return Err(primary);
         }
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "{primary}; physical rollback failed: {}",
             cleanup.join(", ")
         )));
@@ -1012,13 +1012,13 @@ pub async fn finalize_prompt(
             .one(&txn)
             .await?
         else {
-            return Err(AQBotError::NotFound(format!(
+            return Err(RustudioError::NotFound(format!(
                 "ACP message {}",
                 finalization.message_id
             )));
         };
         if message.thread_id != finalization.thread_id {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "ACP message {} does not belong to thread {}",
                 finalization.message_id, finalization.thread_id
             )));
@@ -1035,7 +1035,7 @@ pub async fn finalize_prompt(
             .one(&txn)
             .await?
         else {
-            return Err(AQBotError::NotFound(format!(
+            return Err(RustudioError::NotFound(format!(
                 "ACP thread {}",
                 finalization.thread_id
             )));

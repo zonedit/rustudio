@@ -469,7 +469,7 @@ describe('ProviderDetail', () => {
     mocks.inferModelMetadata.mockImplementation(async (_providerId, model: Model) => ({
       ...syncCandidate(model, 'remote-only'),
       catalog_mode: 'search',
-      unsupported_reason: 'LiteLLM catalog mode is not supported by AQBot: search',
+      unsupported_reason: 'LiteLLM catalog mode is not supported by Rustudio: search',
     }));
     render(
       <App>

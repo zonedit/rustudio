@@ -41,7 +41,7 @@ async fn successful_download_is_normalized_and_cached() {
     assert!(cached.contains("max_output_tokens"));
     assert!(!cached.contains("\"max_tokens\""));
     let request = request_rx.await.unwrap().to_ascii_lowercase();
-    assert!(request.contains("user-agent: aqbot-"));
+    assert!(request.contains("user-agent: rustudio-"));
 }
 
 #[test]

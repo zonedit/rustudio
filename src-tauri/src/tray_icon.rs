@@ -1,7 +1,7 @@
 use std::io::Read;
 use std::sync::{atomic::Ordering, OnceLock};
 
-use aqbot_core::{file_store::FileStore, types::AppSettings};
+use rustudio_core::{file_store::FileStore, types::AppSettings};
 use tauri::{AppHandle, Manager};
 use tokio::sync::Mutex;
 
@@ -50,7 +50,7 @@ pub(crate) fn custom(bytes: &[u8], id: &str) -> Result<AppliedIcon, String> {
 
 pub(crate) async fn load_custom(app: &AppHandle, id: &str) -> Result<AppliedIcon, String> {
     let state = app.state::<crate::AppState>();
-    let stored = aqbot_core::repo::stored_file::get_stored_file(&state.sea_db, id)
+    let stored = rustudio_core::repo::stored_file::get_stored_file(&state.sea_db, id)
         .await
         .map_err(|error| error.to_string())?;
     if stored.mime_type != "image/png" || !stored.storage_path.starts_with("images/") {
@@ -138,13 +138,13 @@ pub(crate) async fn reconcile_locked(
     settings: &AppSettings,
     runtime: &mut TrayRuntime,
 ) -> Result<(), String> {
-    let _file_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let _file_guard = rustudio_core::repo::stored_file::lock_file_references().await;
     let operation = async {
         let state = app.state::<crate::AppState>();
-        let file_id = aqbot_core::repo::tray_icon::file_id(&state.sea_db)
+        let file_id = rustudio_core::repo::tray_icon::file_id(&state.sea_db)
             .await
             .map_err(|error| error.to_string())?;
-        let use_as_app_icon = aqbot_core::repo::tray_icon::use_as_app_icon(&state.sea_db)
+        let use_as_app_icon = rustudio_core::repo::tray_icon::use_as_app_icon(&state.sea_db)
             .await
             .map_err(|error| error.to_string())?;
         let desired = match file_id {

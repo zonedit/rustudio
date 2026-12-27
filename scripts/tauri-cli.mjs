@@ -31,14 +31,14 @@ function hasConfigOverride() {
 
 function defaultCargoTargetDir(environment) {
   if (process.platform === "darwin") {
-    return path.join(os.homedir(), "Library", "Caches", "aqbot", "cargo-target");
+    return path.join(os.homedir(), "Library", "Caches", "rustudio", "cargo-target");
   }
   if (process.platform === "win32") {
     const cacheRoot = environment.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local");
-    return path.join(cacheRoot, "aqbot", "cargo-target");
+    return path.join(cacheRoot, "rustudio", "cargo-target");
   }
   const cacheRoot = environment.XDG_CACHE_HOME || path.join(os.homedir(), ".cache");
-  return path.join(cacheRoot, "aqbot", "cargo-target");
+  return path.join(cacheRoot, "rustudio", "cargo-target");
 }
 
 const env = { ...process.env };
@@ -52,16 +52,16 @@ if (process.platform === "darwin") {
 }
 
 if (process.platform === "darwin" && args[0] === "dev") {
-  const identity = resolveSigningIdentity(env.AQBOT_DEV_SIGNING_IDENTITY);
+  const identity = resolveSigningIdentity(env.RUSTUDIO_DEV_SIGNING_IDENTITY);
   if (!identity) {
     console.error(
       "No valid \"Developer ID Application\" code-signing identity was found in the keychain. "
-        + "Run `pnpm macos:signing:setup` first, or set AQBOT_DEV_SIGNING_IDENTITY.",
+        + "Run `pnpm macos:signing:setup` first, or set RUSTUDIO_DEV_SIGNING_IDENTITY.",
     );
     process.exit(1);
   }
-  env.AQBOT_DEV_SIGNING_IDENTITY = identity.hash;
-  console.log(`Signing AQBot Dev with ${identity.name}`);
+  env.RUSTUDIO_DEV_SIGNING_IDENTITY = identity.hash;
+  console.log(`Signing Rustudio Dev with ${identity.name}`);
 
   const hasRunner = args.some(
     (arg) => arg === "--runner" || arg === "-r" || arg.startsWith("--runner="),
@@ -75,8 +75,8 @@ if (process.platform === "darwin" && args[0] === "dev") {
   args.push(
     "--config",
     JSON.stringify({
-      productName: "AQBot Dev",
-      identifier: "top.aqbot.desktop.dev",
+      productName: "Rustudio Dev",
+      identifier: "top.rustudio.desktop.dev",
     }),
   );
 }

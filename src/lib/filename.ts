@@ -2,7 +2,7 @@
  * Sanitize a user-facing string for use as a file name segment.
  * Strips Windows/macOS/Linux illegal path characters and collapses whitespace.
  */
-export function sanitizeFilenamePart(value: string, fallback = 'aqbot'): string {
+export function sanitizeFilenamePart(value: string, fallback = 'rustudio'): string {
   const normalized = value
     .trim()
     .replace(/[\\/:*?"<>|]+/g, '-')

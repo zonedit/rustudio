@@ -82,19 +82,19 @@ export function buildKnowledgeTag(
   sources?: MemorySourceResult[] | string,
 ): string {
   if (status === 'searching') {
-    return '<knowledge-retrieval status="searching" data-aqbot="1"></knowledge-retrieval>';
+    return '<knowledge-retrieval status="searching" data-rustudio="1"></knowledge-retrieval>';
   }
   if (status === 'empty') {
     const reason = typeof sources === 'string' ? sources : '';
     const reasonAttr = reason ? ` reason="${escapeTagAttr(reason)}"` : '';
-    return `<knowledge-retrieval status="empty" data-aqbot="1"${reasonAttr}></knowledge-retrieval>`;
+    return `<knowledge-retrieval status="empty" data-rustudio="1"${reasonAttr}></knowledge-retrieval>`;
   }
   if (status === 'error') {
     const message = formatRagFailureMessage(typeof sources === 'string' ? sources : '');
-    return `<knowledge-retrieval status="error" data-aqbot="1">${escapeTagText(message)}</knowledge-retrieval>`;
+    return `<knowledge-retrieval status="error" data-rustudio="1">${escapeTagText(message)}</knowledge-retrieval>`;
   }
   const json = JSON.stringify(sources ?? []);
-  return `<knowledge-retrieval status="done" data-aqbot="1">\n${json}\n</knowledge-retrieval>\n\n`;
+  return `<knowledge-retrieval status="done" data-rustudio="1">\n${json}\n</knowledge-retrieval>\n\n`;
 }
 
 /**
@@ -105,17 +105,17 @@ export function buildMemoryTag(
   sources?: MemorySourceResult[] | string,
 ): string {
   if (status === 'searching') {
-    return '<memory-retrieval status="searching" data-aqbot="1"></memory-retrieval>';
+    return '<memory-retrieval status="searching" data-rustudio="1"></memory-retrieval>';
   }
   if (status === 'empty') {
     const reason = typeof sources === 'string' ? sources : '';
     const reasonAttr = reason ? ` reason="${escapeTagAttr(reason)}"` : '';
-    return `<memory-retrieval status="empty" data-aqbot="1"${reasonAttr}></memory-retrieval>`;
+    return `<memory-retrieval status="empty" data-rustudio="1"${reasonAttr}></memory-retrieval>`;
   }
   if (status === 'error') {
     const message = formatRagFailureMessage(typeof sources === 'string' ? sources : '');
-    return `<memory-retrieval status="error" data-aqbot="1">${escapeTagText(message)}</memory-retrieval>`;
+    return `<memory-retrieval status="error" data-rustudio="1">${escapeTagText(message)}</memory-retrieval>`;
   }
   const json = JSON.stringify(sources ?? []);
-  return `<memory-retrieval status="done" data-aqbot="1">\n${json}\n</memory-retrieval>\n\n`;
+  return `<memory-retrieval status="done" data-rustudio="1">\n${json}\n</memory-retrieval>\n\n`;
 }

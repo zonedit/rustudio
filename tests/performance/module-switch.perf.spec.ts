@@ -31,7 +31,7 @@ test('warm heavy and lightweight module switches emit production metrics', async
 
   await page.goto('/');
   await expect(page.locator('[data-list-mode="native"]')).toBeVisible();
-  await expect(page.locator('[data-aqbot-msg]')).toHaveCount(10);
+  await expect(page.locator('[data-rustudio-msg]')).toHaveCount(10);
 
   // Populate both Activity-backed pages and every lightweight resource cache before sampling.
   await navigateWithoutMeasurement(page, 'drawing');
@@ -72,7 +72,7 @@ test('warm heavy and lightweight module switches emit production metrics', async
     reactCommitMs: percentile95(samples.map((sample) => sample.reactCommitMs ?? Infinity)),
   };
 
-  await expect(page.locator('[data-aqbot-msg]')).toHaveCount(10);
+  await expect(page.locator('[data-rustudio-msg]')).toHaveCount(10);
   await expect(page.locator('[data-page-scroll-scope="chat"]')).toHaveAttribute('data-page-active', 'true');
   await expect(page.locator('[data-page-scroll-scope="drawing"]')).toHaveAttribute('data-page-active', 'false');
 

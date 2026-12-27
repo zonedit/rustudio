@@ -1,5 +1,5 @@
-use aqbot_core::error::Result;
-use aqbot_core::types::*;
+use rustudio_core::error::Result;
+use rustudio_core::types::*;
 use async_trait::async_trait;
 use futures::Stream;
 use serde_json::{Map, Value};

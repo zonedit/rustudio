@@ -2,54 +2,54 @@
 
 ## 설치
 
-[다운로드 페이지](/ko/download) 또는 [GitHub Releases](https://github.com/AQBot-Desktop/AQBot/releases)에서 최신 설치 프로그램을 다운로드하세요.
+Rustudio · Pre-release
 
 ### macOS
 
 | 칩 | 파일 |
 |----|------|
-| Apple Silicon (M1 / M2 / M3 / M4) | `AQBot_x.x.x_aarch64.dmg` |
-| Intel | `AQBot_x.x.x_x64.dmg` |
+| Apple Silicon (M1 / M2 / M3 / M4) | `Rustudio_x.x.x_aarch64.dmg` |
+| Intel | `Rustudio_x.x.x_x64.dmg` |
 
-1. `.dmg`를 열고 **AQBot**을 **응용 프로그램** 폴더로 드래그합니다.
-2. **응용 프로그램** 폴더에서 AQBot을 실행합니다.
+1. `.dmg`를 열고 **Rustudio**을 **응용 프로그램** 폴더로 드래그합니다.
+2. **응용 프로그램** 폴더에서 Rustudio을 실행합니다.
 
 ::: tip 서명 및 공증 완료
-macOS용 AQBot은 Apple Developer ID 인증서로 서명되고 Apple의 공증을 받았으므로 Gatekeeper 설정을 바꾸지 않고 바로 열 수 있습니다.
+macOS용 Rustudio은 Apple Developer ID 인증서로 서명되고 Apple의 공증을 받았으므로 Gatekeeper 설정을 바꾸지 않고 바로 열 수 있습니다.
 
-텍스트 선택 툴바를 사용하려면 앱의 안내에 따라 **시스템 설정 → 개인 정보 보호 및 보안 → 손쉬운 사용**에서도 AQBot을 활성화하세요. 이전 버전에서 업그레이드한 뒤 툴바가 작동하지 않으면 목록에서 기존 AQBot을 제거하고 다시 권한을 부여하세요.
+텍스트 선택 툴바를 사용하려면 앱의 안내에 따라 **시스템 설정 → 개인 정보 보호 및 보안 → 손쉬운 사용**에서도 Rustudio을 활성화하세요. 이전 버전에서 업그레이드한 뒤 툴바가 작동하지 않으면 목록에서 기존 Rustudio을 제거하고 다시 권한을 부여하세요.
 :::
 
 ### Windows
 
 | 아키텍처 | 파일 |
 |---------|------|
-| x64 (대부분의 PC) | `AQBot_x.x.x_x64-setup.exe` |
-| ARM64 | `AQBot_x.x.x_arm64-setup.exe` |
+| x64 (대부분의 PC) | `Rustudio_x.x.x_x64-setup.exe` |
+| ARM64 | `Rustudio_x.x.x_arm64-setup.exe` |
 
-설치 프로그램을 실행하고 마법사를 따릅니다. 시작 메뉴 또는 바탕 화면 바로 가기에서 AQBot을 시작합니다.
+설치 프로그램을 실행하고 마법사를 따릅니다. 시작 메뉴 또는 바탕 화면 바로 가기에서 Rustudio을 시작합니다.
 
 ### Linux
 
 | 형식 | 아키텍처 | 파일 |
 |------|---------|------|
-| Debian / Ubuntu | x64 | `AQBot_x.x.x_amd64.deb` |
-| Debian / Ubuntu | ARM64 | `AQBot_x.x.x_arm64.deb` |
-| Fedora / openSUSE | x64 | `AQBot_x.x.x_x86_64.rpm` |
-| Fedora / openSUSE | ARM64 | `AQBot_x.x.x_aarch64.rpm` |
-| 모든 배포판 | x64 | `AQBot_x.x.x_amd64.AppImage` |
-| 모든 배포판 | ARM64 | `AQBot_x.x.x_aarch64.AppImage` |
+| Debian / Ubuntu | x64 | `Rustudio_x.x.x_amd64.deb` |
+| Debian / Ubuntu | ARM64 | `Rustudio_x.x.x_arm64.deb` |
+| Fedora / openSUSE | x64 | `Rustudio_x.x.x_x86_64.rpm` |
+| Fedora / openSUSE | ARM64 | `Rustudio_x.x.x_aarch64.rpm` |
+| 모든 배포판 | x64 | `Rustudio_x.x.x_amd64.AppImage` |
+| 모든 배포판 | ARM64 | `Rustudio_x.x.x_aarch64.AppImage` |
 
 ```bash
 # Debian / Ubuntu
-sudo dpkg -i AQBot_x.x.x_amd64.deb
+sudo dpkg -i Rustudio_x.x.x_amd64.deb
 
 # Fedora / openSUSE
-sudo rpm -i AQBot_x.x.x_x86_64.rpm
+sudo rpm -i Rustudio_x.x.x_x86_64.rpm
 
 # AppImage (모든 배포판)
-chmod +x AQBot_x.x.x_amd64.AppImage
-./AQBot_x.x.x_amd64.AppImage
+chmod +x Rustudio_x.x.x_amd64.AppImage
+./Rustudio_x.x.x_amd64.AppImage
 ```
 
 ---
@@ -58,7 +58,7 @@ chmod +x AQBot_x.x.x_amd64.AppImage
 
 ### 1. 설정 열기
 
-AQBot을 시작하고 사이드바 하단의 **기어 아이콘**을 클릭하거나 <kbd>Cmd/Ctrl</kbd>+<kbd>,</kbd>를 누릅니다.
+Rustudio을 시작하고 사이드바 하단의 **기어 아이콘**을 클릭하거나 <kbd>Cmd/Ctrl</kbd>+<kbd>,</kbd>를 누릅니다.
 
 ### 2. 제공업체 추가
 
@@ -88,7 +88,7 @@ AQBot을 시작하고 사이드바 하단의 **기어 아이콘**을 클릭하�
 1. 사이드바의 **새 채팅**을 클릭합니다(또는 <kbd>Cmd/Ctrl</kbd>+<kbd>N</kbd>을 누릅니다).
 2. 채팅 상단의 모델 선택기에서 모델을 선택합니다.
 3. 메시지를 입력하고 <kbd>Enter</kbd>를 누릅니다.
-4. AQBot은 실시간으로 응답을 스트리밍합니다. 사고 블록을 지원하는 모델(Claude, DeepSeek R1 등)은 답변 위의 접을 수 있는 섹션에 추론 과정을 표시합니다.
+4. Rustudio은 실시간으로 응답을 스트리밍합니다. 사고 블록을 지원하는 모델(Claude, DeepSeek R1 등)은 답변 위의 접을 수 있는 섹션에 추론 과정을 표시합니다.
 
 ---
 
@@ -127,7 +127,7 @@ AQBot을 시작하고 사이드바 하단의 **기어 아이콘**을 클릭하�
 | <kbd>Cmd/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> | API 게이트웨이 전환 |
 
 ::: info
-전역 단축키(창 표시/숨기기)는 AQBot이 백그라운드에 있을 때도 시스템 전체에서 작동합니다. AQBot은 다른 애플리케이션의 단축키와의 충돌을 감지하고 설정에서 경고합니다.
+전역 단축키(창 표시/숨기기)는 Rustudio이 백그라운드에 있을 때도 시스템 전체에서 작동합니다. Rustudio은 다른 애플리케이션의 단축키와의 충돌을 감지하고 설정에서 경고합니다.
 :::
 
 ---
@@ -141,7 +141,7 @@ AQBot을 시작하고 사이드바 하단의 **기어 아이콘**을 클릭하�
 | **테마** | 다크, 라이트 또는 시스템(자동) |
 | **언어** | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Deutsch, Español, Русский, हिन्दी, العربية |
 | **시스템 트레이** | 트레이로 최소화, 트레이로 닫기 |
-| **자동 시작** | 컴퓨터 시작 시 AQBot 시작 |
+| **자동 시작** | 컴퓨터 시작 시 Rustudio 시작 |
 | **항상 위에 표시** | 다른 애플리케이션 위에 창 유지 |
 | **프록시** | 호스트와 포트를 지정한 HTTP 또는 SOCKS5 프록시 |
 
@@ -151,15 +151,15 @@ AQBot을 시작하고 사이드바 하단의 **기어 아이콘**을 클릭하�
 
 ### 데이터 디렉토리
 
-AQBot은 두 위치에 데이터를 저장합니다:
+Rustudio은 두 위치에 데이터를 저장합니다:
 
 | 경로 | 내용 |
 |------|------|
-| `~/.aqbot/` | 애플리케이션 상태 — 데이터베이스, 암호화 키, 벡터 DB, SSL 인증서 |
-| `~/Documents/aqbot/` | 사용자 파일 — 이미지, 문서, 백업 |
+| `~/.rustudio/` | 애플리케이션 상태 — 데이터베이스, 암호화 키, 벡터 DB, SSL 인증서 |
+| `~/Documents/rustudio/` | 사용자 파일 — 이미지, 문서, 백업 |
 
 ::: tip
-Windows에서 경로는 `%USERPROFILE%\.aqbot\`와 `%USERPROFILE%\Documents\aqbot\`입니다.
+Windows에서 경로는 `%USERPROFILE%\.rustudio\`와 `%USERPROFILE%\Documents\rustudio\`입니다.
 :::
 
 ### 자동 백업
@@ -169,7 +169,7 @@ Windows에서 경로는 `%USERPROFILE%\.aqbot\`와 `%USERPROFILE%\Documents\aqbo
 - **활성화** — 자동 백업 켜기/끄기.
 - **간격** — 백업 빈도(시간 단위).
 - **최대 수** — 가장 오래된 것이 삭제되기 전에 유지할 백업 수.
-- **스토리지 대상** — 로컬 디렉토리(기본값: `~/Documents/aqbot/backups/`) 또는 WebDAV 서버.
+- **스토리지 대상** — 로컬 디렉토리(기본값: `~/Documents/rustudio/backups/`) 또는 WebDAV 서버.
 
 ### 수동 백업 및 복원
 

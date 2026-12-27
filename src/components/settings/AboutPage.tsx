@@ -1,8 +1,10 @@
 import { Button, Divider, Typography, InputNumber, Switch } from 'antd';
-import { Github, Globe, RefreshCw, Terminal } from 'lucide-react';
+import { Github, RefreshCw, Terminal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useCallback } from 'react';
 import { isTauri } from '@/lib/invoke';
+import { updatesConfigured } from '@/lib/updateAvailability';
+import { repositoryUrl } from '@/lib/brand';
 import logoUrl from '@/assets/image/logo.png';
 import { useSettingsStore } from '@/stores';
 import { useUpdateChecker } from '@/hooks/useUpdateChecker';
@@ -61,11 +63,11 @@ export function AboutPage() {
       }}>
         <img
           src={logoUrl}
-          alt="AQBot"
+          alt="Rustudio"
           style={{ width: 96, height: 96, borderRadius: 20, marginBottom: 16 }}
           draggable={false}
         />
-        <div style={{ fontSize: 22, fontWeight: 600 }}>AQBot</div>
+        <div style={{ fontSize: 22, fontWeight: 600 }}>Rustudio</div>
         <Text type="secondary" style={{ marginTop: 4 }}>
           {t('settings.version')} {appVersion}
         </Text>
@@ -83,61 +85,50 @@ export function AboutPage() {
         </div>
       </SettingsGroup>
       <SettingsGroup title={t('settings.groupLinks')}>
-        <div style={rowStyle} className="flex items-center justify-between">
-          <span>{t('settings.website')}</span>
-          <Button
-            icon={<Globe size={16} />}
-            href="https://app.aqbot.top"
-            target="_blank"
-            type="link"
-          >
-            {t('settings.website')}
-          </Button>
-        </div>
-        <Divider style={{ margin: '4px 0' }} />
-        <div style={rowStyle} className="flex items-center justify-between">
-          <span>GitHub</span>
-          <Button
-            icon={<Github size={16} />}
-            href="https://github.com/AQBot-Desktop/AQBot"
-            target="_blank"
-            type="link"
-          >
-            {t('settings.github')}
-          </Button>
-        </div>
-        <Divider style={{ margin: '4px 0' }} />
-        <div style={rowStyle} className="flex items-center justify-between">
-          <span>{t('settings.checkUpdate')}</span>
-          <Button
-            icon={<RefreshCw size={16} className={checking ? 'animate-spin' : ''} />}
-            onClick={handleCheckUpdate}
-            loading={checking}
-          >
-            {t('settings.checkUpdate')}
-          </Button>
-        </div>
-        <Divider style={{ margin: '4px 0' }} />
-        <div style={rowStyle} className="flex items-center justify-between">
-          <span>{t('settings.autoCheckUpdate')}</span>
-          <Switch
-            checked={autoCheckUpdate}
-            onChange={(checked) => saveSettings({ auto_check_update: checked })}
-          />
-        </div>
-        <Divider style={{ margin: '4px 0' }} />
-        <div style={rowStyle} className="flex items-center justify-between">
-          <span>{t('settings.updateCheckInterval')}</span>
-          <InputNumber
-            min={1}
-            max={1440}
-            value={updateCheckInterval}
-            disabled={!autoCheckUpdate}
-            onChange={(val) => val != null && saveSettings({ update_check_interval: val })}
-            style={{ width: 100 }}
-            addonAfter={t('settings.minutes')}
-          />
-        </div>
+        {repositoryUrl && (
+          <div style={rowStyle} className="flex items-center justify-between">
+            <span>GitHub</span>
+            <Button icon={<Github size={16} />} href={repositoryUrl} target="_blank" type="link">
+              {t('settings.github')}
+            </Button>
+          </div>
+        )}
+        {updatesConfigured && (
+          <>
+            <Divider style={{ margin: '4px 0' }} />
+            <div style={rowStyle} className="flex items-center justify-between">
+              <span>{t('settings.checkUpdate')}</span>
+              <Button
+                icon={<RefreshCw size={16} className={checking ? 'animate-spin' : ''} />}
+                onClick={handleCheckUpdate}
+                loading={checking}
+              >
+                {t('settings.checkUpdate')}
+              </Button>
+            </div>
+            <Divider style={{ margin: '4px 0' }} />
+            <div style={rowStyle} className="flex items-center justify-between">
+              <span>{t('settings.autoCheckUpdate')}</span>
+              <Switch
+                checked={autoCheckUpdate}
+                onChange={(checked) => saveSettings({ auto_check_update: checked })}
+              />
+            </div>
+            <Divider style={{ margin: '4px 0' }} />
+            <div style={rowStyle} className="flex items-center justify-between">
+              <span>{t('settings.updateCheckInterval')}</span>
+              <InputNumber
+                min={1}
+                max={1440}
+                value={updateCheckInterval}
+                disabled={!autoCheckUpdate}
+                onChange={(val) => val != null && saveSettings({ update_check_interval: val })}
+                style={{ width: 100 }}
+                addonAfter={t('settings.minutes')}
+              />
+            </div>
+          </>
+        )}
         {isTauri() && devtoolsEnabled && (
           <>
             <Divider style={{ margin: '4px 0' }} />

@@ -1,13 +1,13 @@
-//! Child-process construction helpers shared across AQBot crates.
+//! Child-process construction helpers shared across Rustudio crates.
 //!
-//! AQBot is a GUI application. On Windows, spawning a console-subsystem
+//! Rustudio is a GUI application. On Windows, spawning a console-subsystem
 //! executable (`git`, `where`, `hostname`, `node`, …) from a GUI process
 //! allocates a fresh console, which flashes a black window on the desktop.
 //! Passing `CREATE_NO_WINDOW` suppresses that console while keeping stdio
 //! pipes fully functional.
 //!
 //! Use [`std_command`] / [`tokio_command`] instead of `Command::new` for every
-//! child process AQBot launches in the background. When a `Command` is built
+//! child process Rustudio launches in the background. When a `Command` is built
 //! elsewhere, call [`HideConsoleWindow::hide_console_window`] on it before
 //! spawning. On non-Windows platforms every helper here is a no-op.
 
@@ -67,15 +67,15 @@ mod tests {
     use super::*;
 
     #[cfg(unix)]
-    const ECHO: (&str, &[&str]) = ("sh", &["-c", "printf aqbot"]);
+    const ECHO: (&str, &[&str]) = ("sh", &["-c", "printf rustudio"]);
     #[cfg(windows)]
-    const ECHO: (&str, &[&str]) = ("cmd", &["/C", "echo", "aqbot"]);
+    const ECHO: (&str, &[&str]) = ("cmd", &["/C", "echo", "rustudio"]);
 
     #[test]
     fn std_command_keeps_stdout_pipe_working() {
         let output = std_command(ECHO.0).args(ECHO.1).output().expect("run echo");
         assert!(output.status.success());
-        assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "aqbot");
+        assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "rustudio");
     }
 
     #[tokio::test]
@@ -86,7 +86,7 @@ mod tests {
             .await
             .expect("run echo");
         assert!(output.status.success());
-        assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "aqbot");
+        assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "rustudio");
     }
 
     #[test]

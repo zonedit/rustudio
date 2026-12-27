@@ -6,7 +6,7 @@
 //! install directories of common Agent CLIs, and apply Windows PATHEXT rules
 //! so npm `.cmd` launchers such as `npx.cmd` can be started directly.
 
-use aqbot_process::command_path::find_executable;
+use rustudio_process::command_path::find_executable;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -121,7 +121,7 @@ pub(crate) fn resolve_command_path(command: &str) -> Option<String> {
     .map(|path| path.to_string_lossy().into_owned())
 }
 
-/// Re-read the login-shell PATH so a CLI installed while AQBot is running is
+/// Re-read the login-shell PATH so a CLI installed while Rustudio is running is
 /// found. Rate-limited; cheap to call before user-initiated lookups.
 pub fn refresh_shell_path() {
     refreshed_shell_path();
@@ -186,7 +186,7 @@ mod tests {
     fn explicit_agent_path_overrides_the_shell_path() {
         let shell_dir = tempfile::tempdir().unwrap();
         let agent_dir = tempfile::tempdir().unwrap();
-        let command = format!("aqbot-resolve-{}", uuid::Uuid::new_v4());
+        let command = format!("rustudio-resolve-{}", uuid::Uuid::new_v4());
         write_executable(&shell_dir.path().join(executable_name(&command)));
         let expected = agent_dir.path().join(executable_name(&command));
         write_executable(&expected);
@@ -207,7 +207,7 @@ mod tests {
     #[test]
     fn missing_command_is_not_resolved() {
         let dir = tempfile::tempdir().unwrap();
-        let command = format!("aqbot-missing-{}", uuid::Uuid::new_v4());
+        let command = format!("rustudio-missing-{}", uuid::Uuid::new_v4());
         assert_eq!(
             resolve_for_env(&command, &HashMap::new(), &dir.path().to_string_lossy()),
             None

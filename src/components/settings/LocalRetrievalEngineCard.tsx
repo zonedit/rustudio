@@ -47,7 +47,7 @@ export function LocalRetrievalEngineCard() {
               {t('settings.localRetrieval.meta', {
                 license: status?.license ?? 'MIT',
                 sizeMb: Math.round((status?.sizeBytes ?? 118_054_593) / 1024 / 1024),
-                path: status?.path ?? '~/.aqbot/models/embeddings/',
+                path: status?.path ?? '~/.rustudio/models/embeddings/',
               })}
             </Typography.Paragraph>
           </div>

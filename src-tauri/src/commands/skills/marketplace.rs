@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use aqbot_core::types::MarketplaceSkill;
+use rustudio_core::types::MarketplaceSkill;
 
 use super::install::parse_skill_package_ref;
 use super::installed_source_refs;
@@ -157,7 +157,7 @@ pub async fn search_marketplace(
             );
             let response = client
                 .get(&url)
-                .header("User-Agent", "AQBot")
+                .header("User-Agent", "Rustudio")
                 .header("Accept", "application/vnd.github.v3+json")
                 .send()
                 .await
@@ -178,7 +178,7 @@ pub async fn search_marketplace(
             );
             let response = client
                 .get(&url)
-                .header("User-Agent", "AQBot")
+                .header("User-Agent", "Rustudio")
                 .header("Accept", "application/json")
                 .send()
                 .await

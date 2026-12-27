@@ -81,7 +81,7 @@ mod tests {
         let home = root.path().join("home");
         let workspace = root.path().join("workspace with space");
         fs::create_dir_all(&workspace).unwrap();
-        write_skill(&home.join(".aqbot/skills/GFE 技能"), "GFE 技能");
+        write_skill(&home.join(".rustudio/skills/GFE 技能"), "GFE 技能");
 
         let prepared =
             prepare_agent_skills(&home, HashSet::new(), true, Some(&workspace), SESSION_A).unwrap();
@@ -107,7 +107,7 @@ mod tests {
         let home = root.path().join("home");
         let workspace = root.path().join("workspace");
         fs::create_dir_all(&workspace).unwrap();
-        write_skill(&home.join(".aqbot/skills/demo"), "demo");
+        write_skill(&home.join(".rustudio/skills/demo"), "demo");
 
         let first = prepare_agent_skills(&home, HashSet::new(), true, Some(&workspace), SESSION_A)
             .unwrap()
@@ -137,8 +137,8 @@ mod tests {
         let home = root.path().join("home");
         let workspace = root.path().join("workspace");
         fs::create_dir_all(&workspace).unwrap();
-        write_skill(&home.join(".aqbot/skills/demo"), "demo");
-        let session_dir = workspace.join(".aqbot-skills-runtime").join(SESSION_A);
+        write_skill(&home.join(".rustudio/skills/demo"), "demo");
+        let session_dir = workspace.join(".rustudio-skills-runtime").join(SESSION_A);
         fs::create_dir_all(&session_dir).unwrap();
         fs::write(session_dir.join("blocked"), "not a link").unwrap();
 

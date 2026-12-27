@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use tracing_subscriber::fmt::MakeWriter;
 
-pub const LOG_FILE_ENV: &str = "AQBOT_LOG_FILE";
+pub const LOG_FILE_ENV: &str = "RUSTUDIO_LOG_FILE";
 const MAX_LOG_BYTES: u64 = 5 * 1024 * 1024;
 const LOG_FILE_COUNT: usize = 5;
 
@@ -37,7 +37,7 @@ impl Write for TeeWriter {
         let mut file = self
             .file
             .lock()
-            .map_err(|_| io::Error::other("AQBot log file lock poisoned"))?;
+            .map_err(|_| io::Error::other("Rustudio log file lock poisoned"))?;
         file.write_all(buf)?;
         file.flush()?;
         Ok(buf.len())
@@ -47,7 +47,7 @@ impl Write for TeeWriter {
         self.stderr.flush()?;
         self.file
             .lock()
-            .map_err(|_| io::Error::other("AQBot log file lock poisoned"))?
+            .map_err(|_| io::Error::other("Rustudio log file lock poisoned"))?
             .flush()
     }
 }
@@ -56,7 +56,7 @@ pub fn init() {
     let path = log_path_from_value(env::var_os(LOG_FILE_ENV)).unwrap_or_else(default_log_path);
     if let Err(error) = rotate_log_files(&path, MAX_LOG_BYTES, LOG_FILE_COUNT) {
         eprintln!(
-            "failed to rotate AQBot diagnostic log '{}': {error}",
+            "failed to rotate Rustudio diagnostic log '{}': {error}",
             path.display()
         );
     }
@@ -70,24 +70,24 @@ pub fn init() {
                 })
                 .try_init()
             {
-                eprintln!("failed to initialize AQBot diagnostic logging: {error}");
+                eprintln!("failed to initialize Rustudio diagnostic logging: {error}");
                 return;
             }
             tracing::info!(
                 log_file = %path.display(),
-                "AQBot stderr and file diagnostic logging enabled"
+                "Rustudio stderr and file diagnostic logging enabled"
             );
         }
         Err(error) => {
             eprintln!(
-                "failed to open AQBot diagnostic log file '{}': {error}",
+                "failed to open Rustudio diagnostic log file '{}': {error}",
                 path.display()
             );
             init_stderr();
             tracing::error!(
                 log_file = %path.display(),
                 %error,
-                "AQBot diagnostic file logging is unavailable; stderr logging remains enabled"
+                "Rustudio diagnostic file logging is unavailable; stderr logging remains enabled"
             );
         }
     }
@@ -98,7 +98,7 @@ pub fn path() -> PathBuf {
 }
 
 fn default_log_path() -> PathBuf {
-    crate::paths::aqbot_home().join("logs").join("aqbot.log")
+    crate::paths::rustudio_home().join("logs").join("rustudio.log")
 }
 
 fn init_stderr() {
@@ -106,7 +106,7 @@ fn init_stderr() {
         .with_env_filter(env_filter())
         .try_init()
     {
-        eprintln!("failed to initialize AQBot stderr logging: {error}");
+        eprintln!("failed to initialize Rustudio stderr logging: {error}");
     }
 }
 
@@ -175,15 +175,15 @@ mod tests {
     #[test]
     fn keeps_non_blank_log_file_override() {
         assert_eq!(
-            log_path_from_value(Some(OsString::from("/tmp/aqbot.log"))),
-            Some(std::path::PathBuf::from("/tmp/aqbot.log"))
+            log_path_from_value(Some(OsString::from("/tmp/rustudio.log"))),
+            Some(std::path::PathBuf::from("/tmp/rustudio.log"))
         );
     }
 
     #[test]
     fn opens_log_file_and_creates_parent_directories() {
         let temp_dir = tempfile::tempdir().expect("tempdir");
-        let log_path = temp_dir.path().join("nested").join("aqbot.log");
+        let log_path = temp_dir.path().join("nested").join("rustudio.log");
         let mut file = open_log_file(&log_path).expect("open log file");
         writeln!(file, "first").expect("write log line");
         assert!(log_path.exists());
@@ -192,7 +192,7 @@ mod tests {
     #[test]
     fn rotates_to_a_bounded_number_of_files() {
         let temp_dir = tempfile::tempdir().expect("tempdir");
-        let log_path = temp_dir.path().join("aqbot.log");
+        let log_path = temp_dir.path().join("rustudio.log");
         std::fs::write(&log_path, "first").expect("write current log");
         std::fs::write(format!("{}.1", log_path.display()), "older").expect("write old log");
 

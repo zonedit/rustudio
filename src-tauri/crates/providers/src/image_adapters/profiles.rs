@@ -2,7 +2,7 @@ use super::{
     ImageAdapterConfig, ImageAdapterRequest, ImageApiMode, ImageModelDescriptor, ImageModelWarning,
     ImageOperation, ImageParameterDescriptor, ImageParameterKind,
 };
-use aqbot_core::error::{AQBotError, Result};
+use rustudio_core::error::{RustudioError, Result};
 use serde_json::Value;
 use std::collections::HashSet;
 
@@ -833,7 +833,7 @@ pub(crate) fn validate_profile_request(
     for key in request
         .parameters
         .keys()
-        .filter(|key| !key.starts_with("_aqbot_"))
+        .filter(|key| !key.starts_with("_rustudio_"))
     {
         if !allowed.contains(key.as_str()) {
             return invalid(
@@ -861,7 +861,7 @@ pub(crate) fn validate_profile_request(
         ImageModelFamily::Imagen4Standard
         | ImageModelFamily::Imagen4Ultra
         | ImageModelFamily::Imagen4Fast => {
-            let estimated_tokens = aqbot_core::token_counter::estimate_tokens(&request.prompt);
+            let estimated_tokens = rustudio_core::token_counter::estimate_tokens(&request.prompt);
             if estimated_tokens > 480 {
                 invalid(
                     request,
@@ -922,7 +922,7 @@ fn validate_parameter(
     }
     if descriptor.kind == ImageParameterKind::Number {
         let number = value.as_f64().ok_or_else(|| {
-            AQBotError::Validation(format!(
+            RustudioError::Validation(format!(
                 "Image model {} parameter {} must be numeric",
                 request.model, descriptor.key
             ))
@@ -963,7 +963,7 @@ fn validate_gpt_image_request(request: &ImageAdapterRequest, is_gpt_image_2: boo
         return Ok(());
     }
     let (width, height) = parse_size(&request.size).ok_or_else(|| {
-        AQBotError::Validation(format!(
+        RustudioError::Validation(format!(
             "Image model {} parameter size={} must be auto or WIDTHxHEIGHT",
             request.model, request.size
         ))
@@ -1001,7 +1001,7 @@ fn validate_custom_size(
     max_pixels: u64,
 ) -> Result<()> {
     let (width, height) = parse_size(&request.size).ok_or_else(|| {
-        AQBotError::Validation(format!(
+        RustudioError::Validation(format!(
             "Image model {} parameter size={} must use WIDTHxHEIGHT",
             request.model, request.size
         ))
@@ -1038,7 +1038,7 @@ fn invalid(
     actual: impl std::fmt::Display,
     expected: impl std::fmt::Display,
 ) -> Result<()> {
-    Err(AQBotError::Validation(format!(
+    Err(RustudioError::Validation(format!(
         "Image model {} parameter {}={} is invalid; expected {}",
         request.model, field, actual, expected
     )))

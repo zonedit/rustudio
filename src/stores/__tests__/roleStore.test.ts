@@ -75,7 +75,7 @@ describe('roleStore', () => {
     expect(invokeMock).toHaveBeenCalledWith('list_role_marketplace_sources');
     expect(useRoleStore.getState().marketplaceSources).toEqual(marketplaceSources);
     expect(useRoleStore.getState().selectedMarketplaceSource).toBe('prompts-chat');
-    expect(useRoleStore.getState().marketplaceSources.some((source) => source.id === 'aqbot')).toBe(false);
+    expect(useRoleStore.getState().marketplaceSources.some((source) => source.id === 'rustudio')).toBe(false);
     expect(useRoleStore.getState().marketplaceSources.some((source) => source.id === 'lobehub')).toBe(false);
   });
 

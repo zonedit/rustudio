@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::entity::{inline_media_failures, messages, stored_files};
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::file_store::FileStore;
 use crate::inline_media::{
     prepare_message_inline_images, validate_image_bytes, CapturedInlineImage, InlineImageDocument,
@@ -17,7 +17,7 @@ use crate::inline_media::{
 };
 use crate::types::{Attachment, Message};
 
-const MEDIA_URL_PREFIX: &str = "aqbot-media://stored/";
+const MEDIA_URL_PREFIX: &str = "rustudio-media://stored/";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InlineMediaMigrationFailure {
@@ -254,7 +254,7 @@ async fn materialize_inline_image_document(
     document: &InlineImageDocument,
 ) -> Result<Message> {
     if document.images().is_empty() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Prepared inline media document contains no images".to_string(),
         ));
     }
@@ -263,10 +263,10 @@ async fn materialize_inline_image_document(
     let source = messages::Entity::find_by_id(message_id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Message {message_id}")))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Message {message_id}")))?;
     let mut attachments: Vec<Attachment> =
         serde_json::from_str(&source.attachments).map_err(|error| {
-            AQBotError::Validation(format!("Invalid message attachments JSON: {error}"))
+            RustudioError::Validation(format!("Invalid message attachments JSON: {error}"))
         })?;
     let txn = db.begin().await?;
     let mut created_paths = Vec::new();
@@ -317,7 +317,7 @@ async fn materialize_inline_image_document(
         attachments.extend(new_attachments);
         let rewritten = document.rewrite(&urls)?;
         let attachments_json = serde_json::to_string(&attachments).map_err(|error| {
-            AQBotError::Validation(format!("Failed to serialize message attachments: {error}"))
+            RustudioError::Validation(format!("Failed to serialize message attachments: {error}"))
         })?;
         let mut update: messages::ActiveModel = source.into();
         update.content = Set(rewritten);
@@ -359,10 +359,10 @@ pub async fn materialize_streamed_inline_images(
     let source = messages::Entity::find_by_id(message_id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Message {message_id}")))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Message {message_id}")))?;
     let mut attachments: Vec<Attachment> =
         serde_json::from_str(&source.attachments).map_err(|error| {
-            AQBotError::Validation(format!("Invalid message attachments JSON: {error}"))
+            RustudioError::Validation(format!("Invalid message attachments JSON: {error}"))
         })?;
     let txn = db.begin().await?;
     let mut created_paths = Vec::new();
@@ -382,7 +382,7 @@ pub async fn materialize_streamed_inline_images(
                 created_paths.push(saved.storage_path.clone());
             }
             if saved.size_bytes > super::MAX_INLINE_IMAGE_BYTES as i64 {
-                return Err(AQBotError::Validation(format!(
+                return Err(RustudioError::Validation(format!(
                     "Inline image exceeds the {} byte limit",
                     super::MAX_INLINE_IMAGE_BYTES
                 )));
@@ -429,7 +429,7 @@ pub async fn materialize_streamed_inline_images(
                 text.replace(&token, &url)
             });
         let attachments_json = serde_json::to_string(&attachments).map_err(|error| {
-            AQBotError::Validation(format!("Failed to serialize message attachments: {error}"))
+            RustudioError::Validation(format!("Failed to serialize message attachments: {error}"))
         })?;
         let mut update: messages::ActiveModel = source.into();
         update.content = Set(rewritten);
@@ -493,14 +493,14 @@ async fn cleanup_created_files(
 }
 
 fn combine_failures(
-    primary: AQBotError,
+    primary: RustudioError,
     rollback: Option<sea_orm::DbErr>,
     cleanup: Vec<String>,
-) -> AQBotError {
+) -> RustudioError {
     if rollback.is_none() && cleanup.is_empty() {
         return primary;
     }
-    AQBotError::Validation(format!(
+    RustudioError::Validation(format!(
         "{primary}; rollback error: {}; cleanup errors: {}",
         rollback
             .map(|error| error.to_string())

@@ -15,9 +15,9 @@ if (Test-Path -LiteralPath $outputPath) {
     throw "Smoke output directory must be new: $outputPath"
 }
 New-Item -ItemType Directory -Path $outputPath | Out-Null
-$logPath = Join-Path $outputPath 'aqbot.log'
+$logPath = Join-Path $outputPath 'rustudio.log'
 
-# File.ReadAllText opens with FileShare.Read, which Windows rejects while AQBot
+# File.ReadAllText opens with FileShare.Read, which Windows rejects while Rustudio
 # holds an append handle. Keep ReadWrite share; pwsh wraps IOException, so unwrap it.
 function Read-SharedLogText([string]$Path) {
     try {
@@ -67,16 +67,16 @@ try {
     $bundleIdentifier = (Get-Content -LiteralPath $configFile -Raw | ConvertFrom-Json).identifier
     if ([string]::IsNullOrWhiteSpace($bundleIdentifier)) { throw 'Tauri bundle identifier is missing' }
     $appDirectories = @(
-        (Join-Path $profileDirectory '.aqbot'),
-        (Join-Path $documentsDirectory 'aqbot'),
+        (Join-Path $profileDirectory '.rustudio'),
+        (Join-Path $documentsDirectory 'rustudio'),
         (Join-Path $localDataDirectory $bundleIdentifier),
         (Join-Path $roamingDataDirectory $bundleIdentifier)
     )
     foreach ($directory in $appDirectories) {
-        if (Test-Path -LiteralPath $directory) { throw "Refusing to use existing AQBot data: $directory" }
+        if (Test-Path -LiteralPath $directory) { throw "Refusing to use existing Rustudio data: $directory" }
     }
-    if (@(Get-Process | Where-Object ProcessName -eq 'AQBot').Count -gt 0) {
-        throw 'An AQBot process already exists; this test will not stop it or reuse its instance'
+    if (@(Get-Process | Where-Object ProcessName -eq 'Rustudio').Count -gt 0) {
+        throw 'An Rustudio process already exists; this test will not stop it or reuse its instance'
     }
 
     $archive = (Resolve-Path -LiteralPath $ArchivePath).Path
@@ -84,8 +84,8 @@ try {
     $result.windowsVersion = (Get-CimInstance Win32_OperatingSystem).Version
     $extractDirectory = Join-Path $outputPath 'unpacked'
     Expand-Archive -LiteralPath $archive -DestinationPath $extractDirectory
-    $executable = Join-Path $extractDirectory 'AQBot.exe'
-    if (!(Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'Portable ZIP does not contain AQBot.exe at its root' }
+    $executable = Join-Path $extractDirectory 'Rustudio.exe'
+    if (!(Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'Portable ZIP does not contain Rustudio.exe at its root' }
 
     $probePath = Join-Path $outputPath 'share-probe.log'
     $writer = [IO.FileStream]::new($probePath, [IO.FileMode]::Create, [IO.FileAccess]::Write, [IO.FileShare]::ReadWrite)
@@ -106,7 +106,7 @@ using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
-public static class AQBotSmokeNative {
+public static class RustudioSmokeNative {
     private delegate bool EnumWindowsCallback(IntPtr window, IntPtr parameter);
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool EnumWindows(EnumWindowsCallback callback, IntPtr parameter);
@@ -126,7 +126,7 @@ public static class AQBotSmokeNative {
             if (ownerProcessId == processId && IsWindowVisible(window) && !IsIconic(window)) {
                 var title = new StringBuilder(256);
                 GetWindowText(window, title, title.Capacity);
-                if (title.ToString() == "AQBot") found = true;
+                if (title.ToString() == "Rustudio") found = true;
             }
             return true;
         }, IntPtr.Zero);
@@ -139,7 +139,7 @@ public static class AQBotSmokeNative {
     $startInfo = [Diagnostics.ProcessStartInfo]::new($executable)
     $startInfo.UseShellExecute = $false
     $startInfo.WorkingDirectory = $extractDirectory
-    $startInfo.Environment['AQBOT_LOG_FILE'] = $logPath
+    $startInfo.Environment['RUSTUDIO_LOG_FILE'] = $logPath
     $startInfo.Environment['RUST_LOG'] = 'info'
     $startInfo.Environment['NO_COLOR'] = '1'
     $appProcess = [Diagnostics.Process]::Start($startInfo)
@@ -147,28 +147,28 @@ public static class AQBotSmokeNative {
     $launchTimer = [Diagnostics.Stopwatch]::StartNew()
     while ($launchTimer.Elapsed.TotalSeconds -lt 60) {
         $appProcess.Refresh()
-        if ($appProcess.HasExited) { throw "AQBot exited before startup completed, code $($appProcess.ExitCode)" }
+        if ($appProcess.HasExited) { throw "Rustudio exited before startup completed, code $($appProcess.ExitCode)" }
         $lines = @()
         if (Test-Path -LiteralPath $logPath) {
             $text = Read-SharedLogText -Path $logPath
             if ($null -ne $text) {
                 $text = $text -replace '\x1b\[[0-9;]*m', ''
-                $lines = @($text -split "`n" | Where-Object { $_ -match 'AQBot startup surface presented' })
+                $lines = @($text -split "`n" | Where-Object { $_ -match 'Rustudio startup surface presented' })
             }
         }
         if (@($lines | Where-Object { $_ -match '\bsurface="?error"?(\s|$)' }).Count -gt 0) {
-            throw 'AQBot presented a startup error surface; this is not a successful launch'
+            throw 'Rustudio presented a startup error surface; this is not a successful launch'
         }
         $ready = @($lines | Where-Object {
             $_ -match '\bwindow="?main"?(\s|$)' -and
             $_ -match '\bsurface="?app"?(\s|$)' -and
             $_ -match '\bvisible=true(\s|$)'
         }).Count -gt 0
-        if ($ready -and [AQBotSmokeNative]::HasVisibleMainWindow($appProcess.Id)) {
+        if ($ready -and [RustudioSmokeNative]::HasVisibleMainWindow($appProcess.Id)) {
             $appProcess.Refresh()
-            if ($appProcess.HasExited) { throw 'AQBot exited after its startup presentation signal' }
+            if ($appProcess.HasExited) { throw 'Rustudio exited after its startup presentation signal' }
             $result.passed = $true
-            $result.reason = 'Frontend committed the app surface and the same process owns a visible AQBot main window'
+            $result.reason = 'Frontend committed the app surface and the same process owns a visible Rustudio main window'
             break
         }
         Start-Sleep -Milliseconds 250
@@ -182,7 +182,7 @@ public static class AQBotSmokeNative {
             if (!$appProcess.HasExited) {
                 # Only this Process object and its descendants; never kill by name.
                 $appProcess.Kill($true)
-                if (!$appProcess.WaitForExit(5000)) { throw 'Test-owned AQBot process did not exit after cleanup' }
+                if (!$appProcess.WaitForExit(5000)) { throw 'Test-owned Rustudio process did not exit after cleanup' }
             }
         } catch {
             $result.passed = $false

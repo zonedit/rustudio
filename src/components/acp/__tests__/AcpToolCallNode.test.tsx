@@ -116,7 +116,7 @@ describe('AcpToolCallNode', () => {
           toolCallId: 'tool-8',
           toolName: 'ask_user_question',
           status: 'success',
-          output: 'aqbot:questionnaire:skip_interview',
+          output: 'rustudio:questionnaire:skip_interview',
         },
       },
     });
@@ -136,7 +136,7 @@ describe('AcpToolCallNode', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /ask_user_question.*已完成/i }));
     expect(screen.getByText('跳过提问并开始规划')).toBeInTheDocument();
-    expect(screen.queryByText('aqbot:questionnaire:skip_interview')).not.toBeInTheDocument();
+    expect(screen.queryByText('rustudio:questionnaire:skip_interview')).not.toBeInTheDocument();
   });
 
   it('localizes a declined questionnaire result without exposing its marker', () => {
@@ -148,7 +148,7 @@ describe('AcpToolCallNode', () => {
           toolCallId: 'tool-9',
           toolName: 'elicitation_form',
           status: 'success',
-          output: 'aqbot:questionnaire:declined',
+          output: 'rustudio:questionnaire:declined',
         },
       },
     });
@@ -168,7 +168,7 @@ describe('AcpToolCallNode', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /elicitation_form.*已完成/i }));
     expect(screen.getByText('拒绝回答')).toBeInTheDocument();
-    expect(screen.queryByText('aqbot:questionnaire:declined')).not.toBeInTheDocument();
+    expect(screen.queryByText('rustudio:questionnaire:declined')).not.toBeInTheDocument();
   });
 
   it('decodes XML entities once for a raw block summary', () => {

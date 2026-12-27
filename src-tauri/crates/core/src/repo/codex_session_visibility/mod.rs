@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::types::CodexSessionVisibilityStatus;
 
 pub use repair::{
@@ -85,7 +85,7 @@ fn default_codex_home() -> Result<PathBuf> {
     let home = std::env::var_os("HOME")
         .or_else(|| std::env::var_os("USERPROFILE"))
         .map(PathBuf::from)
-        .ok_or_else(|| AQBotError::NotFound("Could not determine home directory".into()))?;
+        .ok_or_else(|| RustudioError::NotFound("Could not determine home directory".into()))?;
     Ok(home.join(".codex"))
 }
 
@@ -93,7 +93,7 @@ fn ensure_codex_home(codex_home: &Path) -> Result<()> {
     if codex_home.exists() {
         Ok(())
     } else {
-        Err(AQBotError::NotFound(format!(
+        Err(RustudioError::NotFound(format!(
             "Codex home not found: {}",
             codex_home.display()
         )))
@@ -107,10 +107,10 @@ fn read_target_provider(codex_home: &Path) -> Result<String> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             return Ok(DEFAULT_PROVIDER.into());
         }
-        Err(error) => return Err(AQBotError::Io(error)),
+        Err(error) => return Err(RustudioError::Io(error)),
     };
     let doc = content.parse::<toml_edit::DocumentMut>().map_err(|error| {
-        AQBotError::Gateway(format!("Failed to parse Codex config.toml: {}", error))
+        RustudioError::Gateway(format!("Failed to parse Codex config.toml: {}", error))
     })?;
     Ok(doc
         .get("model_provider")
@@ -145,6 +145,6 @@ pub(super) fn state_db_path(codex_home: &Path) -> PathBuf {
     codex_home.join(STATE_DB_FILE)
 }
 
-pub(super) fn json_error(error: serde_json::Error) -> AQBotError {
-    AQBotError::Gateway(format!("Failed to process Codex JSON metadata: {}", error))
+pub(super) fn json_error(error: serde_json::Error) -> RustudioError {
+    RustudioError::Gateway(format!("Failed to process Codex JSON metadata: {}", error))
 }

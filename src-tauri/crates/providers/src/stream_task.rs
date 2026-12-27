@@ -1,5 +1,5 @@
-use aqbot_core::error::Result;
-use aqbot_core::types::ChatStreamChunk;
+use rustudio_core::error::Result;
+use rustudio_core::types::ChatStreamChunk;
 use futures::Stream;
 use std::future::Future;
 use std::pin::Pin;
@@ -53,8 +53,8 @@ where
     })
 }
 
-pub fn incomplete_stream_error() -> aqbot_core::error::AQBotError {
-    aqbot_core::error::AQBotError::Provider("Stream ended without a protocol terminal event".into())
+pub fn incomplete_stream_error() -> rustudio_core::error::RustudioError {
+    rustudio_core::error::RustudioError::Provider("Stream ended without a protocol terminal event".into())
 }
 
 #[cfg(test)]

@@ -58,7 +58,7 @@ fn process_proxy_settings(settings: &AppSettings) -> ProcessProxySettings {
 }
 
 async fn load_process_proxy_settings(state: &AppState) -> Result<ProcessProxySettings, String> {
-    let settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| error.to_string())?;
     Ok(process_proxy_settings(&settings))
@@ -115,9 +115,9 @@ mod proxy_settings_tests {
         note_launch_config_changed, overlay_enabled_agents_or_cleanup, process_proxy_settings,
         run_after_config_unlock, ACP_LAUNCH_CONFIG_GENERATION,
     };
-    use aqbot_acp_client::config::{AcpAgentsFile, ConfiguredAgent};
-    use aqbot_acp_client::proxy::ProcessProxySettings;
-    use aqbot_core::types::AppSettings;
+    use rustudio_acp_client::config::{AcpAgentsFile, ConfiguredAgent};
+    use rustudio_acp_client::proxy::ProcessProxySettings;
+    use rustudio_core::types::AppSettings;
     use std::collections::HashMap;
     use std::sync::atomic::Ordering as AtomicOrdering;
     use std::time::Duration;

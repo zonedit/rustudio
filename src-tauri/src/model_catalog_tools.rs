@@ -78,7 +78,7 @@ async fn download(url: &str) -> Result<Vec<u8>, String> {
         .map_err(|error| format!("Failed to build HTTP client: {error}"))?;
     let mut response = client
         .get(url)
-        .header(USER_AGENT, aqbot_providers::default_user_agent())
+        .header(USER_AGENT, rustudio_providers::default_user_agent())
         .send()
         .await
         .map_err(|error| format!("Failed to download LiteLLM catalog: {error}"))?;

@@ -110,8 +110,8 @@ export function installAcpConversationPaneHooks(invokeMock: Mock) {
       projects: [
         {
           id: 'project-1',
-          name: 'AQBot',
-          root_path: '/tmp/aqbot',
+          name: 'Rustudio',
+          root_path: '/tmp/rustudio',
           kind: 'project',
           sort_order: 0,
           created_at: '2026-08-08T00:00:00Z',

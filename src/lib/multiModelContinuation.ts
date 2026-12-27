@@ -4,7 +4,7 @@ export type MultiModelContinuationMode = 'selected' | 'per_model';
 
 export const DEFAULT_MULTI_MODEL_CONTINUATION_MODE: MultiModelContinuationMode = 'selected';
 
-const STORAGE_PREFIX = 'aqbot:multi-model-continuation-mode:';
+const STORAGE_PREFIX = 'rustudio:multi-model-continuation-mode:';
 const listenersByConversationId = new Map<string, Set<() => void>>();
 
 export function getMultiModelContinuationStorageKey(conversationId: string): string {
@@ -12,7 +12,7 @@ export function getMultiModelContinuationStorageKey(conversationId: string): str
 }
 
 export function getCompanionModelsStorageKey(conversationId: string): string {
-  return `aqbot:companion-models:${conversationId}`;
+  return `rustudio:companion-models:${conversationId}`;
 }
 
 export function readLegacyCompanionModels(conversationId: string): Array<{ providerId: string; modelId: string }> | null {

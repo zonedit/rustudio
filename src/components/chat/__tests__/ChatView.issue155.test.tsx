@@ -57,8 +57,8 @@ vi.mock('../ChatAssistantMarkdown', () => ({
   MINIMAP_JUMP_BEFORE_LIMIT: 10,
   USER_SCROLL_INTENT_GRACE_MS: 500,
   shouldDeferAssistantMarkdownParse: () => false,
-  stripAssistantAqbotTags: (content: string) => content,
-  stripUserAqbotTags: (content: string) => content,
+  stripAssistantRustudioTags: (content: string) => content,
+  stripUserRustudioTags: (content: string) => content,
 }));
 
 vi.mock('../MultiModelDisplay', () => ({

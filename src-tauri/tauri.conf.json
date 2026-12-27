@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "AQBot",
+  "productName": "Rustudio",
   "version": "0.0.167",
-  "identifier": "top.aqbot.desktop",
+  "identifier": "top.rustudio.desktop",
   "build": {
     "beforeDevCommand": "pnpm exec vite",
     "devUrl": "http://127.0.0.1:1300",
@@ -13,7 +13,7 @@
     "macOSPrivateApi": true,
     "windows": [
       {
-        "title": "AQBot",
+        "title": "Rustudio",
         "width": 1200,
         "height": 800,
         "minWidth": 800,
@@ -24,7 +24,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: aqbot-media: http://aqbot-media.localhost; connect-src 'self' https: aqbot-media: http://aqbot-media.localhost http://localhost:* http://127.0.0.1:*; font-src 'self' data:; worker-src 'self' blob:"
+      "csp": "default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: rustudio-media: http://rustudio-media.localhost; connect-src 'self' https: rustudio-media: http://rustudio-media.localhost http://localhost:* http://127.0.0.1:*; font-src 'self' data:; worker-src 'self' blob:"
     }
   },
   "bundle": {
@@ -57,15 +57,12 @@
     "deep-link": {
       "desktop": {
         "schemes": [
-          "aqbot"
+          "rustudio"
         ]
       }
     },
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEFGOEI0QkFDRTE4RTI4MTEKUldRUktJN2hyRXVMcjNaMTJJa3hxbkpBTGpIUWVMcUdWOXpMMXdnMU5aaTdvM2c2QnNCbHh5SXUK",
-      "endpoints": [
-        "https://github.com/AQBot-Desktop/AQBot/releases/latest/download/latest.json"
-      ]
+      "pubkey": "", "endpoints": []
     }
   }
 }

@@ -1,8 +1,8 @@
 use crate::AppState;
-use aqbot_core::crypto::{decrypt_key, encrypt_key};
-use aqbot_core::repo::{backup, settings as settings_repo};
-use aqbot_core::s3_backup::{S3BackupClient, S3Config, S3FileInfo};
-use aqbot_core::webdav;
+use rustudio_core::crypto::{decrypt_key, encrypt_key};
+use rustudio_core::repo::{backup, settings as settings_repo};
+use rustudio_core::s3_backup::{S3BackupClient, S3Config, S3FileInfo};
+use rustudio_core::webdav;
 use sea_orm::{ConnectionTrait, DatabaseConnection, EntityTrait, PaginatorTrait, Statement};
 use std::path::{Path, PathBuf};
 use tauri::State;
@@ -78,7 +78,7 @@ pub async fn s3_restore(
         .await
         .map_err(|e| e.to_string())?;
 
-    let decoded_backup_dir = aqbot_core::path_vars::decode_path_opt(&settings.backup_dir);
+    let decoded_backup_dir = rustudio_core::path_vars::decode_path_opt(&settings.backup_dir);
     let backup_dir = backup::resolve_backup_dir(decoded_backup_dir.as_deref(), &state.app_data_dir);
     backup::ensure_backup_dir(&backup_dir).map_err(|e| e.to_string())?;
 
@@ -94,10 +94,10 @@ pub async fn s3_restore(
         .await
         .map_err(|e| e.to_string())?;
 
-    aqbot_core::pending_restore::queue_pending_restore(
+    rustudio_core::pending_restore::queue_pending_restore(
         &zip_path,
         &state.app_data_dir,
-        &aqbot_core::storage_paths::default_documents_root(),
+        &rustudio_core::storage_paths::default_documents_root(),
     )
     .map_err(|error| error.to_string())?;
     drop(cleanup);
@@ -180,7 +180,7 @@ pub(crate) async fn get_s3_config_from_db(
         region: settings
             .s3_region
             .unwrap_or_else(|| "us-east-1".to_string()),
-        prefix: settings.s3_prefix.unwrap_or_else(|| "aqbot/".to_string()),
+        prefix: settings.s3_prefix.unwrap_or_else(|| "rustudio/".to_string()),
         endpoint_url: settings.s3_endpoint,
         force_path_style: settings.s3_force_path_style,
         use_default_credentials: settings.s3_use_default_credentials,
@@ -304,7 +304,7 @@ async fn do_s3_backup_once(
         .await
         .map_err(|e| e.to_string())?;
 
-    let decoded_backup_dir = aqbot_core::path_vars::decode_path_opt(&settings.backup_dir);
+    let decoded_backup_dir = rustudio_core::path_vars::decode_path_opt(&settings.backup_dir);
     let backup_dir = backup::resolve_backup_dir(decoded_backup_dir.as_deref(), app_data_dir);
     backup::ensure_backup_dir(&backup_dir).map_err(|e| e.to_string())?;
 
@@ -316,7 +316,7 @@ async fn do_s3_backup_once(
     let _ = std::fs::remove_file(&temp_db_path);
     let mut cleanup = TempPathCleanup::default();
     cleanup.track_file(&temp_db_path);
-    let file_reference_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let file_reference_guard = rustudio_core::repo::stored_file::lock_file_references().await;
 
     let db_str = temp_db_path.to_string_lossy().to_string();
     db.execute(Statement::from_string(
@@ -334,12 +334,12 @@ async fn do_s3_backup_once(
     } else {
         None
     };
-    let required_media = aqbot_core::repo::stored_file::list_all_stored_files(db)
+    let required_media = rustudio_core::repo::stored_file::list_all_stored_files(db)
         .await
         .map_err(|error| error.to_string())?
         .into_iter()
         .map(|file| {
-            Ok(aqbot_core::webdav::BackupMediaRequirement {
+            Ok(rustudio_core::webdav::BackupMediaRequirement {
                 storage_path: file.storage_path,
                 sha256: file.hash,
                 size: u64::try_from(file.size_bytes)
@@ -387,7 +387,7 @@ async fn do_s3_backup_once(
 }
 
 async fn count_objects_json(db: &DatabaseConnection) -> String {
-    use aqbot_core::entity::*;
+    use rustudio_core::entity::*;
 
     let conv_count = conversations::Entity::find().count(db).await.unwrap_or(0);
     let msg_count = messages::Entity::find().count(db).await.unwrap_or(0);
@@ -471,28 +471,28 @@ mod tests {
     #[test]
     fn remote_cleanup_keeps_newest_backups_per_host() {
         let files = vec![
-            file("aqbot-backup-20260513_010203.alpha.zip", "alpha"),
-            file("aqbot-backup-20260515_010203.alpha.zip", "alpha"),
-            file("aqbot-backup-20260514_010203.alpha.zip", "alpha"),
-            file("aqbot-backup-20260512_010203.beta.zip", "beta"),
+            file("rustudio-backup-20260513_010203.alpha.zip", "alpha"),
+            file("rustudio-backup-20260515_010203.alpha.zip", "alpha"),
+            file("rustudio-backup-20260514_010203.alpha.zip", "alpha"),
+            file("rustudio-backup-20260512_010203.beta.zip", "beta"),
         ];
 
         let to_delete = backup_file_names_to_delete(files, 2);
 
         assert_eq!(
             to_delete,
-            vec!["aqbot-backup-20260513_010203.alpha.zip".to_string()]
+            vec!["rustudio-backup-20260513_010203.alpha.zip".to_string()]
         );
     }
 
     #[tokio::test]
     async fn saved_s3_config_round_trips_encrypted_credentials() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let master_key = [7; 32];
         let config = S3Config {
             bucket: "bucket-a".to_string(),
             region: "us-west-2".to_string(),
-            prefix: "aqbot/backups".to_string(),
+            prefix: "rustudio/backups".to_string(),
             endpoint_url: Some("https://s3.example.com".to_string()),
             force_path_style: true,
             use_default_credentials: false,
@@ -518,12 +518,12 @@ mod tests {
 
     #[tokio::test]
     async fn default_credential_config_clears_stored_secret_values() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let master_key = [9; 32];
         let explicit = S3Config {
             bucket: "bucket-a".to_string(),
             region: "us-west-2".to_string(),
-            prefix: "aqbot/backups".to_string(),
+            prefix: "rustudio/backups".to_string(),
             use_default_credentials: false,
             access_key_id: "access".to_string(),
             secret_access_key: "secret".to_string(),
@@ -537,7 +537,7 @@ mod tests {
         let default_credentials = S3Config {
             bucket: "bucket-a".to_string(),
             region: "us-west-2".to_string(),
-            prefix: "aqbot/backups".to_string(),
+            prefix: "rustudio/backups".to_string(),
             use_default_credentials: true,
             ..Default::default()
         };
@@ -555,8 +555,8 @@ mod tests {
     #[test]
     fn restore_cleanup_removes_tracked_safety_key_files() {
         let temp_root = std::env::temp_dir().join(format!(
-            "aqbot-s3-restore-cleanup-{}",
-            aqbot_core::utils::gen_id()
+            "rustudio-s3-restore-cleanup-{}",
+            rustudio_core::utils::gen_id()
         ));
         std::fs::create_dir_all(&temp_root).expect("create temp root");
         let safety_key = temp_root.join("_pre_s3_restore_safety.key");
@@ -577,12 +577,12 @@ mod tests {
     #[test]
     fn temp_path_cleanup_removes_backup_temp_files_on_drop() {
         let temp_root = std::env::temp_dir().join(format!(
-            "aqbot-s3-backup-cleanup-{}",
-            aqbot_core::utils::gen_id()
+            "rustudio-s3-backup-cleanup-{}",
+            rustudio_core::utils::gen_id()
         ));
         std::fs::create_dir_all(&temp_root).expect("create temp root");
         let temp_db = temp_root.join("_s3_temp_123.db");
-        let temp_zip = temp_root.join("aqbot-backup-20260519_010203.host.zip");
+        let temp_zip = temp_root.join("rustudio-backup-20260519_010203.host.zip");
         std::fs::write(&temp_db, b"db").expect("write temp db");
         std::fs::write(&temp_zip, b"zip").expect("write temp zip");
 

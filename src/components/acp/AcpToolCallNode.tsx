@@ -111,13 +111,13 @@ export function AcpToolCallNode(props: NodeComponentProps<{
             : t('agentPage.interactionToolUnknown');
   const statusColor = toolCallStatusColors[status] || token.colorTextSecondary;
   const isLoading = status === 'queued' || status === 'running';
-  const output = tc?.output === 'aqbot:questionnaire:accepted'
+  const output = tc?.output === 'rustudio:questionnaire:accepted'
     ? t('agentPage.interactionAnswersSubmitted')
-    : tc?.output === 'aqbot:questionnaire:declined'
+    : tc?.output === 'rustudio:questionnaire:declined'
       ? t('agentPage.interactionDeclineAnswers')
-      : tc?.output === 'aqbot:questionnaire:chat_about_this'
+      : tc?.output === 'rustudio:questionnaire:chat_about_this'
         ? t('agentPage.interactionChatAboutThis')
-        : tc?.output === 'aqbot:questionnaire:skip_interview'
+        : tc?.output === 'rustudio:questionnaire:skip_interview'
           ? t('agentPage.interactionSkipInterview')
           : tc?.output;
   const hasDetails = !!(tc && (tc.input || output));
@@ -244,7 +244,7 @@ export function AcpToolCallNode(props: NodeComponentProps<{
       {hasDetails ? (
         <button
           type="button"
-          className="aqbot-acp-tool-button"
+          className="rustudio-acp-tool-button"
           aria-expanded={expanded}
           aria-controls={detailsId}
           aria-label={`${toolName} ${statusLabel}${approvalLabel ? ` ${approvalLabel}` : ''}`}
@@ -317,7 +317,7 @@ export function AcpToolCallNode(props: NodeComponentProps<{
                 {t('chat.inspector.toolOutput')}
               </summary>
               <pre
-                className="aqbot-chat-tool-output-pre"
+                className="rustudio-chat-tool-output-pre"
                 style={{
                   margin: '4px 0 0',
                   padding: 8,

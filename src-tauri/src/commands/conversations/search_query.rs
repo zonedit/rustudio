@@ -54,7 +54,7 @@ fn clean_generated_search_query_response(response: &ChatResponse) -> Result<Stri
             response.usage.total_tokens,
         ));
     }
-    if aqbot_core::inline_media::contains_inline_image_data(&query) {
+    if rustudio_core::inline_media::contains_inline_image_data(&query) {
         return Err("generated search query contains inline image data".to_string());
     }
     Ok(truncate_chars(&query, SEARCH_QUERY_CURRENT_CHAR_LIMIT))
@@ -192,23 +192,23 @@ pub async fn generate_search_query(
     content: String,
 ) -> Result<String, String> {
     let conversation =
-        aqbot_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
+        rustudio_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
             .await
             .map_err(|e| e.to_string())?;
     let provider =
-        aqbot_core::repo::provider::get_provider(&state.sea_db, &conversation.provider_id)
+        rustudio_core::repo::provider::get_provider(&state.sea_db, &conversation.provider_id)
             .await
             .map_err(|e| e.to_string())?;
     let key_row =
-        aqbot_core::repo::provider::get_active_key(&state.sea_db, &conversation.provider_id)
+        rustudio_core::repo::provider::get_active_key(&state.sea_db, &conversation.provider_id)
             .await
             .map_err(|e| e.to_string())?;
-    let decrypted_key = aqbot_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
+    let decrypted_key = rustudio_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
         .map_err(|e| e.to_string())?;
-    let settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .unwrap_or_default();
-    let resolved_model = aqbot_core::repo::provider::get_model(
+    let resolved_model = rustudio_core::repo::provider::get_model(
         &state.sea_db,
         &conversation.provider_id,
         &conversation.model_id,
@@ -224,7 +224,7 @@ pub async fn generate_search_query(
         .as_ref()
         .and_then(|params| params.use_max_completion_tokens);
 
-    let messages = aqbot_core::repo::message::list_messages(&state.sea_db, &conversation_id)
+    let messages = rustudio_core::repo::message::list_messages(&state.sea_db, &conversation_id)
         .await
         .map_err(|e| e.to_string())?;
     let marker_idx = messages.iter().rposition(|message| {
@@ -236,7 +236,7 @@ pub async fn generate_search_query(
         Some(idx) => &messages[idx + 1..],
         None => &messages[..],
     };
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
     let mut history_messages = Vec::new();
     for message in effective_messages {
         if !matches!(message.role, MessageRole::User | MessageRole::Assistant) {

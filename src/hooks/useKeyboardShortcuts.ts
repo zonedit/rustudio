@@ -51,7 +51,7 @@ export function useKeyboardShortcuts() {
             }, 50);
           } else if (page === 'agent') {
             e.preventDefault();
-            window.dispatchEvent(new CustomEvent('aqbot:open-agent-search'));
+            window.dispatchEvent(new CustomEvent('rustudio:open-agent-search'));
           }
           return;
         case 'w':
@@ -65,7 +65,7 @@ export function useKeyboardShortcuts() {
             }
           } else if (page === 'agent') {
             e.preventDefault();
-            window.dispatchEvent(new CustomEvent('aqbot:close-agent-thread'));
+            window.dispatchEvent(new CustomEvent('rustudio:close-agent-thread'));
           }
           return;
         default:
@@ -85,7 +85,7 @@ export function useKeyboardShortcuts() {
         return;
       }
       // Close voice overlay or modals via custom event
-      window.dispatchEvent(new CustomEvent('aqbot:escape'));
+      window.dispatchEvent(new CustomEvent('rustudio:escape'));
     }
   }, [activePage, exitSettings]);
 

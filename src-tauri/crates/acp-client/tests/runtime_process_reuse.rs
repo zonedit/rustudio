@@ -1,8 +1,8 @@
-use aqbot_acp_client::config::ConfiguredAgent;
-use aqbot_acp_client::proxy::{
+use rustudio_acp_client::config::ConfiguredAgent;
+use rustudio_acp_client::proxy::{
     configured_agent_with_proxy, ProcessProxySettings, ProxyEnvironment,
 };
-use aqbot_acp_client::runtime::{
+use rustudio_acp_client::runtime::{
     AcpEvent, AcpInteractionKind, AcpInteractionOutcome, AcpQuestionnaireAnswer,
     AcpQuestionnaireOutcome, AcpQuestionnaireSubmission, AcpRuntime, RuntimeLimits,
     ACP_STATUS_GROK_RETRY_PREFIX, ACP_STATUS_SENDING_PROMPT,
@@ -130,8 +130,8 @@ for line in sys.stdin:
             record("initialize/forced-exit")
         respond(message["id"], result)
         if exit_after_initialize:
-            time.sleep(0.1)
-            break
+            import threading
+            threading.Timer(0.15, lambda: os._exit(0)).start()
     elif method == "session/new":
         if "hang-session-new" in sys.argv[2:]:
             record("session/new/hang")
@@ -516,7 +516,7 @@ fn fake_hanging_session_new_agent(log_path: &Path) -> ConfiguredAgent {
 }
 
 fn unique_log_path(test_name: &str) -> PathBuf {
-    std::env::temp_dir().join(format!("aqbot-{test_name}-{}.log", uuid::Uuid::new_v4()))
+    std::env::temp_dir().join(format!("rustudio-{test_name}-{}.log", uuid::Uuid::new_v4()))
 }
 
 fn events() -> mpsc::UnboundedSender<AcpEvent> {
@@ -595,14 +595,14 @@ async fn wait_for_process_exit(pid: u32) {
     .expect("cancel timeout must terminate the abandoned ACP process");
 }
 
-fn prompt(text: &str) -> aqbot_acp_client::runtime::AcpPromptInput {
-    aqbot_acp_client::runtime::AcpPromptInput {
+fn prompt(text: &str) -> rustudio_acp_client::runtime::AcpPromptInput {
+    rustudio_acp_client::runtime::AcpPromptInput {
         text: text.into(),
         attachments: Vec::new(),
     }
 }
 
-fn config_current(snapshot: &aqbot_acp_client::runtime::AcpSessionSnapshot, id: &str) -> String {
+fn config_current(snapshot: &rustudio_acp_client::runtime::AcpSessionSnapshot, id: &str) -> String {
     let value = serde_json::to_value(snapshot).expect("serialize session snapshot");
     value["configOptions"]
         .as_array()
@@ -1252,7 +1252,7 @@ async fn grok_permission_mode_is_replayed_for_each_logical_session_prompt() {
     let selected_a = runtime
         .set_config_option(
             "thread-a",
-            "aqbot_grok_permission",
+            "rustudio_grok_permission",
             serde_json::json!("bypassPermissions"),
         )
         .await
@@ -1263,11 +1263,11 @@ async fn grok_permission_mode_is_replayed_for_each_logical_session_prompt() {
         .expect("read thread-b")
         .expect("thread-b live");
     assert_eq!(
-        config_current(&selected_a, "aqbot_grok_permission"),
+        config_current(&selected_a, "rustudio_grok_permission"),
         "bypassPermissions"
     );
     assert_eq!(
-        config_current(&unchanged_b, "aqbot_grok_permission"),
+        config_current(&unchanged_b, "rustudio_grok_permission"),
         "default"
     );
 
@@ -1347,7 +1347,7 @@ async fn grok_permission_changes_do_not_mutate_another_running_turn() {
     runtime
         .set_config_option(
             "thread-a",
-            "aqbot_grok_permission",
+            "rustudio_grok_permission",
             serde_json::json!("bypassPermissions"),
         )
         .await
@@ -1394,7 +1394,7 @@ async fn grok_permission_changes_do_not_mutate_another_running_turn() {
     runtime
         .set_config_option(
             "thread-b",
-            "aqbot_grok_permission",
+            "rustudio_grok_permission",
             serde_json::json!("auto"),
         )
         .await
@@ -1981,7 +1981,7 @@ async fn grok_retry_extension_is_routed_by_session_id() {
 
     assert_eq!(
         retry_a,
-        [r#"aqbot:grok-retry:{"attempt":2,"maximum":15,"detail":"upstream timeout"}"#]
+        [r#"rustudio:grok-retry:{"attempt":2,"maximum":15,"detail":"upstream timeout"}"#]
     );
     assert!(
         retry_b.is_empty(),

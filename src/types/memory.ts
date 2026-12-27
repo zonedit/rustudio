@@ -15,7 +15,7 @@ export type MemoryNamespace = {
   migrationReviewRequired?: boolean;
 };
 
-export const MEMORY_L1_SIDEBAR_ID = 'aqbot-memory-l1';
+export const MEMORY_L1_SIDEBAR_ID = 'rustudio-memory-l1';
 
 export type MemoryL1 = {
   enabled: boolean;

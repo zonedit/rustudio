@@ -134,7 +134,7 @@ const mocks = vi.hoisted(() => {
       if (command === 'selection_toolbar_open_permission_settings') {
         return {
           kind: 'manual_add_required',
-          executable_path: '/workspace/target/debug/AQBot',
+          executable_path: '/workspace/target/debug/Rustudio',
         };
       }
       return runtime.value;

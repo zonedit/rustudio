@@ -1,4 +1,4 @@
-fn aqbot_client_capabilities() -> ClientCapabilities {
+fn rustudio_client_capabilities() -> ClientCapabilities {
     ClientCapabilities::new()
         .session(ClientSessionCapabilities::new().config_options(
             SessionConfigOptionsCapabilities::new().boolean(BooleanConfigOptionCapabilities::new()),
@@ -6,10 +6,10 @@ fn aqbot_client_capabilities() -> ClientCapabilities {
         .elicitation(ElicitationCapabilities::new().form(ElicitationFormCapabilities::new()))
 }
 
-fn aqbot_initialize_request() -> InitializeRequest {
+fn rustudio_initialize_request() -> InitializeRequest {
     InitializeRequest::new(ProtocolVersion::V1)
-        .client_capabilities(aqbot_client_capabilities())
-        .client_info(Implementation::new("aqbot", env!("CARGO_PKG_VERSION")).title("AQBot"))
+        .client_capabilities(rustudio_client_capabilities())
+        .client_info(Implementation::new("rustudio", env!("CARGO_PKG_VERSION")).title("Rustudio"))
 }
 
 async fn live_connection(live: &LiveSession) -> anyhow::Result<ConnectionTo<Agent>> {
@@ -81,7 +81,7 @@ fn restorable_config_selections(
             !option
                 .meta
                 .as_ref()
-                .is_some_and(|meta| meta.contains_key("aqbotSpawnArg"))
+                .is_some_and(|meta| meta.contains_key("rustudioSpawnArg"))
         })
         .filter_map(|option| {
             current_config_value(option).map(|value| (option.id.to_string(), value))
@@ -379,7 +379,7 @@ fn parse_copilot_reasoning_efforts(help: &str) -> Vec<String> {
 }
 
 async fn run_capability_probe(agent: &ConfiguredAgent, suffix: &[&str]) -> anyhow::Result<String> {
-    let mut command = aqbot_process::tokio_command(&agent.command);
+    let mut command = rustudio_process::tokio_command(&agent.command);
     command
         .args(copilot_probe_args(agent, suffix))
         .envs(agent.env.clone())
@@ -463,11 +463,11 @@ fn launch_select_option(
     }
     let mut marker = serde_json::Map::new();
     marker.insert(
-        "aqbotSpawnArg".into(),
+        "rustudioSpawnArg".into(),
         serde_json::Value::String(flag.to_string()),
     );
     marker.insert(
-        "aqbotCapabilitySource".into(),
+        "rustudioCapabilitySource".into(),
         serde_json::Value::String("registry-cli".into()),
     );
     SessionConfigOption::select(
@@ -505,9 +505,9 @@ fn launch_live_model_option(current: String, values: &[String]) -> SessionConfig
         }
     }
     let meta = option.meta.get_or_insert_with(Default::default);
-    meta.remove("aqbotSpawnArg");
+    meta.remove("rustudioSpawnArg");
     meta.insert(
-        "aqbotSetMethod".into(),
+        "rustudioSetMethod".into(),
         serde_json::Value::String("session/set_model".into()),
     );
     option
@@ -592,12 +592,12 @@ fn normalized_config_options(
     mut options: Vec<SessionConfigOption>,
     metadata: &AgentMetadata,
 ) -> Vec<SessionConfigOption> {
-    // `aqbot*` metadata is host-reserved routing state. Never trust an Agent
+    // `rustudio*` metadata is host-reserved routing state. Never trust an Agent
     // supplied option to opt itself into process replacement or custom wire
     // methods; host-generated controls below add their markers afterwards.
     for option in &mut options {
         if let Some(meta) = option.meta.as_mut() {
-            meta.retain(|key, _| !key.starts_with("aqbot"));
+            meta.retain(|key, _| !key.starts_with("rustudio"));
         }
     }
     if is_grok_shell(metadata)
@@ -685,7 +685,7 @@ fn is_grok_shell(metadata: &AgentMetadata) -> bool {
 fn grok_permission_option(current: &str) -> SessionConfigOption {
     let mut marker = agent_client_protocol::schema::v1::Meta::new();
     marker.insert(
-        "aqbotSetMethod".into(),
+        "rustudioSetMethod".into(),
         serde_json::Value::String(GROK_PERMISSION_SET_METHOD.into()),
     );
     SessionConfigOption::select(
@@ -754,7 +754,7 @@ fn legacy_model_option_from_state(model_state: &serde_json::Value) -> Option<Ses
     }
     let mut marker = serde_json::Map::new();
     marker.insert(
-        "aqbotSetMethod".into(),
+        "rustudioSetMethod".into(),
         serde_json::Value::String("session/set_model".into()),
     );
     Some(
@@ -848,7 +848,7 @@ fn legacy_reasoning_option_for_model_from_state(
     }
     let mut marker = serde_json::Map::new();
     marker.insert(
-        "aqbotSetMethod".into(),
+        "rustudioSetMethod".into(),
         serde_json::Value::String("session/set_model_reasoning".into()),
     );
     Some(
@@ -880,7 +880,7 @@ fn apply_legacy_model_selection(
         option
             .meta
             .as_ref()
-            .and_then(|meta| meta.get("aqbotSetMethod"))
+            .and_then(|meta| meta.get("rustudioSetMethod"))
             .and_then(serde_json::Value::as_str)
             == Some("session/set_model_reasoning")
     });

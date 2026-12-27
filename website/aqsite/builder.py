@@ -155,7 +155,7 @@ def screenshots(state: BuildState, readme: ReadmeContent) -> list[images.Screens
     shots = []
     for i, name in enumerate(SCREENSHOTS):
         meta = state.shots_meta[name]
-        shots.append(images.Screenshot(name, readme.captions.get(name, "AQBot"), meta["src"], meta["webp_srcset"], meta["width"], meta["height"], i))
+        shots.append(images.Screenshot(name, readme.captions.get(name, "Rustudio"), meta["src"], meta["webp_srcset"], meta["width"], meta["height"], i))
     return shots
 
 
@@ -315,9 +315,9 @@ class LocaleBuild:
         rel = self.state.release
         linux = {a.id: a.name for a in rel.assets}
         linux_snippets = [
-            (1, _highlight(f"sudo apt install ./{linux.get('linux-x64-deb', 'AQBot_amd64.deb')}", "bash")),
-            (2, _highlight(f"sudo dnf install ./{linux.get('linux-x64-rpm', 'AQBot.x86_64.rpm')}", "bash")),
-            (3, _highlight(f"chmod +x {linux.get('linux-x64-appimage', 'AQBot.AppImage')}\n./{linux.get('linux-x64-appimage', 'AQBot.AppImage')}", "bash")),
+            (1, _highlight(f"sudo apt install ./{linux.get('linux-x64-deb', 'Rustudio_amd64.deb')}", "bash")),
+            (2, _highlight(f"sudo dnf install ./{linux.get('linux-x64-rpm', 'Rustudio.x86_64.rpm')}", "bash")),
+            (3, _highlight(f"chmod +x {linux.get('linux-x64-appimage', 'Rustudio.AppImage')}\n./{linux.get('linux-x64-appimage', 'Rustudio.AppImage')}", "bash")),
         ]
         self.render(
             "pages/download.html",

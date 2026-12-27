@@ -4,7 +4,8 @@ import { useAcpStore } from '@/stores/acpStore';
 import { useUIStore } from '@/stores';
 import { AgentPage } from '../AgentPage';
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({
     t: (key: string) => ({
       'agentPage.loading': '加载中',

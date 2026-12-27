@@ -5,7 +5,8 @@ import { emptyMultiModelColumnLayout } from '@/lib/multiModelColumnLayout';
 import { useMultiModelColumnLayoutStore } from '@/stores';
 import { MultiModelLaneWorkspace } from '../MultiModelLaneWorkspace';
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
@@ -104,11 +105,11 @@ describe('MultiModelLaneWorkspace', () => {
     );
 
     const column = screen.getByTestId('multi-model-lane-column-provider-a:model-a');
-    expect(column).toHaveClass('aqbot-multi-model-card');
+    expect(column).toHaveClass('rustudio-multi-model-card');
     expect(column).toHaveStyle({ flex: '0 0 auto', minWidth: '420px' });
-    expect(column.closest('.aqbot-multi-model-lane-scroll')).not.toBeNull();
-    expect(column.closest('.aqbot-multi-model-lane-track')).not.toBeNull();
-    expect(column.closest('.aqbot-multi-model-lane-track')).toHaveStyle({ gap: '0px' });
+    expect(column.closest('.rustudio-multi-model-lane-scroll')).not.toBeNull();
+    expect(column.closest('.rustudio-multi-model-lane-track')).not.toBeNull();
+    expect(column.closest('.rustudio-multi-model-lane-track')).toHaveStyle({ gap: '0px' });
   });
 
   it('lets fit mode share the independent window without prev/next controls', () => {
@@ -123,16 +124,16 @@ describe('MultiModelLaneWorkspace', () => {
     renderWorkspace();
 
     const column = screen.getByTestId('multi-model-lane-column-provider-a:model-a');
-    expect(column).toHaveClass('aqbot-multi-model-card-fit');
+    expect(column).toHaveClass('rustudio-multi-model-card-fit');
     expect(column).toHaveStyle({ flex: '1 1 0', minWidth: '0px', width: 'auto' });
-    expect(column.closest('.aqbot-multi-model-lane-track')).toHaveStyle({ gap: '0px' });
+    expect(column.closest('.rustudio-multi-model-lane-track')).toHaveStyle({ gap: '0px' });
     expect(screen.queryByTestId('multi-model-lane-prev')).not.toBeInTheDocument();
     expect(screen.queryByTestId('multi-model-lane-next')).not.toBeInTheDocument();
   });
 
   it('scrolls one column at a time with prev/next controls when extra columns overflow', () => {
     renderWorkspace();
-    const host = overflowHost(document.querySelector('.aqbot-multi-model-lane-scroll') as HTMLElement);
+    const host = overflowHost(document.querySelector('.rustudio-multi-model-lane-scroll') as HTMLElement);
     host.scrollTo = vi.fn();
     const columns = [...document.querySelectorAll<HTMLElement>('[data-testid^="multi-model-lane-column-"]')];
     Object.defineProperty(columns[0], 'offsetLeft', { configurable: true, value: 0 });

@@ -58,7 +58,7 @@ fn extract_think_blocks(content: &str) -> Option<String> {
     }
 }
 
-type DisabledThinkingStripState = aqbot_core::think_tags::ThinkTagFilter;
+type DisabledThinkingStripState = rustudio_core::think_tags::ThinkTagFilter;
 
 fn strip_disabled_thinking_content(content: &str) -> String {
     strip_think_tags(content)
@@ -107,13 +107,13 @@ fn strip_search_metadata_marker(content: &str) -> String {
 }
 
 /// Strip display-only tags from assistant message content so they aren't sent to the AI.
-/// Strips: `<web-search-query data-aqbot="1">`, `<web-search data-aqbot="1">`, `<knowledge-retrieval data-aqbot="1">`,
-/// and `<memory-retrieval data-aqbot="1">` tags,
+/// Strips: `<web-search-query data-rustudio="1">`, `<web-search data-rustudio="1">`, `<knowledge-retrieval data-rustudio="1">`,
+/// and `<memory-retrieval data-rustudio="1">` tags,
 /// `:::mcp ... :::` fenced blocks, and `<think>...</think>` blocks.
 fn strip_display_tags(content: &str) -> String {
     // Strip <think> blocks first
     let content = strip_think_tags(content);
-    // Strip AQBot display tags with data-aqbot attribute
+    // Strip Rustudio display tags with data-rustudio attribute
     let content = {
         let mut s = content.to_string();
         for tag_name in &[
@@ -126,7 +126,7 @@ fn strip_display_tags(content: &str) -> String {
             let tag_end = format!("</{}>", tag_name);
             while let Some(start_pos) = s.find(&tag_start) {
                 let rest = &s[start_pos + tag_start.len()..];
-                if rest.contains("data-aqbot=") {
+                if rest.contains("data-rustudio=") {
                     if let Some(end_offset) = s[start_pos..].find(&tag_end) {
                         let after = &s[start_pos + end_offset + tag_end.len()..];
                         let before = &s[..start_pos];
@@ -182,12 +182,12 @@ const DOCUMENT_ATTACHMENT_MIN_CONTEXT_CHAR_LIMIT: usize = 12_000;
 const DOCUMENT_ATTACHMENT_MAX_CONTEXT_CHAR_LIMIT: usize = 96_000;
 
 fn build_message_content(
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     message: &Message,
     document_attachment_reading_enabled: bool,
     model_context_window: Option<u32>,
     preserve_user_search_context: bool,
-) -> aqbot_core::error::Result<ChatContent> {
+) -> rustudio_core::error::Result<ChatContent> {
     let content = match message.role {
         MessageRole::Assistant => strip_display_tags(&message.content),
         MessageRole::User if preserve_user_search_context => {
@@ -228,7 +228,7 @@ fn build_message_content(
     for attachment in image_attachments {
         let data_url = if attachment.file_path.is_empty() {
             let base64_data = attachment.data.as_ref().ok_or_else(|| {
-                aqbot_core::error::AQBotError::Validation(format!(
+                rustudio_core::error::RustudioError::Validation(format!(
                     "Attachment {} is missing both file_path and inline data",
                     attachment.file_name
                 ))
@@ -260,12 +260,12 @@ fn build_message_content(
 }
 
 fn chat_message_from_message(
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     message: &Message,
     document_attachment_reading_enabled: bool,
     model_context_window: Option<u32>,
     preserve_user_search_context: bool,
-) -> aqbot_core::error::Result<ChatMessage> {
+) -> rustudio_core::error::Result<ChatMessage> {
     let tool_calls: Option<Vec<ToolCall>> = message
         .tool_calls_json
         .as_ref()

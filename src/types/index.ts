@@ -938,7 +938,7 @@ export interface AppSettings {
   s3_max_remote_backups?: number;
   s3_include_documents?: boolean;
   last_selected_conversation_id?: string | null;
-  /** Custom documents root override (overrides ~/Documents/aqbot/) */
+  /** Custom documents root override (overrides ~/Documents/rustudio/) */
   documents_root_override?: string | null;
   /** Automatically check for app updates on startup and periodically. Default: true */
   auto_check_update?: boolean;
@@ -977,7 +977,7 @@ export interface AppSettings {
   multi_model_popout_side_by_side_width_mode?: MultiModelSideBySideWidthMode;
   /** Render user messages as Markdown (like AI messages). Default: false */
   render_user_markdown?: boolean;
-  /** Agent default workspace root. Null uses ~/.aqbot/workspace. */
+  /** Agent default workspace root. Null uses ~/.rustudio/workspace. */
   agent_workspace_root?: string | null;
   /** Agent workspace subdirectory naming strategy. Default: uuid. */
   agent_workspace_name_strategy?: AgentWorkspaceNameStrategy;
@@ -1226,7 +1226,7 @@ export type FileSortKey = 'createdAt' | 'size' | 'name';
 
 export interface FileRow {
   id: string;
-  /** Raw stored_files.id used by the read-only aqbot-media protocol. */
+  /** Raw stored_files.id used by the read-only rustudio-media protocol. */
   storedFileId?: string;
   name: string;
   path: string;
@@ -1259,7 +1259,7 @@ export interface Skill {
   description: string;
   author?: string;
   version?: string;
-  source: 'builtin' | 'aqbot' | 'codex' | 'claude' | 'agents' | 'project';
+  source: 'builtin' | 'rustudio' | 'codex' | 'claude' | 'agents' | 'project';
   sourcePath: string;
   enabled: boolean;
   hasUpdate: boolean;

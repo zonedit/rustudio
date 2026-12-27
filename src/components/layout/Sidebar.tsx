@@ -101,7 +101,7 @@ export function Sidebar() {
       const isDirect = value.slice(0, 64).toLowerCase().startsWith('data:image/')
         || value.startsWith('http://')
         || value.startsWith('https://')
-        || value.startsWith('aqbot-media://');
+        || value.startsWith('rustudio-media://');
       const src = profile.avatarType === 'file'
         ? (resolvedAvatarSrc ?? (isDirect ? value : undefined))
         : value;

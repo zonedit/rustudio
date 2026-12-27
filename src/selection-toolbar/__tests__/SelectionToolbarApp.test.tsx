@@ -254,7 +254,7 @@ describe('SelectionToolbarApp', () => {
     expect(screen.getByText('AI Tool 1')).toBeInTheDocument();
     expect(container.querySelector('.selection-toolbar__result-stack > .selection-toolbar__bar'))
       .toBeInTheDocument();
-    expect(container.querySelector('.aqbot-chat-markdown')).toContainElement(
+    expect(container.querySelector('.rustudio-chat-markdown')).toContainElement(
       screen.getByTestId('markdown-output'),
     );
     expect(nodeRendererProps).toHaveBeenCalledWith(

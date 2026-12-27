@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Rustudio</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#4338ca"/>
+      <stop offset="1" stop-color="#172554"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#background)"/>
+  <path fill="#fff" fill-rule="evenodd" d="M132 112h139c72 0 112 37 112 99 0 46-24 77-65 91l68 98h-79l-60-90h-49v90h-66V112zm66 60v80h69c32 0 49-14 49-40s-17-40-49-40h-69z"/>
+  <circle cx="411" cy="119" r="17" fill="#5eead4"/>
+</svg>

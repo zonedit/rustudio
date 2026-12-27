@@ -47,7 +47,7 @@ pub fn find_matching(
         let Some(name) = path.file_name().and_then(|value| value.to_str()) else {
             continue;
         };
-        if !name.starts_with("AQBot-") || !name.ends_with(".ips") {
+        if !name.starts_with("Rustudio-") || !name.ends_with(".ips") {
             continue;
         }
 
@@ -185,17 +185,17 @@ mod tests {
             pid: 42,
             started_at: "2026-07-26T01:40:00Z".into(),
             app_version: "1.2.3".into(),
-            bundle_id: "top.aqbot.desktop.dev".into(),
-            log_path: "/tmp/aqbot.log".into(),
+            bundle_id: "top.rustudio.desktop.dev".into(),
+            log_path: "/tmp/rustudio.log".into(),
         }
     }
 
     #[test]
     fn matches_two_part_ips_and_extracts_fault_details() {
         let directory = tempfile::tempdir().expect("tempdir");
-        let path = directory.path().join("AQBot-2026-07-26-094416.ips");
+        let path = directory.path().join("Rustudio-2026-07-26-094416.ips");
         let metadata =
-            r#"{"timestamp":"2026-07-26 09:44:16.00 +0800","bundleID":"top.aqbot.desktop.dev"}"#;
+            r#"{"timestamp":"2026-07-26 09:44:16.00 +0800","bundleID":"top.rustudio.desktop.dev"}"#;
         let body = r#"{
           "pid": 42,
           "captureTime": "2026-07-26 09:44:11.0698 +0800",
@@ -230,7 +230,7 @@ mod tests {
         let metadata = r#"{"timestamp":"2026-07-25 09:44:16.00 +0800","bundleID":"other.bundle"}"#;
         let body = r#"{"pid":99,"captureTime":"2026-07-25 09:44:11.00 +0800"}"#;
         std::fs::write(
-            directory.path().join("AQBot-unrelated.ips"),
+            directory.path().join("Rustudio-unrelated.ips"),
             format!("{metadata}\n{body}"),
         )
         .expect("write report");

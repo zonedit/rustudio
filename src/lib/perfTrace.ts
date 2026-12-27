@@ -2,12 +2,12 @@ export function perfTrace(label: string, data?: Record<string, unknown>) {
   if (!import.meta.env.DEV || typeof window === 'undefined') return;
 
   try {
-    if (window.localStorage.getItem('aqbotPerfTrace') !== '1') return;
+    if (window.localStorage.getItem('rustudioPerfTrace') !== '1') return;
   } catch {
     return;
   }
 
-  console.info(`[aqbot:perf] ${label}`, data ?? {});
+  console.info(`[rustudio:perf] ${label}`, data ?? {});
 }
 
 export function perfNow() {

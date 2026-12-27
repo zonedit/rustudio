@@ -1598,8 +1598,8 @@ export function InputArea() {
   // Listen for Escape to close voice overlay
   React.useEffect(() => {
     const onEscape = () => setVoiceCallVisible(false);
-    window.addEventListener('aqbot:escape', onEscape);
-    return () => window.removeEventListener('aqbot:escape', onEscape);
+    window.addEventListener('rustudio:escape', onEscape);
+    return () => window.removeEventListener('rustudio:escape', onEscape);
   }, []);
 
   React.useEffect(() => {
@@ -1614,13 +1614,13 @@ export function InputArea() {
       confirmClearAllMessages();
     };
 
-    window.addEventListener('aqbot:fill-last-message', onFillLast);
-    window.addEventListener('aqbot:clear-context', onClearContext);
-    window.addEventListener('aqbot:clear-conversation-messages', onClearConversation);
+    window.addEventListener('rustudio:fill-last-message', onFillLast);
+    window.addEventListener('rustudio:clear-context', onClearContext);
+    window.addEventListener('rustudio:clear-conversation-messages', onClearConversation);
     return () => {
-      window.removeEventListener('aqbot:fill-last-message', onFillLast);
-      window.removeEventListener('aqbot:clear-context', onClearContext);
-      window.removeEventListener('aqbot:clear-conversation-messages', onClearConversation);
+      window.removeEventListener('rustudio:fill-last-message', onFillLast);
+      window.removeEventListener('rustudio:clear-context', onClearContext);
+      window.removeEventListener('rustudio:clear-conversation-messages', onClearConversation);
     };
   }, [
     activeConversationId,
@@ -1649,8 +1649,8 @@ export function InputArea() {
         textarea.style.height = Math.min(desired, ABSOLUTE_MAX_HEIGHT) + 'px';
       });
     };
-    window.addEventListener('aqbot:fill-input', onFillInput);
-    return () => window.removeEventListener('aqbot:fill-input', onFillInput);
+    window.addEventListener('rustudio:fill-input', onFillInput);
+    return () => window.removeEventListener('rustudio:fill-input', onFillInput);
   }, [updateDraftValue]);
 
   // Listen for mode toggle shortcut
@@ -1659,8 +1659,8 @@ export function InputArea() {
       const nextMode = currentMode === 'agent' ? 'chat' : 'agent';
       handleModeSwitch(nextMode);
     };
-    window.addEventListener('aqbot:toggle-mode', onToggleMode);
-    return () => window.removeEventListener('aqbot:toggle-mode', onToggleMode);
+    window.addEventListener('rustudio:toggle-mode', onToggleMode);
+    return () => window.removeEventListener('rustudio:toggle-mode', onToggleMode);
   }, [currentMode, handleModeSwitch]);
 
   const canSend =
@@ -1753,7 +1753,7 @@ export function InputArea() {
 
         {/* Textarea */}
         <textarea
-          className="aqbot-input-textarea"
+          className="rustudio-input-textarea"
           ref={textareaRef}
           value={value}
           onChange={handleInput}

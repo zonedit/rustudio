@@ -1,5 +1,5 @@
 {
-  "name": "aqbot",
+  "name": "rustudio",
   "private": true,
   "version": "0.0.167",
   "license": "AGPL-3.0-only",
@@ -26,6 +26,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@lobehub/icons": "^5.15.0",
+    "@lobehub/ui": "5.5.2",
     "@tanstack/react-virtual": "^3.13.23",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-autostart": "^2.5.1",
@@ -60,6 +61,7 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@lobehub/fluent-emoji": "4.1.0",
     "@playwright/test": "^1.61.1",
     "@tailwindcss/vite": "^4.2.2",
     "@tauri-apps/cli": "^2",
@@ -81,6 +83,10 @@
   "pnpm": {
     "overrides": {
       "picomatch@>=4.0.0 <4.0.4": ">=4.0.4"
+    },
+    "patchedDependencies": {
+      "@lobehub/fluent-emoji@4.1.0": "patches/@lobehub__fluent-emoji@4.1.0.patch",
+      "@lobehub/ui@5.5.2": "patches/@lobehub__ui@5.5.2.patch"
     }
   }
 }

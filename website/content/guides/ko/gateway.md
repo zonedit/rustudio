@@ -2,11 +2,11 @@
 
 ## API 게이트웨이란?
 
-AQBot에는 구성된 제공업체를 **OpenAI 호환**, **Claude 네이티브**, **Gemini 네이티브** 엔드포인트로 노출하는 내장 로컬 API 서버가 포함되어 있습니다. 이러한 프로토콜 중 하나를 사용하는 모든 도구나 클라이언트는 AQBot을 백엔드로 사용할 수 있습니다 — 별도의 API 키나 릴레이 서비스가 필요 없습니다.
+Rustudio에는 구성된 제공업체를 **OpenAI 호환**, **Claude 네이티브**, **Gemini 네이티브** 엔드포인트로 노출하는 내장 로컬 API 서버가 포함되어 있습니다. 이러한 프로토콜 중 하나를 사용하는 모든 도구나 클라이언트는 Rustudio을 백엔드로 사용할 수 있습니다 — 별도의 API 키나 릴레이 서비스가 필요 없습니다.
 
 사용 사례:
 
-- **Claude Code CLI**, **OpenAI Codex CLI**, **Gemini CLI**, **OpenCode**를 AQBot을 통해 실행.
+- **Claude Code CLI**, **OpenAI Codex CLI**, **Gemini CLI**, **OpenCode**를 Rustudio을 통해 실행.
 - IDE 확장 프로그램을 단일 로컬 관리 엔드포인트에 연결.
 - 키당 속도 제한으로 하나의 제공업체 키 세트를 여러 도구에서 공유.
 
@@ -19,7 +19,7 @@ AQBot에는 구성된 제공업체를 **OpenAI 호환**, **Claude 네이티브**
 3. 기본적으로 서버는 `127.0.0.1:8080`(HTTP)에서 수신합니다. **설정** 탭에서 수신 주소와 포트를 변경할 수 있습니다.
 
 ::: tip
-게이트웨이 설정에서 **자동 시작**을 활성화하면 AQBot이 시작될 때 서버가 자동으로 시작됩니다.
+게이트웨이 설정에서 **자동 시작**을 활성화하면 Rustudio이 시작될 때 서버가 자동으로 시작됩니다.
 :::
 
 ---
@@ -49,11 +49,11 @@ AQBot에는 구성된 제공업체를 **OpenAI 호환**, **Claude 네이티브**
 
 1. **설정** 탭을 엽니다.
 2. **SSL/TLS**를 활성화하고 **생성** 모드를 선택합니다.
-3. AQBot이 다음에 자가 서명 인증서와 개인 키를 만듭니다:
+3. Rustudio이 다음에 자가 서명 인증서와 개인 키를 만듭니다:
 
    ```
-   ~/.aqbot/ssl/cert.pem
-   ~/.aqbot/ssl/key.pem
+   ~/.rustudio/ssl/cert.pem
+   ~/.rustudio/ssl/key.pem
    ```
 
 4. **HTTPS 포트**를 설정합니다(기본값 `8443`).
@@ -98,20 +98,20 @@ AQBot에는 구성된 제공업체를 **OpenAI 호환**, **Claude 네이티브**
 
 ## 구성 템플릿
 
-AQBot에는 인기 있는 CLI 도구를 위한 기성 구성 스니펫이 제공됩니다. **템플릿** 탭으로 이동하여 도구를 선택하고 **복사**를 클릭하여 필요한 구성을 가져옵니다.
+Rustudio에는 인기 있는 CLI 도구를 위한 기성 구성 스니펫이 제공됩니다. **템플릿** 탭으로 이동하여 도구를 선택하고 **복사**를 클릭하여 필요한 구성을 가져옵니다.
 
 ### Claude Code CLI
 
 ```bash
 claude config set --global apiUrl http://127.0.0.1:8080
-claude config set --global apiKey aqbot-xxxx
+claude config set --global apiKey rustudio-xxxx
 ```
 
 ### OpenAI Codex CLI
 
 ```bash
 export OPENAI_BASE_URL=http://127.0.0.1:8080/v1
-export OPENAI_API_KEY=aqbot-xxxx
+export OPENAI_API_KEY=rustudio-xxxx
 codex
 ```
 
@@ -123,7 +123,7 @@ OpenCode 구성에 추가합니다:
 {
   "provider": "openai",
   "baseURL": "http://127.0.0.1:8080/v1",
-  "apiKey": "aqbot-xxxx"
+  "apiKey": "rustudio-xxxx"
 }
 ```
 
@@ -131,7 +131,7 @@ OpenCode 구성에 추가합니다:
 
 ```bash
 export GEMINI_API_BASE=http://127.0.0.1:8080
-export GEMINI_API_KEY=aqbot-xxxx
+export GEMINI_API_KEY=rustudio-xxxx
 gemini
 ```
 
@@ -141,10 +141,10 @@ OpenAI 호환 Base URL을 허용하는 모든 도구는 게이트웨이에 연�
 
 ```
 Base URL:  http://127.0.0.1:8080/v1
-API Key:   aqbot-xxxx
+API Key:   rustudio-xxxx
 ```
 
-`aqbot-xxxx`를 **API 키** 탭에서 생성한 키로 교체합니다. SSL이 활성화된 경우 `https://`와 포트 `8443`(또는 구성된 HTTPS 포트)을 사용합니다.
+`rustudio-xxxx`를 **API 키** 탭에서 생성한 키로 교체합니다. SSL이 활성화된 경우 `https://`와 포트 `8443`(또는 구성된 HTTPS 포트)을 사용합니다.
 
 ---
 
@@ -152,14 +152,14 @@ API Key:   aqbot-xxxx
 
 다음은 OpenAI 호환 클라이언트를 연결하기 위한 일반적인 패턴입니다:
 
-1. AQBot에서 **게이트웨이 API 키를 생성**합니다.
+1. Rustudio에서 **게이트웨이 API 키를 생성**합니다.
 2. 도구의 구성에서 **Base URL**을 `http://127.0.0.1:8080/v1`(또는 HTTPS 등가)로 설정합니다.
 3. **API 키**를 생성한 게이트웨이 키로 설정합니다.
-4. AQBot 제공업체 중 하나에 구성한 **모델을 선택**합니다.
-5. 도구를 사용하기 시작합니다 — 모든 요청은 AQBot을 통해 업스트림 제공업체로 라우팅됩니다.
+4. Rustudio 제공업체 중 하나에 구성한 **모델을 선택**합니다.
+5. 도구를 사용하기 시작합니다 — 모든 요청은 Rustudio을 통해 업스트림 제공업체로 라우팅됩니다.
 
 ::: tip
-도구가 특정 API 형식(예: Claude 또는 Gemini 네이티브)을 필요로 하는 경우 AQBot은 요청 형식을 자동으로 감지하여 올바른 제공업체로 라우팅합니다. 형식별로 별도의 엔드포인트를 구성할 필요가 없습니다.
+도구가 특정 API 형식(예: Claude 또는 Gemini 네이티브)을 필요로 하는 경우 Rustudio은 요청 형식을 자동으로 감지하여 올바른 제공업체로 라우팅합니다. 형식별로 별도의 엔드포인트를 구성할 필요가 없습니다.
 :::
 
 ---

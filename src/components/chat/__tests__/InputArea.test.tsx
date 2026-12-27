@@ -180,7 +180,8 @@ const memoryState = {
   ensureNamespacesLoaded: loadMemoryNamespaces,
 };
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({
     t: (key: string, options?: string | Record<string, unknown>) => {
       const thinkingLabels: Record<string, string> = {
@@ -2271,7 +2272,7 @@ describe('InputArea', () => {
 
   it('restores role mode when leaving Agent if a role is bound', async () => {
     conversationState.conversations[0].mode = 'agent';
-    localStorage.setItem('aqbot_conv_role_conv-1', 'role-1');
+    localStorage.setItem('rustudio_conv_role_conv-1', 'role-1');
 
     render(
       <App>
@@ -2279,7 +2280,7 @@ describe('InputArea', () => {
       </App>,
     );
 
-    window.dispatchEvent(new Event('aqbot:toggle-mode'));
+    window.dispatchEvent(new Event('rustudio:toggle-mode'));
 
     await waitFor(() => {
       expect(updateConversation).toHaveBeenCalledWith('conv-1', { mode: 'role' });
@@ -2295,7 +2296,7 @@ describe('InputArea', () => {
       </App>,
     );
 
-    window.dispatchEvent(new Event('aqbot:toggle-mode'));
+    window.dispatchEvent(new Event('rustudio:toggle-mode'));
 
     await waitFor(() => {
       expect(updateConversation).toHaveBeenCalledWith('conv-1', { mode: 'chat' });
@@ -2304,7 +2305,7 @@ describe('InputArea', () => {
 
   it('enters Agent from role mode via the mode shortcut', async () => {
     conversationState.conversations[0].mode = 'role';
-    localStorage.setItem('aqbot_conv_role_conv-1', 'role-1');
+    localStorage.setItem('rustudio_conv_role_conv-1', 'role-1');
 
     render(
       <App>
@@ -2312,7 +2313,7 @@ describe('InputArea', () => {
       </App>,
     );
 
-    window.dispatchEvent(new Event('aqbot:toggle-mode'));
+    window.dispatchEvent(new Event('rustudio:toggle-mode'));
 
     await waitFor(() => {
       expect(updateConversation).toHaveBeenCalledWith('conv-1', { mode: 'agent' });
@@ -2322,7 +2323,7 @@ describe('InputArea', () => {
   it('does not leave Agent when the role binding cannot be read', async () => {
     conversationState.conversations[0].mode = 'agent';
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => {
-      if (String(key).includes('aqbot_conv_role_')) throw new Error('denied');
+      if (String(key).includes('rustudio_conv_role_')) throw new Error('denied');
       return null;
     });
 
@@ -2332,7 +2333,7 @@ describe('InputArea', () => {
       </App>,
     );
 
-    window.dispatchEvent(new Event('aqbot:toggle-mode'));
+    window.dispatchEvent(new Event('rustudio:toggle-mode'));
 
     await waitFor(() => {
       expect(screen.getByText('chat.role.bindingReadFailed')).toBeInTheDocument();

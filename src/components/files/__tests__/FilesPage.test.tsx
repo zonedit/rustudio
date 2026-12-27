@@ -1,6 +1,6 @@
+import { translateZhCN } from '@/test/i18nTestTranslator';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { ContentArea } from '@/components/layout/ContentArea';
 import { FilesPage } from '@/pages/FilesPage';
 
@@ -12,9 +12,14 @@ vi.mock('@/pages/GatewayPage', () => ({ GatewayPage: () => <div>gateway</div> })
 vi.mock('@/pages/SettingsPage', () => ({ SettingsPage: () => <div>settings</div> }));
 vi.mock('@/pages/SkillsPage', () => ({ SkillsPage: () => <div>skills</div> }));
 vi.mock('@/pages/RolesPage', () => ({ RolesPage: () => <div>roles</div> }));
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({
-    t: (key: string, options?: Record<string, unknown>) => {
+    t: translateFiles,
+  }),
+}));
+
+function translateFiles(key: string, options?: Record<string, unknown>) {
       const translations: Record<string, string> = {
         'files.images': '图片',
         'files.files': '文件',
@@ -28,17 +33,14 @@ vi.mock('react-i18next', () => ({
       if (key === 'files.searchPlaceholder') {
         return `搜索${String(options?.category ?? '')}…`;
       }
-      return translations[key] ?? key;
-    },
-  }),
-}));
+      return translations[key] ?? translateZhCN(key);
+}
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Task 3: list layout + controls
 // ──────────────────────────────────────────────────────────────────────────────
 describe('FilesPage list layout', () => {
   it('all categories render a table presentation', async () => {
-    const user = userEvent.setup();
     render(<FilesPage />);
     const tabs = screen.getByRole('tablist');
 
@@ -46,7 +48,7 @@ describe('FilesPage list layout', () => {
     expect(screen.getByRole('table')).toBeInTheDocument();
 
     // switch to 文件
-    await user.click(within(tabs).getByRole('tab', { name: '文件' }));
+    fireEvent.click(within(tabs).getByRole('tab', { name: '文件' }));
     expect(screen.getByRole('table')).toBeInTheDocument();
     expect(screen.getByTestId('files-content')).toHaveAttribute('data-category', 'files');
   });
@@ -60,7 +62,6 @@ describe('FilesPage list layout', () => {
   });
 
   it('search input is scoped to the active category', async () => {
-    const user = userEvent.setup();
     render(<FilesPage />);
 
     const tabs = screen.getByRole('tablist');
@@ -69,7 +70,7 @@ describe('FilesPage list layout', () => {
     expect(screen.getByTestId('category-search')).toHaveAttribute('data-category', 'images');
 
     // switch to 文件 → search scope updates
-    await user.click(within(tabs).getByRole('tab', { name: '文件' }));
+    fireEvent.click(within(tabs).getByRole('tab', { name: '文件' }));
     expect(screen.getByTestId('category-search')).toHaveAttribute('data-category', 'files');
   });
 });
@@ -79,32 +80,30 @@ describe('FilesPage list layout', () => {
 // ──────────────────────────────────────────────────────────────────────────────
 describe('FilesPage — sort and search reset on category switch', () => {
   it('search input is cleared when switching category', async () => {
-    const user = userEvent.setup();
     render(<FilesPage />);
 
     // Type into the search input on the default (images) category
     const searchInput = screen.getByPlaceholderText('搜索图片…');
-    await user.type(searchInput, 'hello');
+    fireEvent.change(searchInput, { target: { value: 'hello' } });
     expect(searchInput).toHaveValue('hello');
 
     // Switch to 文件
-    await user.click(screen.getByRole('tab', { name: '文件' }));
+    fireEvent.click(screen.getByRole('tab', { name: '文件' }));
 
     // Search should be cleared for the new category
     const newSearchInput = screen.getByPlaceholderText('搜索文件…');
     expect(newSearchInput).toHaveValue('');
   });
 
-  it('sort selection resets to 创建时间 when switching category', async () => {
-    const user = userEvent.setup();
+  it('sort selection resets to 创建时间 when switching category', () => {
     render(<FilesPage />);
 
     // Select a non-default table sort column.
-    await user.click(screen.getByRole('columnheader', { name: /大小/ }));
+    fireEvent.click(screen.getByRole('columnheader', { name: /大小/ }));
     expect(screen.getByRole('columnheader', { name: /大小/ })).toHaveAttribute('aria-sort', 'ascending');
 
     // Switch to 文件
-    await user.click(screen.getByRole('tab', { name: '文件' }));
+    fireEvent.click(screen.getByRole('tab', { name: '文件' }));
 
     // The newly mounted category returns to the table's default sort.
     expect(screen.getByRole('columnheader', { name: /创建时间/ })).toHaveAttribute('aria-sort', 'descending');
@@ -140,7 +139,6 @@ describe('FilesPage tab shell', () => {
   });
 
   it('switching category updates the right pane while staying inside FilesPage', async () => {
-    const user = userEvent.setup();
     render(<FilesPage />);
 
     const tabs = screen.getByRole('tablist');
@@ -149,7 +147,7 @@ describe('FilesPage tab shell', () => {
     expect(tabs).toBeInTheDocument();
     expect(screen.getByTestId('files-content')).toHaveAttribute('data-category', 'images');
 
-    await user.click(within(tabs).getByRole('tab', { name: '文件' }));
+    fireEvent.click(within(tabs).getByRole('tab', { name: '文件' }));
 
     // content updated, tab shell remains mounted
     expect(screen.getByTestId('files-content')).toHaveAttribute('data-category', 'files');

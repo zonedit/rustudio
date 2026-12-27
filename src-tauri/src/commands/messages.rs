@@ -1,5 +1,5 @@
 use crate::AppState;
-use aqbot_core::types::*;
+use rustudio_core::types::*;
 use sea_orm::{
     ColumnTrait, Condition, DatabaseConnection, EntityTrait, QueryFilter, TransactionTrait,
 };
@@ -10,12 +10,12 @@ const INLINE_MEDIA_DIAGNOSTIC_PLACEHOLDER: &str =
     "[内嵌图片迁移失败，消息原文已保留；请查看诊断记录]";
 
 fn collect_message_media_candidates(
-    rows: &[aqbot_core::entity::messages::Model],
+    rows: &[rustudio_core::entity::messages::Model],
 ) -> Result<HashSet<String>, String> {
     let mut candidates = HashSet::new();
     for row in rows {
         candidates.extend(
-            aqbot_core::repo::stored_file::message_stored_file_ids(&row.content, &row.attachments)
+            rustudio_core::repo::stored_file::message_stored_file_ids(&row.content, &row.attachments)
                 .map_err(|error| {
                     format!("Message {} media references are invalid: {error}", row.id)
                 })?,
@@ -27,9 +27,9 @@ fn collect_message_media_candidates(
 async fn conversation_message_rows(
     db: &DatabaseConnection,
     conversation_id: &str,
-) -> Result<Vec<aqbot_core::entity::messages::Model>, String> {
-    aqbot_core::entity::messages::Entity::find()
-        .filter(aqbot_core::entity::messages::Column::ConversationId.eq(conversation_id))
+) -> Result<Vec<rustudio_core::entity::messages::Model>, String> {
+    rustudio_core::entity::messages::Entity::find()
+        .filter(rustudio_core::entity::messages::Column::ConversationId.eq(conversation_id))
         .all(db)
         .await
         .map_err(|error| error.to_string())
@@ -37,7 +37,7 @@ async fn conversation_message_rows(
 
 async fn delete_unreferenced_media_candidates_locked(
     db: &DatabaseConnection,
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     candidates: &HashSet<String>,
 ) -> Result<(), String> {
     if candidates.is_empty() {
@@ -45,7 +45,7 @@ async fn delete_unreferenced_media_candidates_locked(
     }
     let txn = db.begin().await.map_err(|error| error.to_string())?;
     let paths =
-        match aqbot_core::repo::stored_file::delete_unreferenced_candidates(&txn, candidates).await
+        match rustudio_core::repo::stored_file::delete_unreferenced_candidates(&txn, candidates).await
         {
             Ok(paths) => paths,
             Err(error) => {
@@ -80,17 +80,17 @@ async fn delete_unreferenced_media_candidates_locked(
 
 pub(crate) async fn delete_message_with_media_cleanup(
     db: &DatabaseConnection,
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     id: &str,
 ) -> Result<(), String> {
-    let _file_reference_guard = aqbot_core::repo::stored_file::lock_file_references().await;
-    let row = aqbot_core::entity::messages::Entity::find_by_id(id)
+    let _file_reference_guard = rustudio_core::repo::stored_file::lock_file_references().await;
+    let row = rustudio_core::entity::messages::Entity::find_by_id(id)
         .one(db)
         .await
         .map_err(|error| error.to_string())?
         .ok_or_else(|| format!("Message {id} not found"))?;
     let candidates = collect_message_media_candidates(&[row])?;
-    aqbot_core::repo::message::delete_message(db, id)
+    rustudio_core::repo::message::delete_message(db, id)
         .await
         .map_err(|error| error.to_string())?;
     delete_unreferenced_media_candidates_locked(db, file_store, &candidates).await
@@ -98,15 +98,15 @@ pub(crate) async fn delete_message_with_media_cleanup(
 
 pub(crate) async fn delete_message_group_with_media_cleanup(
     db: &DatabaseConnection,
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     user_message_id: &str,
 ) -> Result<u64, String> {
-    let _file_reference_guard = aqbot_core::repo::stored_file::lock_file_references().await;
-    let rows = aqbot_core::entity::messages::Entity::find()
+    let _file_reference_guard = rustudio_core::repo::stored_file::lock_file_references().await;
+    let rows = rustudio_core::entity::messages::Entity::find()
         .filter(
             Condition::any()
-                .add(aqbot_core::entity::messages::Column::Id.eq(user_message_id))
-                .add(aqbot_core::entity::messages::Column::ParentMessageId.eq(user_message_id)),
+                .add(rustudio_core::entity::messages::Column::Id.eq(user_message_id))
+                .add(rustudio_core::entity::messages::Column::ParentMessageId.eq(user_message_id)),
         )
         .all(db)
         .await
@@ -115,7 +115,7 @@ pub(crate) async fn delete_message_group_with_media_cleanup(
         return Err(format!("Message {user_message_id} not found"));
     }
     let candidates = collect_message_media_candidates(&rows)?;
-    let deleted = aqbot_core::repo::message::delete_message_group(db, user_message_id)
+    let deleted = rustudio_core::repo::message::delete_message_group(db, user_message_id)
         .await
         .map_err(|error| error.to_string())?;
     delete_unreferenced_media_candidates_locked(db, file_store, &candidates).await?;
@@ -124,13 +124,13 @@ pub(crate) async fn delete_message_group_with_media_cleanup(
 
 async fn clear_conversation_messages_with_media_cleanup(
     db: &DatabaseConnection,
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     conversation_id: &str,
 ) -> Result<u64, String> {
-    let _file_reference_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let _file_reference_guard = rustudio_core::repo::stored_file::lock_file_references().await;
     let candidates =
         collect_message_media_candidates(&conversation_message_rows(db, conversation_id).await?)?;
-    let deleted = aqbot_core::repo::message::clear_conversation_messages(db, conversation_id)
+    let deleted = rustudio_core::repo::message::clear_conversation_messages(db, conversation_id)
         .await
         .map_err(|error| error.to_string())?;
     delete_unreferenced_media_candidates_locked(db, file_store, &candidates).await?;
@@ -139,14 +139,14 @@ async fn clear_conversation_messages_with_media_cleanup(
 
 async fn clear_conversation_first_rounds_with_media_cleanup(
     db: &DatabaseConnection,
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     conversation_id: &str,
     rounds: u64,
 ) -> Result<u64, String> {
-    let _file_reference_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let _file_reference_guard = rustudio_core::repo::stored_file::lock_file_references().await;
     let before = conversation_message_rows(db, conversation_id).await?;
     let deleted =
-        aqbot_core::repo::message::clear_conversation_first_rounds(db, conversation_id, rounds)
+        rustudio_core::repo::message::clear_conversation_first_rounds(db, conversation_id, rounds)
             .await
             .map_err(|error| error.to_string())?;
     if deleted == 0 {
@@ -167,7 +167,7 @@ async fn clear_conversation_first_rounds_with_media_cleanup(
 }
 
 pub(crate) fn ensure_message_safe_for_ipc(message: &Message) -> Result<(), String> {
-    let has_inline_data = aqbot_core::inline_media::contains_inline_image_data;
+    let has_inline_data = rustudio_core::inline_media::contains_inline_image_data;
     let unsafe_field = [
         ("id", Some(message.id.as_str())),
         ("conversation_id", Some(message.conversation_id.as_str())),
@@ -224,7 +224,7 @@ pub(crate) fn ensure_message_window_safe_for_ipc(window: &MessageWindow) -> Resu
 }
 
 fn diagnostic_message_for_ipc(mut message: Message) -> Message {
-    let sanitize = aqbot_core::inline_media::filter_complete_inline_data;
+    let sanitize = rustudio_core::inline_media::filter_complete_inline_data;
     for value in [
         &mut message.id,
         &mut message.conversation_id,
@@ -255,13 +255,13 @@ async fn record_ipc_inline_media_diagnostic(
     source_content: &str,
     error: &str,
 ) {
-    let safe_message_id = aqbot_core::inline_media::filter_complete_inline_data(&message.id);
+    let safe_message_id = rustudio_core::inline_media::filter_complete_inline_data(&message.id);
     tracing::error!(
         message_id = %safe_message_id,
         error,
         "Inline media could not be materialized for IPC; returning diagnostic placeholder"
     );
-    if let Err(diagnostic_error) = aqbot_core::inline_media::record_inline_media_failure(
+    if let Err(diagnostic_error) = rustudio_core::inline_media::record_inline_media_failure(
         db,
         &message.id,
         source_content,
@@ -283,7 +283,7 @@ pub(crate) async fn materialize_message_for_ipc(
 ) -> Result<Message, String> {
     let source_content = message.content.clone();
     if ensure_message_safe_for_ipc(&message).is_err() {
-        match aqbot_core::inline_media::matching_inline_media_diagnostic(
+        match rustudio_core::inline_media::matching_inline_media_diagnostic(
             db,
             &message.id,
             &source_content,
@@ -294,7 +294,7 @@ pub(crate) async fn materialize_message_for_ipc(
             Ok(None) => {}
             Err(error) => {
                 let safe_message_id =
-                    aqbot_core::inline_media::filter_complete_inline_data(&message.id);
+                    rustudio_core::inline_media::filter_complete_inline_data(&message.id);
                 tracing::error!(
                     message_id = %safe_message_id,
                     error = %error,
@@ -303,12 +303,12 @@ pub(crate) async fn materialize_message_for_ipc(
             }
         }
     }
-    if aqbot_core::inline_media::contains_inline_image_data(&message.content) {
+    if rustudio_core::inline_media::contains_inline_image_data(&message.content) {
         let persistence =
-            match aqbot_core::inline_media::prepare_message_inline_images(&source_content) {
+            match rustudio_core::inline_media::prepare_message_inline_images(&source_content) {
                 Ok(Some(_)) => {
-                    let file_store = aqbot_core::file_store::FileStore::new();
-                    aqbot_core::inline_media::materialize_message_inline_images(
+                    let file_store = rustudio_core::file_store::FileStore::new();
+                    rustudio_core::inline_media::materialize_message_inline_images(
                         db,
                         &file_store,
                         &message.id,
@@ -324,7 +324,7 @@ pub(crate) async fn materialize_message_for_ipc(
             Ok(Some(materialized)) => message = materialized,
             Ok(None) => {
                 message.content =
-                    aqbot_core::inline_media::filter_complete_inline_data(&source_content);
+                    rustudio_core::inline_media::filter_complete_inline_data(&source_content);
             }
             Err(error) => {
                 let error = error.to_string();
@@ -333,8 +333,8 @@ pub(crate) async fn materialize_message_for_ipc(
             }
         }
     }
-    if aqbot_core::inline_media::contains_inline_image_data(&message.content) {
-        message.content = aqbot_core::inline_media::filter_complete_inline_data(&message.content);
+    if rustudio_core::inline_media::contains_inline_image_data(&message.content) {
+        message.content = rustudio_core::inline_media::filter_complete_inline_data(&message.content);
     }
     if let Err(error) = ensure_message_safe_for_ipc(&message) {
         record_ipc_inline_media_diagnostic(db, &message, &source_content, &error).await;
@@ -357,7 +357,7 @@ pub(crate) async fn materialize_messages_for_ipc(
 
 fn ensure_message_summaries_safe_for_ipc(summaries: &[MessageSummary]) -> Result<(), String> {
     for summary in summaries {
-        let has_inline_data = aqbot_core::inline_media::contains_inline_image_data;
+        let has_inline_data = rustudio_core::inline_media::contains_inline_image_data;
         let unsafe_field = [
             ("id", Some(summary.id.as_str())),
             ("content_preview", Some(summary.content_preview.as_str())),
@@ -386,7 +386,7 @@ pub async fn list_messages(
     state: State<'_, AppState>,
     conversation_id: String,
 ) -> Result<Vec<Message>, String> {
-    let messages = aqbot_core::repo::message::list_messages(&state.sea_db, &conversation_id)
+    let messages = rustudio_core::repo::message::list_messages(&state.sea_db, &conversation_id)
         .await
         .map_err(|e| e.to_string())?;
     let messages = materialize_messages_for_ipc(&state.sea_db, messages).await?;
@@ -397,8 +397,8 @@ pub async fn list_messages(
 pub async fn list_inline_media_diagnostics(
     state: State<'_, AppState>,
     conversation_id: Option<String>,
-) -> Result<Vec<aqbot_core::inline_media::InlineMediaDiagnostic>, String> {
-    aqbot_core::inline_media::list_inline_media_diagnostics(
+) -> Result<Vec<rustudio_core::inline_media::InlineMediaDiagnostic>, String> {
+    rustudio_core::inline_media::list_inline_media_diagnostics(
         &state.sea_db,
         conversation_id.as_deref(),
     )
@@ -413,7 +413,7 @@ pub async fn list_messages_page(
     limit: Option<u64>,
     before_message_id: Option<String>,
 ) -> Result<MessagePage, String> {
-    let mut page = aqbot_core::repo::message::list_messages_page(
+    let mut page = rustudio_core::repo::message::list_messages_page(
         &state.sea_db,
         &conversation_id,
         limit.unwrap_or(10),
@@ -432,12 +432,12 @@ pub async fn list_message_summaries(
     conversation_id: String,
 ) -> Result<Vec<MessageSummary>, String> {
     let mut summaries =
-        aqbot_core::repo::message::list_message_summaries(&state.sea_db, &conversation_id)
+        rustudio_core::repo::message::list_message_summaries(&state.sea_db, &conversation_id)
             .await
             .map_err(|e| e.to_string())?;
     for summary in &mut summaries {
         summary.content_preview =
-            aqbot_core::inline_media::filter_complete_inline_data(&summary.content_preview);
+            rustudio_core::inline_media::filter_complete_inline_data(&summary.content_preview);
     }
     ensure_message_summaries_safe_for_ipc(&summaries)?;
     Ok(summaries)
@@ -451,7 +451,7 @@ pub async fn list_messages_window(
     before_limit: Option<u64>,
     after_limit: Option<u64>,
 ) -> Result<MessageWindow, String> {
-    let mut window = aqbot_core::repo::message::list_messages_window(
+    let mut window = rustudio_core::repo::message::list_messages_window(
         &state.sea_db,
         &conversation_id,
         &anchor_message_id,
@@ -472,7 +472,7 @@ pub async fn list_messages_after(
     after_message_id: String,
     limit: Option<u64>,
 ) -> Result<MessageWindow, String> {
-    let mut window = aqbot_core::repo::message::list_messages_after(
+    let mut window = rustudio_core::repo::message::list_messages_after(
         &state.sea_db,
         &conversation_id,
         &after_message_id,
@@ -487,7 +487,7 @@ pub async fn list_messages_after(
 
 #[tauri::command]
 pub async fn delete_message(state: State<'_, AppState>, id: String) -> Result<(), String> {
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
     delete_message_with_media_cleanup(&state.sea_db, &file_store, &id).await
 }
 
@@ -497,8 +497,8 @@ pub async fn update_message_content(
     id: String,
     content: String,
 ) -> Result<Message, String> {
-    let file_store = aqbot_core::file_store::FileStore::new();
-    let message = aqbot_core::inline_media::materialize_message_inline_images(
+    let file_store = rustudio_core::file_store::FileStore::new();
+    let message = rustudio_core::inline_media::materialize_message_inline_images(
         &state.sea_db,
         &file_store,
         &id,
@@ -514,7 +514,7 @@ pub async fn clear_conversation_messages(
     state: State<'_, AppState>,
     conversation_id: String,
 ) -> Result<u64, String> {
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
     let rows = clear_conversation_messages_with_media_cleanup(
         &state.sea_db,
         &file_store,
@@ -523,7 +523,7 @@ pub async fn clear_conversation_messages(
     .await?;
 
     // Also clear the agent session's SDK context so the agent doesn't retain old history
-    let _ = aqbot_core::repo::agent_session::clear_sdk_context_by_conversation_id(
+    let _ = rustudio_core::repo::agent_session::clear_sdk_context_by_conversation_id(
         &state.sea_db,
         &conversation_id,
     )
@@ -538,7 +538,7 @@ pub async fn clear_conversation_first_rounds(
     conversation_id: String,
     rounds: u64,
 ) -> Result<u64, String> {
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
     let rows = clear_conversation_first_rounds_with_media_cleanup(
         &state.sea_db,
         &file_store,
@@ -547,7 +547,7 @@ pub async fn clear_conversation_first_rounds(
     )
     .await?;
 
-    let _ = aqbot_core::repo::agent_session::clear_sdk_context_by_conversation_id(
+    let _ = rustudio_core::repo::agent_session::clear_sdk_context_by_conversation_id(
         &state.sea_db,
         &conversation_id,
     )
@@ -563,10 +563,10 @@ pub async fn export_conversation(
     format: String,
 ) -> Result<String, String> {
     let conversation =
-        aqbot_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
+        rustudio_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
             .await
             .map_err(|e| e.to_string())?;
-    let messages = aqbot_core::repo::message::list_messages(&state.sea_db, &conversation_id)
+    let messages = rustudio_core::repo::message::list_messages(&state.sea_db, &conversation_id)
         .await
         .map_err(|e| e.to_string())?;
     let messages = materialize_messages_for_ipc(&state.sea_db, messages).await?;
@@ -599,7 +599,7 @@ pub async fn get_conversation_stats(
     state: State<'_, AppState>,
     conversation_id: String,
 ) -> Result<ConversationStats, String> {
-    aqbot_core::repo::message::get_conversation_stats(&state.sea_db, &conversation_id)
+    rustudio_core::repo::message::get_conversation_stats(&state.sea_db, &conversation_id)
         .await
         .map_err(|e| e.to_string())
 }
@@ -607,16 +607,16 @@ pub async fn get_conversation_stats(
 #[cfg(test)]
 mod media_lifecycle_tests {
     use super::*;
-    use aqbot_core::repo::{conversation, drawing, message, stored_file};
+    use rustudio_core::repo::{conversation, drawing, message, stored_file};
     use sea_orm::{ActiveModelTrait, ActiveValue::Set};
 
     async fn create_file_reference(
         db: &DatabaseConnection,
-        file_store: &aqbot_core::file_store::FileStore,
+        file_store: &rustudio_core::file_store::FileStore,
         id: &str,
         bytes: &[u8],
         conversation_id: &str,
-    ) -> aqbot_core::repo::stored_file::StoredFile {
+    ) -> rustudio_core::repo::stored_file::StoredFile {
         let saved = file_store
             .save_file(bytes, "image.png", "image/png")
             .unwrap();
@@ -647,10 +647,10 @@ mod media_lifecycle_tests {
 
     #[tokio::test]
     async fn shared_message_reference_is_kept_until_last_message_is_deleted() {
-        let h = aqbot_core::db::create_test_pool().await.unwrap();
+        let h = rustudio_core::db::create_test_pool().await.unwrap();
         let db = &h.conn;
         let temp = tempfile::tempdir().unwrap();
-        let file_store = aqbot_core::file_store::FileStore::with_root(temp.path().to_path_buf());
+        let file_store = rustudio_core::file_store::FileStore::with_root(temp.path().to_path_buf());
         let conversation = conversation::create_conversation(db, "shared", "m", "p", None)
             .await
             .unwrap();
@@ -660,7 +660,7 @@ mod media_lifecycle_tests {
             db,
             &conversation.id,
             MessageRole::User,
-            "![image](aqbot-media://stored/shared-file)",
+            "![image](rustudio-media://stored/shared-file)",
             &[],
             None,
             0,
@@ -698,10 +698,10 @@ mod media_lifecycle_tests {
 
     #[tokio::test]
     async fn branch_row_and_drawing_reference_prevent_physical_media_deletion() {
-        let h = aqbot_core::db::create_test_pool().await.unwrap();
+        let h = rustudio_core::db::create_test_pool().await.unwrap();
         let db = &h.conn;
         let temp = tempfile::tempdir().unwrap();
-        let file_store = aqbot_core::file_store::FileStore::with_root(temp.path().to_path_buf());
+        let file_store = rustudio_core::file_store::FileStore::with_root(temp.path().to_path_buf());
         let source = conversation::create_conversation(db, "source", "m", "p", None)
             .await
             .unwrap();
@@ -726,7 +726,7 @@ mod media_lifecycle_tests {
             db,
             &source.id,
             MessageRole::User,
-            "![source](aqbot-media://stored/source-file)",
+            "![source](rustudio-media://stored/source-file)",
             &[],
             None,
             0,
@@ -737,7 +737,7 @@ mod media_lifecycle_tests {
             db,
             &branch.id,
             MessageRole::User,
-            "![branch](aqbot-media://stored/branch-file)",
+            "![branch](rustudio-media://stored/branch-file)",
             &[],
             None,
             0,
@@ -781,7 +781,7 @@ mod media_lifecycle_tests {
             .is_ok());
         assert!(file_store.resolve_path(&source_file.storage_path).exists());
 
-        aqbot_core::entity::drawing_generations::Entity::delete_by_id(generation.id)
+        rustudio_core::entity::drawing_generations::Entity::delete_by_id(generation.id)
             .exec(db)
             .await
             .unwrap();
@@ -798,10 +798,10 @@ mod media_lifecycle_tests {
 
     #[tokio::test]
     async fn clearing_first_round_only_collects_media_from_deleted_rows() {
-        let h = aqbot_core::db::create_test_pool().await.unwrap();
+        let h = rustudio_core::db::create_test_pool().await.unwrap();
         let db = &h.conn;
         let temp = tempfile::tempdir().unwrap();
-        let file_store = aqbot_core::file_store::FileStore::with_root(temp.path().to_path_buf());
+        let file_store = rustudio_core::file_store::FileStore::with_root(temp.path().to_path_buf());
         let conversation = conversation::create_conversation(db, "rounds", "m", "p", None)
             .await
             .unwrap();
@@ -813,7 +813,7 @@ mod media_lifecycle_tests {
             db,
             &conversation.id,
             MessageRole::User,
-            "aqbot-media://stored/first-file",
+            "rustudio-media://stored/first-file",
             &[],
             None,
             0,
@@ -824,7 +824,7 @@ mod media_lifecycle_tests {
             db,
             &conversation.id,
             MessageRole::User,
-            "aqbot-media://stored/second-file",
+            "rustudio-media://stored/second-file",
             &[],
             None,
             0,
@@ -832,12 +832,12 @@ mod media_lifecycle_tests {
         .await
         .unwrap();
         for (id, created_at) in [(&first.id, 1_i64), (&second.id, 2_i64)] {
-            let row = aqbot_core::entity::messages::Entity::find_by_id(id)
+            let row = rustudio_core::entity::messages::Entity::find_by_id(id)
                 .one(db)
                 .await
                 .unwrap()
                 .unwrap();
-            let mut active: aqbot_core::entity::messages::ActiveModel = row.into();
+            let mut active: rustudio_core::entity::messages::ActiveModel = row.into();
             active.created_at = Set(created_at);
             active.update(db).await.unwrap();
         }
@@ -864,10 +864,10 @@ mod media_lifecycle_tests {
 
     #[tokio::test]
     async fn deleting_message_group_reclaims_media_from_user_and_assistant_versions() {
-        let h = aqbot_core::db::create_test_pool().await.unwrap();
+        let h = rustudio_core::db::create_test_pool().await.unwrap();
         let db = &h.conn;
         let temp = tempfile::tempdir().unwrap();
-        let file_store = aqbot_core::file_store::FileStore::with_root(temp.path().to_path_buf());
+        let file_store = rustudio_core::file_store::FileStore::with_root(temp.path().to_path_buf());
         let conversation = conversation::create_conversation(db, "group", "m", "p", None)
             .await
             .unwrap();
@@ -885,7 +885,7 @@ mod media_lifecycle_tests {
             db,
             &conversation.id,
             MessageRole::User,
-            "aqbot-media://stored/group-user",
+            "rustudio-media://stored/group-user",
             &[],
             None,
             0,
@@ -896,7 +896,7 @@ mod media_lifecycle_tests {
             db,
             &conversation.id,
             MessageRole::Assistant,
-            "aqbot-media://stored/group-assistant",
+            "rustudio-media://stored/group-assistant",
             &[],
             Some(&user.id),
             0,
@@ -1054,7 +1054,7 @@ mod ipc_tests {
 
     #[tokio::test]
     async fn code_example_data_uri_is_redacted_instead_of_blocking_message_ipc() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let message = message_with_content("`![example](data:image/png;base64,iVBORw0KGgo=)`");
 
         let prepared = materialize_message_for_ipc(&db, message).await.unwrap();
@@ -1068,8 +1068,8 @@ mod ipc_tests {
 
     #[tokio::test]
     async fn one_failed_inline_media_message_does_not_block_the_ipc_batch() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "IPC diagnostics",
             "m1",
@@ -1079,7 +1079,7 @@ mod ipc_tests {
         .await
         .unwrap();
         let invalid_content = "![bad](data:image/png;base64,broken!)";
-        let invalid = aqbot_core::repo::message::create_message(
+        let invalid = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::Assistant,
@@ -1090,7 +1090,7 @@ mod ipc_tests {
         )
         .await
         .unwrap();
-        let valid = aqbot_core::repo::message::create_message(
+        let valid = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::User,
@@ -1113,13 +1113,13 @@ mod ipc_tests {
         );
         assert_eq!(prepared[1].content, "safe message");
         assert_eq!(
-            aqbot_core::repo::message::get_message(&db, &invalid.id)
+            rustudio_core::repo::message::get_message(&db, &invalid.id)
                 .await
                 .unwrap()
                 .content,
             invalid_content
         );
-        let diagnostics = aqbot_core::inline_media::list_inline_media_diagnostics(&db, None)
+        let diagnostics = rustudio_core::inline_media::list_inline_media_diagnostics(&db, None)
             .await
             .unwrap();
         assert_eq!(diagnostics.len(), 1);
@@ -1129,13 +1129,13 @@ mod ipc_tests {
 
     #[tokio::test]
     async fn matching_persisted_diagnostic_skips_repeated_ipc_materialization() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let conversation =
-            aqbot_core::repo::conversation::create_conversation(&db, "IPC retry", "m1", "p1", None)
+            rustudio_core::repo::conversation::create_conversation(&db, "IPC retry", "m1", "p1", None)
                 .await
                 .unwrap();
         let invalid_content = "![bad](data:image/png;base64,broken!)";
-        let invalid = aqbot_core::repo::message::create_message(
+        let invalid = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::Assistant,
@@ -1146,7 +1146,7 @@ mod ipc_tests {
         )
         .await
         .unwrap();
-        aqbot_core::inline_media::record_inline_media_failure(
+        rustudio_core::inline_media::record_inline_media_failure(
             &db,
             &invalid.id,
             invalid_content,
@@ -1158,7 +1158,7 @@ mod ipc_tests {
         let prepared = materialize_message_for_ipc(&db, invalid).await.unwrap();
 
         assert_eq!(prepared.content, INLINE_MEDIA_DIAGNOSTIC_PLACEHOLDER);
-        let diagnostics = aqbot_core::inline_media::list_inline_media_diagnostics(&db, None)
+        let diagnostics = rustudio_core::inline_media::list_inline_media_diagnostics(&db, None)
             .await
             .unwrap();
         assert_eq!(diagnostics[0].error, "persisted diagnostic");
@@ -1166,8 +1166,8 @@ mod ipc_tests {
 
     #[tokio::test]
     async fn unsafe_attachment_is_diagnosed_without_blocking_the_ipc_batch() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "IPC attachment",
             "m1",
@@ -1184,7 +1184,7 @@ mod ipc_tests {
             file_size: 1,
             data: Some("data:image/png;base64,SECRET".to_string()),
         };
-        let invalid = aqbot_core::repo::message::create_message(
+        let invalid = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::Assistant,
@@ -1195,7 +1195,7 @@ mod ipc_tests {
         )
         .await
         .unwrap();
-        let valid = aqbot_core::repo::message::create_message(
+        let valid = rustudio_core::repo::message::create_message(
             &db,
             &conversation.id,
             MessageRole::User,
@@ -1215,7 +1215,7 @@ mod ipc_tests {
         assert_eq!(prepared[0].content, INLINE_MEDIA_DIAGNOSTIC_PLACEHOLDER);
         assert!(prepared[0].attachments.is_empty());
         assert_eq!(prepared[1].content, "safe message");
-        let stored = aqbot_core::repo::message::get_message(&db, &invalid.id)
+        let stored = rustudio_core::repo::message::get_message(&db, &invalid.id)
             .await
             .unwrap();
         assert_eq!(stored.content, "legacy attachment");
@@ -1224,7 +1224,7 @@ mod ipc_tests {
             .as_deref()
             .unwrap()
             .contains("data:image/png"));
-        let diagnostics = aqbot_core::inline_media::list_inline_media_diagnostics(&db, None)
+        let diagnostics = rustudio_core::inline_media::list_inline_media_diagnostics(&db, None)
             .await
             .unwrap();
         assert_eq!(diagnostics[0].message_id, invalid.id);

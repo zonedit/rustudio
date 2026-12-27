@@ -30,7 +30,7 @@ impl MultiModelTurnAdapter for ConversationTurnAdapter {
     }
 
     async fn start_target(&self, request: StartTargetRequest) -> Result<StreamHandle, String> {
-        let stream_id = aqbot_core::utils::gen_id();
+        let stream_id = rustudio_core::utils::gen_id();
         start_target_stream(
             self.app.clone(),
             request.conversation_id,
@@ -68,8 +68,8 @@ impl MultiModelTurnAdapter for ConversationTurnAdapter {
 
     async fn mark_target_error(&self, request: MarkTargetErrorRequest) -> Result<String, String> {
         let state = self.state();
-        let assistant_message_id = aqbot_core::utils::gen_id();
-        let versions = aqbot_core::repo::message::list_message_versions(
+        let assistant_message_id = rustudio_core::utils::gen_id();
+        let versions = rustudio_core::repo::message::list_message_versions(
             &state.sea_db,
             &request.conversation_id,
             &request.user_message_id,
@@ -78,7 +78,7 @@ impl MultiModelTurnAdapter for ConversationTurnAdapter {
         .map_err(|e| e.to_string())?;
         let original_created_at = versions.first().map(|v| v.created_at);
         use sea_orm::ActiveValue::Set;
-        (aqbot_core::entity::messages::ActiveModel {
+        (rustudio_core::entity::messages::ActiveModel {
             id: Set(assistant_message_id.clone()),
             conversation_id: Set(request.conversation_id),
             role: Set("assistant".to_string()),
@@ -90,7 +90,7 @@ impl MultiModelTurnAdapter for ConversationTurnAdapter {
             completion_tokens: Set(None),
             attachments: Set("[]".to_string()),
             thinking: Set(None),
-            created_at: Set(original_created_at.unwrap_or_else(aqbot_core::utils::now_ts)),
+            created_at: Set(original_created_at.unwrap_or_else(rustudio_core::utils::now_ts)),
             branch_id: Set(None),
             parent_message_id: Set(Some(request.user_message_id)),
             version_index: Set(request.version_index),
@@ -169,7 +169,7 @@ pub async fn start_multi_model_run(
         history_mode,
     };
     let conversation =
-        aqbot_core::repo::conversation::get_conversation(&state.sea_db, &input.conversation_id)
+        rustudio_core::repo::conversation::get_conversation(&state.sea_db, &input.conversation_id)
             .await
             .map_err(|e| e.to_string())?;
     let targets = input
@@ -178,8 +178,8 @@ pub async fn start_multi_model_run(
     if targets.is_empty() {
         return Err("multi_model_targets must not be empty".to_string());
     }
-    aqbot_core::types::validate_multi_model_targets(&targets)?;
-    let settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    rustudio_core::types::validate_multi_model_targets(&targets)?;
+    let settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|e| e.to_string())?;
     let start_input = StartMultiModelInput {
@@ -200,7 +200,7 @@ pub async fn start_multi_model_run(
         interval_seconds: settings.multi_model_sequential_interval_seconds,
     };
     let adapter = ConversationTurnAdapter { app: app.clone() };
-    let run_id = aqbot_core::utils::gen_id();
+    let run_id = rustudio_core::utils::gen_id();
     let mut conversation_run_guard = state.conversation_runs.admit(
         &start_input.conversation_id,
         &run_id,

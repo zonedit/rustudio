@@ -1,9 +1,9 @@
-use aqbot_core::db::create_test_pool;
-use aqbot_core::repo::{
+use rustudio_core::db::create_test_pool;
+use rustudio_core::repo::{
     conversation, conversation_category, message, provider, settings, stored_file,
 };
-use aqbot_core::types::*;
-use aqbot_core::utils::gen_id;
+use rustudio_core::types::*;
+use rustudio_core::utils::gen_id;
 
 // ---------------------------------------------------------------------------
 // Settings

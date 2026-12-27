@@ -2,54 +2,54 @@
 
 ## インストール
 
-[ダウンロードページ](/ja/download) または [GitHub Releases](https://github.com/AQBot-Desktop/AQBot/releases) から最新のインストーラーをダウンロードしてください。
+Rustudio · Pre-release
 
 ### macOS
 
 | チップ | ファイル |
 |--------|---------|
-| Apple Silicon (M1 / M2 / M3 / M4) | `AQBot_x.x.x_aarch64.dmg` |
-| Intel | `AQBot_x.x.x_x64.dmg` |
+| Apple Silicon (M1 / M2 / M3 / M4) | `Rustudio_x.x.x_aarch64.dmg` |
+| Intel | `Rustudio_x.x.x_x64.dmg` |
 
-1. `.dmg` を開き、**AQBot** を**アプリケーション**フォルダにドラッグします。
-2. **アプリケーション** フォルダから AQBot を起動します。
+1. `.dmg` を開き、**Rustudio** を**アプリケーション**フォルダにドラッグします。
+2. **アプリケーション** フォルダから Rustudio を起動します。
 
 ::: tip 署名・公証済み
-macOS 版 AQBot は Apple Developer ID 証明書で署名され、Apple の公証を受けているため、Gatekeeper の設定を変更せずにそのまま開けます。
+macOS 版 Rustudio は Apple Developer ID 証明書で署名され、Apple の公証を受けているため、Gatekeeper の設定を変更せずにそのまま開けます。
 
-テキスト選択ツールバーを使うには、アプリ内の案内に従って **システム設定 → プライバシーとセキュリティ → アクセシビリティ** でも AQBot を有効にしてください。旧バージョンからのアップデート後にツールバーが動作しない場合は、一覧から古い AQBot を削除して、もう一度許可してください。
+テキスト選択ツールバーを使うには、アプリ内の案内に従って **システム設定 → プライバシーとセキュリティ → アクセシビリティ** でも Rustudio を有効にしてください。旧バージョンからのアップデート後にツールバーが動作しない場合は、一覧から古い Rustudio を削除して、もう一度許可してください。
 :::
 
 ### Windows
 
 | アーキテクチャ | ファイル |
 |--------------|---------|
-| x64（ほとんどの PC） | `AQBot_x.x.x_x64-setup.exe` |
-| ARM64 | `AQBot_x.x.x_arm64-setup.exe` |
+| x64（ほとんどの PC） | `Rustudio_x.x.x_x64-setup.exe` |
+| ARM64 | `Rustudio_x.x.x_arm64-setup.exe` |
 
-インストーラーを実行してウィザードに従います。スタートメニューまたはデスクトップショートカットから AQBot を起動します。
+インストーラーを実行してウィザードに従います。スタートメニューまたはデスクトップショートカットから Rustudio を起動します。
 
 ### Linux
 
 | 形式 | アーキテクチャ | ファイル |
 |------|--------------|---------|
-| Debian / Ubuntu | x64 | `AQBot_x.x.x_amd64.deb` |
-| Debian / Ubuntu | ARM64 | `AQBot_x.x.x_arm64.deb` |
-| Fedora / openSUSE | x64 | `AQBot_x.x.x_x86_64.rpm` |
-| Fedora / openSUSE | ARM64 | `AQBot_x.x.x_aarch64.rpm` |
-| 任意のディストリビューション | x64 | `AQBot_x.x.x_amd64.AppImage` |
-| 任意のディストリビューション | ARM64 | `AQBot_x.x.x_aarch64.AppImage` |
+| Debian / Ubuntu | x64 | `Rustudio_x.x.x_amd64.deb` |
+| Debian / Ubuntu | ARM64 | `Rustudio_x.x.x_arm64.deb` |
+| Fedora / openSUSE | x64 | `Rustudio_x.x.x_x86_64.rpm` |
+| Fedora / openSUSE | ARM64 | `Rustudio_x.x.x_aarch64.rpm` |
+| 任意のディストリビューション | x64 | `Rustudio_x.x.x_amd64.AppImage` |
+| 任意のディストリビューション | ARM64 | `Rustudio_x.x.x_aarch64.AppImage` |
 
 ```bash
 # Debian / Ubuntu
-sudo dpkg -i AQBot_x.x.x_amd64.deb
+sudo dpkg -i Rustudio_x.x.x_amd64.deb
 
 # Fedora / openSUSE
-sudo rpm -i AQBot_x.x.x_x86_64.rpm
+sudo rpm -i Rustudio_x.x.x_x86_64.rpm
 
 # AppImage（任意のディストリビューション）
-chmod +x AQBot_x.x.x_amd64.AppImage
-./AQBot_x.x.x_amd64.AppImage
+chmod +x Rustudio_x.x.x_amd64.AppImage
+./Rustudio_x.x.x_amd64.AppImage
 ```
 
 ---
@@ -58,7 +58,7 @@ chmod +x AQBot_x.x.x_amd64.AppImage
 
 ### 1. 設定を開く
 
-AQBot を起動し、サイドバー下部の**歯車アイコン**をクリックするか、<kbd>Cmd/Ctrl</kbd>+<kbd>,</kbd> を押します。
+Rustudio を起動し、サイドバー下部の**歯車アイコン**をクリックするか、<kbd>Cmd/Ctrl</kbd>+<kbd>,</kbd> を押します。
 
 ### 2. プロバイダーを追加する
 
@@ -88,7 +88,7 @@ AQBot を起動し、サイドバー下部の**歯車アイコン**をクリッ�
 1. サイドバーの**新規チャット**をクリックします（または <kbd>Cmd/Ctrl</kbd>+<kbd>N</kbd> を押します）。
 2. チャット上部のモデルセレクターからモデルを選択します。
 3. メッセージを入力して <kbd>Enter</kbd> を押します。
-4. AQBot はリアルタイムでレスポンスをストリーミングします。思考ブロックをサポートするモデル（Claude、DeepSeek R1 など）は、回答の上の折りたたみ可能なセクションに推論プロセスを表示します。
+4. Rustudio はリアルタイムでレスポンスをストリーミングします。思考ブロックをサポートするモデル（Claude、DeepSeek R1 など）は、回答の上の折りたたみ可能なセクションに推論プロセスを表示します。
 
 ---
 
@@ -127,7 +127,7 @@ AQBot を起動し、サイドバー下部の**歯車アイコン**をクリッ�
 | <kbd>Cmd/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> | API ゲートウェイを切り替え |
 
 ::: info
-グローバルショートカット（ウィンドウの表示/非表示）は、AQBot がバックグラウンドにある場合でもシステム全体で動作します。AQBot は他のアプリケーションのショートカットとの競合を検出し、設定で警告を表示します。
+グローバルショートカット（ウィンドウの表示/非表示）は、Rustudio がバックグラウンドにある場合でもシステム全体で動作します。Rustudio は他のアプリケーションのショートカットとの競合を検出し、設定で警告を表示します。
 :::
 
 ---
@@ -141,7 +141,7 @@ AQBot を起動し、サイドバー下部の**歯車アイコン**をクリッ�
 | **テーマ** | ダーク、ライト、またはシステム（自動） |
 | **言語** | 简体中文、繁體中文、English、日本語、한국어、Français、Deutsch、Español、Русский、हिन्दी、العربية |
 | **システムトレイ** | トレイに最小化、トレイに閉じる |
-| **自動起動** | コンピューター起動時に AQBot を起動 |
+| **自動起動** | コンピューター起動時に Rustudio を起動 |
 | **常に最前面** | ウィンドウを他のアプリの上に保持 |
 | **プロキシ** | ホストとポートを指定した HTTP または SOCKS5 プロキシ |
 
@@ -151,15 +151,15 @@ AQBot を起動し、サイドバー下部の**歯車アイコン**をクリッ�
 
 ### データディレクトリ
 
-AQBot は 2 つの場所にデータを保存します：
+Rustudio は 2 つの場所にデータを保存します：
 
 | パス | 内容 |
 |------|------|
-| `~/.aqbot/` | アプリケーション状態 — データベース、暗号化キー、ベクトル DB、SSL 証明書 |
-| `~/Documents/aqbot/` | ユーザーが見えるファイル — 画像、ドキュメント、バックアップ |
+| `~/.rustudio/` | アプリケーション状態 — データベース、暗号化キー、ベクトル DB、SSL 証明書 |
+| `~/Documents/rustudio/` | ユーザーが見えるファイル — 画像、ドキュメント、バックアップ |
 
 ::: tip
-Windows では、パスは `%USERPROFILE%\.aqbot\` と `%USERPROFILE%\Documents\aqbot\` になります。
+Windows では、パスは `%USERPROFILE%\.rustudio\` と `%USERPROFILE%\Documents\rustudio\` になります。
 :::
 
 ### 自動バックアップ
@@ -169,7 +169,7 @@ Windows では、パスは `%USERPROFILE%\.aqbot\` と `%USERPROFILE%\Documents\
 - **有効** — 自動バックアップのオン/オフを切り替え。
 - **間隔** — バックアップの頻度（時間単位）。
 - **最大数** — 最古のバックアップが削除される前に保持するバックアップ数。
-- **ストレージターゲット** — ローカルディレクトリ（デフォルト：`~/Documents/aqbot/backups/`）または WebDAV サーバー。
+- **ストレージターゲット** — ローカルディレクトリ（デフォルト：`~/Documents/rustudio/backups/`）または WebDAV サーバー。
 
 ### 手動バックアップと復元
 

@@ -19,7 +19,10 @@ vi.mock('@/lib/invoke', () => ({
   isTauri: () => true,
 }));
 
-vi.mock('react-i18next', () => ({
+vi.mock('@/lib/updateAvailability', () => ({ updatesConfigured: true }));
+
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({
     t: (key: string) => key,
   }),
@@ -101,7 +104,7 @@ describe('useUpdateChecker release notes', () => {
     expect(renderer.textContent).toBe(body);
     expect(renderer).toHaveAttribute('data-custom-id', 'chat');
     expect(renderer).toHaveAttribute('data-final', 'true');
-    expect(renderer.closest('.aqbot-chat-markdown')).toHaveStyle({
+    expect(renderer.closest('.rustudio-chat-markdown')).toHaveStyle({
       maxHeight: '300px',
       overflow: 'auto',
       marginTop: '8px',
@@ -118,6 +121,6 @@ describe('useUpdateChecker release notes', () => {
 
     expect(screen.getByText('settings.newVersion: 1.2.4')).toBeInTheDocument();
     expect(screen.queryByTestId('chat-markdown-renderer')).not.toBeInTheDocument();
-    expect(document.querySelector('.aqbot-chat-markdown')).toBeNull();
+    expect(document.querySelector('.rustudio-chat-markdown')).toBeNull();
   });
 });

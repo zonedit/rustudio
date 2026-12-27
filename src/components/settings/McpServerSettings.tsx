@@ -26,8 +26,8 @@ import { IconEditor } from '@/components/shared/IconEditor';
 import type { McpServer, CreateMcpServerInput, ToolDescriptor } from '@/types';
 
 const BUILTIN_DISPLAY_NAME_KEYS: Record<string, string> = {
-  '@aqbot/fetch': 'settings.mcpServers.builtinFetch',
-  '@aqbot/search-file': 'settings.mcpServers.builtinSearchFile',
+  '@rustudio/fetch': 'settings.mcpServers.builtinFetch',
+  '@rustudio/search-file': 'settings.mcpServers.builtinSearchFile',
 };
 
 function normalizeImportTransport(cfg: Record<string, unknown>): 'stdio' | 'http' | 'sse' | null {

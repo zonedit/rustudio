@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use aqbot_core::think_tags::ThinkTagFilter;
-use aqbot_core::types::*;
-use aqbot_core::utils::now_ts;
-use aqbot_providers::registry::ProviderRegistry;
-use aqbot_providers::{
+use rustudio_core::think_tags::ThinkTagFilter;
+use rustudio_core::types::*;
+use rustudio_core::utils::now_ts;
+use rustudio_providers::registry::ProviderRegistry;
+use rustudio_providers::{
     adapter_supports_kind, all_adapter_test_kinds, registry_key_for_type, ProviderRequestContext,
 };
 use futures::StreamExt;
@@ -229,7 +229,7 @@ async fn run_model_test(
     };
 
     let real_id =
-        match aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id).await {
+        match rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, &provider_id).await {
             Ok(id) => id,
             Err(error) => {
                 return fail(
@@ -270,7 +270,7 @@ async fn run_model_test(
         }
     }
 
-    let provider = match aqbot_core::repo::provider::get_provider(&state.sea_db, &real_id).await {
+    let provider = match rustudio_core::repo::provider::get_provider(&state.sea_db, &real_id).await {
         Ok(provider) => provider,
         Err(error) => {
             return fail(
@@ -319,7 +319,7 @@ async fn run_model_test(
         }
     };
 
-    let key_row = match aqbot_core::repo::provider::get_active_key(&state.sea_db, &real_id).await {
+    let key_row = match rustudio_core::repo::provider::get_active_key(&state.sea_db, &real_id).await {
         Ok(key) => key,
         Err(error) => {
             return fail(
@@ -333,7 +333,7 @@ async fn run_model_test(
             );
         }
     };
-    let decrypted = match aqbot_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
+    let decrypted = match rustudio_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
     {
         Ok(key) => key,
         Err(error) => {
@@ -348,7 +348,7 @@ async fn run_model_test(
             );
         }
     };
-    let global_settings = match aqbot_core::repo::settings::get_settings(&state.sea_db).await {
+    let global_settings = match rustudio_core::repo::settings::get_settings(&state.sea_db).await {
         Ok(settings) => settings,
         Err(error) => {
             return fail(
@@ -382,12 +382,12 @@ async fn run_model_test(
         }
     };
     let resolved_proxy =
-        aqbot_core::types::ProviderProxyConfig::resolve(&provider.proxy_config, &global_settings);
+        rustudio_core::types::ProviderProxyConfig::resolve(&provider.proxy_config, &global_settings);
     let ctx = ProviderRequestContext {
         api_key: decrypted.clone(),
         key_id: key_row.id.clone(),
         provider_id: provider.id.clone(),
-        base_url: Some(aqbot_providers::resolve_base_url_for_type(
+        base_url: Some(rustudio_providers::resolve_base_url_for_type(
             &provider.api_host,
             &provider.provider_type,
         )),
@@ -413,7 +413,7 @@ async fn run_model_test(
     // Bedrock's SDK retries by default; probes measure exactly one attempt.
     adapters.register(
         "bedrock",
-        Box::new(aqbot_providers::bedrock::BedrockAdapter::without_retries()),
+        Box::new(rustudio_providers::bedrock::BedrockAdapter::without_retries()),
     );
     let Some(adapter) = adapters.get(registry_key) else {
         return fail(
@@ -509,7 +509,7 @@ fn redact_error(detail: &str, secret: &str) -> String {
 
 #[allow(clippy::too_many_arguments)]
 async fn probe_kind(
-    adapter: &dyn aqbot_providers::ProviderAdapter,
+    adapter: &dyn rustudio_providers::ProviderAdapter,
     ctx: &ProviderRequestContext,
     model: &Model,
     kind: ModelTestKind,
@@ -546,7 +546,7 @@ async fn probe_kind(
 
 #[allow(clippy::too_many_arguments)]
 async fn probe_chat(
-    adapter: &dyn aqbot_providers::ProviderAdapter,
+    adapter: &dyn rustudio_providers::ProviderAdapter,
     ctx: &ProviderRequestContext,
     model: &Model,
     prompt: &str,
@@ -817,7 +817,7 @@ async fn probe_chat(
 }
 
 async fn probe_embedding(
-    adapter: &dyn aqbot_providers::ProviderAdapter,
+    adapter: &dyn rustudio_providers::ProviderAdapter,
     ctx: &ProviderRequestContext,
     model: &Model,
     cancel_rx: &mut watch::Receiver<bool>,
@@ -886,7 +886,7 @@ async fn probe_embedding(
 }
 
 async fn probe_rerank(
-    adapter: &dyn aqbot_providers::ProviderAdapter,
+    adapter: &dyn rustudio_providers::ProviderAdapter,
     ctx: &ProviderRequestContext,
     model: &Model,
     cancel_rx: &mut watch::Receiver<bool>,
@@ -1027,7 +1027,7 @@ mod tests {
     }
 
     impl futures::Stream for ProbeStream {
-        type Item = aqbot_core::error::Result<ChatStreamChunk>;
+        type Item = rustudio_core::error::Result<ChatStreamChunk>;
 
         fn poll_next(mut self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
             match self.chunks.pop_front() {
@@ -1045,12 +1045,12 @@ mod tests {
     }
 
     #[async_trait::async_trait]
-    impl aqbot_providers::ProviderAdapter for ProbeAdapter {
+    impl rustudio_providers::ProviderAdapter for ProbeAdapter {
         async fn chat(
             &self,
             _ctx: &ProviderRequestContext,
             _request: ChatRequest,
-        ) -> aqbot_core::error::Result<ChatResponse> {
+        ) -> rustudio_core::error::Result<ChatResponse> {
             panic!("a model probe must use streaming chat")
         }
 
@@ -1058,7 +1058,7 @@ mod tests {
             &self,
             _ctx: &ProviderRequestContext,
             request: ChatRequest,
-        ) -> Pin<Box<dyn futures::Stream<Item = aqbot_core::error::Result<ChatStreamChunk>> + Send>>
+        ) -> Pin<Box<dyn futures::Stream<Item = rustudio_core::error::Result<ChatStreamChunk>> + Send>>
         {
             assert!(request.stream);
             assert!(request.tools.is_none());
@@ -1073,14 +1073,14 @@ mod tests {
         async fn list_models(
             &self,
             _ctx: &ProviderRequestContext,
-        ) -> aqbot_core::error::Result<Vec<Model>> {
+        ) -> rustudio_core::error::Result<Vec<Model>> {
             panic!("unused")
         }
         async fn embed(
             &self,
             _ctx: &ProviderRequestContext,
             _request: EmbedRequest,
-        ) -> aqbot_core::error::Result<EmbedResponse> {
+        ) -> rustudio_core::error::Result<EmbedResponse> {
             panic!("unused")
         }
     }

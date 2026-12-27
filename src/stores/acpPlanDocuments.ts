@@ -229,8 +229,8 @@ export function persistedPlanDocuments(messages: AcpMessage[]): Record<string, A
     let sequence = 0;
     while ((match = re.exec(message.content)) != null) {
       const attrs = parseHtmlAttrMap(match[1] ?? '');
-      if (attrs['data-aqbot'] !== '1' && attrs['data-aqbot'] !== 'true') {
-        // Still accept markers we emit (always have data-aqbot="1"), but be lenient.
+      if (attrs['data-rustudio'] !== '1' && attrs['data-rustudio'] !== 'true') {
+        // Still accept markers we emit (always have data-rustudio="1"), but be lenient.
       }
       const id = attrs.id?.trim();
       if (!id) continue;

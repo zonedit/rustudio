@@ -6,7 +6,7 @@ use std::ptr;
 
 use libsqlite3_sys as sqlite;
 
-use super::{state_db_path, AQBotError, Result, SessionScan, SqliteUpdateResult};
+use super::{state_db_path, RustudioError, Result, SessionScan, SqliteUpdateResult};
 
 pub(super) fn assert_sqlite_writable(codex_home: &Path) -> Result<()> {
     let db_path = state_db_path(codex_home);
@@ -77,7 +77,7 @@ pub(super) struct SqliteDb {
 impl SqliteDb {
     pub(super) fn open(path: &Path) -> Result<Self> {
         let path = CString::new(path.to_string_lossy().as_bytes())
-            .map_err(|_| AQBotError::Gateway("Invalid state_5.sqlite path".into()))?;
+            .map_err(|_| RustudioError::Gateway("Invalid state_5.sqlite path".into()))?;
         let mut conn = ptr::null_mut();
         let flags = sqlite::SQLITE_OPEN_READWRITE | sqlite::SQLITE_OPEN_URI;
         let rc = unsafe { sqlite::sqlite3_open_v2(path.as_ptr(), &mut conn, flags, ptr::null()) };
@@ -92,7 +92,7 @@ impl SqliteDb {
     }
 
     pub(super) fn exec(&self, sql: &str) -> Result<()> {
-        let sql = CString::new(sql).map_err(|_| AQBotError::Gateway("Invalid SQL".into()))?;
+        let sql = CString::new(sql).map_err(|_| RustudioError::Gateway("Invalid SQL".into()))?;
         let mut error: *mut c_char = ptr::null_mut();
         let rc = unsafe {
             sqlite::sqlite3_exec(self.conn, sql.as_ptr(), None, ptr::null_mut(), &mut error)
@@ -100,7 +100,7 @@ impl SqliteDb {
         if rc == sqlite::SQLITE_OK {
             return Ok(());
         }
-        Err(AQBotError::Gateway(format!(
+        Err(RustudioError::Gateway(format!(
             "state_5.sqlite: {}",
             sqlite_exec_error(self.conn, error)
         )))
@@ -128,7 +128,7 @@ impl SqliteDb {
     }
 
     pub(super) fn prepare(&self, sql: &str) -> Result<SqliteStatement<'_>> {
-        let sql = CString::new(sql).map_err(|_| AQBotError::Gateway("Invalid SQL".into()))?;
+        let sql = CString::new(sql).map_err(|_| RustudioError::Gateway("Invalid SQL".into()))?;
         let mut stmt = ptr::null_mut();
         let rc = unsafe {
             sqlite::sqlite3_prepare_v2(self.conn, sql.as_ptr(), -1, &mut stmt, ptr::null_mut())
@@ -157,7 +157,7 @@ pub(super) struct SqliteStatement<'a> {
 impl SqliteStatement<'_> {
     pub(super) fn bind_text(&mut self, index: c_int, value: &str) -> Result<()> {
         let value = CString::new(value)
-            .map_err(|_| AQBotError::Gateway("Invalid SQLite bind value".into()))?;
+            .map_err(|_| RustudioError::Gateway("Invalid SQLite bind value".into()))?;
         let rc = unsafe {
             sqlite::sqlite3_bind_text(
                 self.stmt,
@@ -218,20 +218,20 @@ fn quote_sql_identifier(value: &str) -> String {
     format!("\"{}\"", value.replace('"', "\"\""))
 }
 
-fn sqlite_error(conn: *mut sqlite::sqlite3, action: &str) -> AQBotError {
+fn sqlite_error(conn: *mut sqlite::sqlite3, action: &str) -> RustudioError {
     let message = if conn.is_null() {
         "unknown SQLite error".into()
     } else {
         let ptr = unsafe { sqlite::sqlite3_errmsg(conn) };
         unsafe { CStr::from_ptr(ptr).to_string_lossy().to_string() }
     };
-    AQBotError::Gateway(format!("Failed to {}: {}", action, message))
+    RustudioError::Gateway(format!("Failed to {}: {}", action, message))
 }
 
 fn sqlite_exec_error(conn: *mut sqlite::sqlite3, error: *mut c_char) -> String {
     if error.is_null() {
         return match sqlite_error(conn, "execute") {
-            AQBotError::Gateway(message) => message,
+            RustudioError::Gateway(message) => message,
             other => other.to_string(),
         };
     }

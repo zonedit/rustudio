@@ -6,7 +6,7 @@
 //! prompt sent to the model lists the workspace-relative paths, so the agent
 //! can inspect, extract (e.g. `unzip`), or read the files with its own tools.
 
-use aqbot_core::types::{AppSettings, Attachment};
+use rustudio_core::types::{AppSettings, Attachment};
 use std::fs::File;
 use std::io::{BufReader, Read};
 use std::path::{Path, PathBuf};
@@ -26,12 +26,12 @@ struct AgentAttachmentLocation {
 /// Build the prompt handed to the agent SDK: the user's text, optionally
 /// followed by parsed document text, followed by the list of attached files.
 pub(crate) fn build_agent_prompt_with_attachments(
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     prompt: &str,
     attachments: &[Attachment],
     settings: &AppSettings,
     workspace: Option<&Path>,
-) -> aqbot_core::error::Result<String> {
+) -> rustudio_core::error::Result<String> {
     let prompt_with_documents = super::conversations::append_document_attachment_context(
         file_store,
         prompt,
@@ -47,7 +47,7 @@ pub(crate) fn build_agent_prompt_with_attachments(
 }
 
 fn stage_attachments_for_agent(
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     attachments: &[Attachment],
     workspace: Option<&Path>,
 ) -> Vec<AgentAttachmentLocation> {
@@ -93,7 +93,7 @@ fn stage_attachments_for_agent(
             .unwrap_or(attachment.file_size);
         locations.push(AgentAttachmentLocation {
             display_path,
-            mime_type: aqbot_core::storage_paths::normalize_attachment_mime_type(
+            mime_type: rustudio_core::storage_paths::normalize_attachment_mime_type(
                 &attachment.file_name,
                 &attachment.file_type,
             ),
@@ -156,7 +156,7 @@ fn temp_sibling(target: &Path) -> PathBuf {
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default();
-    target.with_file_name(format!(".{name}.{}.partial", aqbot_core::utils::gen_id()))
+    target.with_file_name(format!(".{name}.{}.partial", rustudio_core::utils::gen_id()))
 }
 
 fn files_have_same_content(left: &Path, right: &Path) -> std::io::Result<bool> {
@@ -271,16 +271,16 @@ mod tests {
     impl TempDirs {
         fn new() -> Self {
             let root = std::env::temp_dir().join(format!(
-                "aqbot-agent-attachments-test-{}",
-                aqbot_core::utils::gen_id()
+                "rustudio-agent-attachments-test-{}",
+                rustudio_core::utils::gen_id()
             ));
             fs::create_dir_all(root.join("documents")).unwrap();
             fs::create_dir_all(root.join("workspace")).unwrap();
             Self { root }
         }
 
-        fn file_store(&self) -> aqbot_core::file_store::FileStore {
-            aqbot_core::file_store::FileStore::with_root(self.root.join("documents"))
+        fn file_store(&self) -> rustudio_core::file_store::FileStore {
+            rustudio_core::file_store::FileStore::with_root(self.root.join("documents"))
         }
 
         fn workspace(&self) -> PathBuf {
@@ -295,14 +295,14 @@ mod tests {
     }
 
     fn save_attachment(
-        file_store: &aqbot_core::file_store::FileStore,
+        file_store: &rustudio_core::file_store::FileStore,
         bytes: &[u8],
         file_name: &str,
         file_type: &str,
     ) -> Attachment {
         let saved = file_store.save_file(bytes, file_name, file_type).unwrap();
         Attachment {
-            id: aqbot_core::utils::gen_id(),
+            id: rustudio_core::utils::gen_id(),
             file_type: file_type.into(),
             file_name: file_name.into(),
             file_path: saved.storage_path,

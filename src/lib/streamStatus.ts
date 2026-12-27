@@ -20,7 +20,7 @@ export interface StreamingStatusPresentation {
 
 export const STREAM_WAITING_PROVIDER_THRESHOLD_MS = 10_000;
 export const STREAM_WAITING_NEXT_CHUNK_THRESHOLD_MS = 15_000;
-export const STREAM_ERROR_CONTENT_MARKER = '<!-- aqbot-stream-error -->';
+export const STREAM_ERROR_CONTENT_MARKER = '<!-- rustudio-stream-error -->';
 
 export function getStreamingStatusPresentation(input: {
   isStreaming: boolean;

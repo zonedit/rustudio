@@ -15,9 +15,9 @@ function isDirectImageSource(value: string): boolean {
   const prefix = value.slice(0, 64).toLowerCase();
   return (
     prefix.startsWith('data:image/')
-    || prefix.startsWith('aqbot-media://stored/')
-    || prefix.startsWith('http://aqbot-media.localhost/stored/')
-    || prefix.startsWith('https://aqbot-media.localhost/stored/')
+    || prefix.startsWith('rustudio-media://stored/')
+    || prefix.startsWith('http://rustudio-media.localhost/stored/')
+    || prefix.startsWith('https://rustudio-media.localhost/stored/')
     || prefix.startsWith('http://')
     || prefix.startsWith('https://')
   );

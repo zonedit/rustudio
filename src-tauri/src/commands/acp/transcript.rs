@@ -109,7 +109,7 @@ fn record_interaction_outcome(
             tool.output = option_label
                 .filter(|label| !label.is_empty())
                 .map(str::to_owned)
-                .or_else(|| option_id.map(|id| format!("aqbot:questionnaire:{id}")));
+                .or_else(|| option_id.map(|id| format!("rustudio:questionnaire:{id}")));
         }
         return;
     }
@@ -267,7 +267,7 @@ mod tool_transcript_tests {
 
         assert_eq!(
             tools["tool-1"].output.as_deref(),
-            Some("aqbot:questionnaire:skip_interview")
+            Some("rustudio:questionnaire:skip_interview")
         );
     }
 
@@ -363,7 +363,7 @@ mod tool_transcript_tests {
             "pending",
         );
         assert!(marker.contains(
-            "<acp-plan data-aqbot=\"1\" id=\"plan-1\" message=\"assistant-1\" status=\"pending\" title=\"Plan review\">"
+            "<acp-plan data-rustudio=\"1\" id=\"plan-1\" message=\"assistant-1\" status=\"pending\" title=\"Plan review\">"
         ));
         assert!(marker.contains("## Plan"));
         assert!(marker.contains("1. Inspect"));
@@ -585,7 +585,7 @@ fn build_acp_plan_marker(
         content
     };
     format!(
-        "\n\n<acp-plan data-aqbot=\"1\" id=\"{}\" message=\"{}\" status=\"{}\" title=\"{}\">{}</acp-plan>\n\n",
+        "\n\n<acp-plan data-rustudio=\"1\" id=\"{}\" message=\"{}\" status=\"{}\" title=\"{}\">{}</acp-plan>\n\n",
         xml_attr_escape(request_id),
         xml_attr_escape(message_id),
         xml_attr_escape(status),
@@ -660,7 +660,7 @@ fn build_acp_tool_call_marker(
     summary = summary.replace('\n', " ").replace('\r', " ");
 
     format!(
-        "\n\n<tool-call data-aqbot=\"1\" id=\"{}\" message=\"{}\" name=\"{}\">{}</tool-call>\n\n",
+        "\n\n<tool-call data-rustudio=\"1\" id=\"{}\" message=\"{}\" name=\"{}\">{}</tool-call>\n\n",
         xml_attr_escape(tool_call_id),
         xml_attr_escape(message_id),
         xml_attr_escape(name),

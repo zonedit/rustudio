@@ -5,7 +5,7 @@ use std::ptr;
 
 use libsqlite3_sys as sqlite;
 
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 
 pub(super) fn read_documents_root_override(path: &Path) -> Result<Option<String>> {
     let database = SqliteDatabase::open(path, OpenMode::ReadOnly)?;
@@ -24,7 +24,7 @@ pub(super) fn finalize_restored_database(
     let database = SqliteDatabase::open(path, OpenMode::ReadWrite)?;
     let has_settings = database.table_exists("settings")?;
     if documents_root_override.is_some() && !has_settings {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Restored database cannot persist its documents root because settings is missing"
                 .to_string(),
         ));
@@ -44,7 +44,7 @@ pub(super) fn finalize_restored_database(
             let rollback = database.exec("ROLLBACK");
             return match rollback {
                 Ok(()) => Err(primary),
-                Err(rollback) => Err(AQBotError::Gateway(format!(
+                Err(rollback) => Err(RustudioError::Gateway(format!(
                     "Failed to update restored documents root: {primary}; SQLite rollback failed: {rollback}"
                 ))),
             };
@@ -106,13 +106,13 @@ struct SqliteDatabase {
 impl SqliteDatabase {
     fn open(path: &Path, mode: OpenMode) -> Result<Self> {
         let path = path.to_str().ok_or_else(|| {
-            AQBotError::Validation(format!(
+            RustudioError::Validation(format!(
                 "Pending restore database path is not valid UTF-8: {}",
                 path.display()
             ))
         })?;
         let path = CString::new(path).map_err(|_| {
-            AQBotError::Validation("Pending restore database path contains NUL".to_string())
+            RustudioError::Validation("Pending restore database path contains NUL".to_string())
         })?;
         let flags = match mode {
             OpenMode::ReadOnly => sqlite::SQLITE_OPEN_READONLY,
@@ -160,18 +160,18 @@ impl SqliteDatabase {
     fn quick_check(&self) -> Result<()> {
         let mut statement = self.prepare("PRAGMA quick_check(1)")?;
         if !statement.step_row()? {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Restored database quick_check returned no result".to_string(),
             ));
         }
         let result = statement.column_text(0)?.unwrap_or_default();
         if result != "ok" {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Restored database quick_check failed: {result}"
             )));
         }
         if statement.step_row()? {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Restored database quick_check returned unexpected extra rows".to_string(),
             ));
         }
@@ -180,7 +180,7 @@ impl SqliteDatabase {
 
     fn exec(&self, sql: &str) -> Result<()> {
         let sql = CString::new(sql)
-            .map_err(|_| AQBotError::Validation("Pending restore SQL contains NUL".to_string()))?;
+            .map_err(|_| RustudioError::Validation("Pending restore SQL contains NUL".to_string()))?;
         let mut error: *mut c_char = ptr::null_mut();
         let rc = unsafe {
             sqlite::sqlite3_exec(self.raw, sql.as_ptr(), None, ptr::null_mut(), &mut error)
@@ -197,14 +197,14 @@ impl SqliteDatabase {
             unsafe { sqlite::sqlite3_free(error.cast()) };
             message
         };
-        Err(AQBotError::Gateway(format!(
+        Err(RustudioError::Gateway(format!(
             "Pending restore SQLite command failed: {message}"
         )))
     }
 
     fn prepare(&self, sql: &str) -> Result<SqliteStatement<'_>> {
         let sql = CString::new(sql)
-            .map_err(|_| AQBotError::Validation("Pending restore SQL contains NUL".to_string()))?;
+            .map_err(|_| RustudioError::Validation("Pending restore SQL contains NUL".to_string()))?;
         let mut raw = ptr::null_mut();
         let rc = unsafe {
             sqlite::sqlite3_prepare_v2(self.raw, sql.as_ptr(), -1, &mut raw, ptr::null_mut())
@@ -236,7 +236,7 @@ struct SqliteStatement<'a> {
 impl SqliteStatement<'_> {
     fn bind_text(&mut self, index: c_int, value: &str) -> Result<()> {
         let value = CString::new(value).map_err(|_| {
-            AQBotError::Validation("Pending restore SQLite value contains NUL".to_string())
+            RustudioError::Validation("Pending restore SQLite value contains NUL".to_string())
         })?;
         let rc = unsafe {
             sqlite::sqlite3_bind_text(
@@ -288,7 +288,7 @@ impl SqliteStatement<'_> {
         String::from_utf8(bytes.to_vec())
             .map(Some)
             .map_err(|error| {
-                AQBotError::Validation(format!(
+                RustudioError::Validation(format!(
                     "Pending restore SQLite text is not valid UTF-8: {error}"
                 ))
             })
@@ -303,8 +303,8 @@ impl Drop for SqliteStatement<'_> {
     }
 }
 
-fn sqlite_error(raw: *mut sqlite::sqlite3, context: &str) -> AQBotError {
-    AQBotError::Gateway(format!("{context}: {}", sqlite_message(raw)))
+fn sqlite_error(raw: *mut sqlite::sqlite3, context: &str) -> RustudioError {
+    RustudioError::Gateway(format!("{context}: {}", sqlite_message(raw)))
 }
 
 fn sqlite_message(raw: *mut sqlite::sqlite3) -> String {

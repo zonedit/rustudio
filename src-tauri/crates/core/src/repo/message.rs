@@ -3,7 +3,7 @@ use sea_orm::*;
 use std::collections::{HashMap, HashSet};
 
 use crate::entity::{conversation_summaries, conversations, messages};
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::types::{
     Attachment, ConversationStats, Message, MessagePage, MessageRole, MessageSummary,
     MessageWindow, MultiModelContinuationMode,
@@ -30,16 +30,16 @@ fn role_str(role: &MessageRole) -> &'static str {
 
 fn parse_attachment_list(raw: &str) -> Result<Vec<Attachment>> {
     serde_json::from_str(raw)
-        .map_err(|e| AQBotError::Validation(format!("Invalid message attachments JSON: {e}")))
+        .map_err(|e| RustudioError::Validation(format!("Invalid message attachments JSON: {e}")))
 }
 
 fn stringify_attachment_list(attachments: &[Attachment]) -> Result<String> {
     serde_json::to_string(attachments).map_err(|e| {
-        AQBotError::Validation(format!("Failed to serialize message attachments: {e}"))
+        RustudioError::Validation(format!("Failed to serialize message attachments: {e}"))
     })
 }
 
-const STALE_PARTIAL_ASSISTANT_ERROR: &str = "AQBot was closed while this response was running. This stale response has been marked as failed.";
+const STALE_PARTIAL_ASSISTANT_ERROR: &str = "Rustudio was closed while this response was running. This stale response has been marked as failed.";
 const COMPRESSION_MARKER: &str = "<!-- context-compressed -->";
 
 // Message timestamps are second-precision and IDs are random UUIDs. SQLite's
@@ -63,7 +63,7 @@ async fn get_message_order_cursor(
     ))
     .one(db)
     .await?
-    .ok_or_else(|| AQBotError::NotFound(format!("Message {message_id}")))
+    .ok_or_else(|| RustudioError::NotFound(format!("Message {message_id}")))
 }
 
 pub(crate) fn message_from_entity(m: messages::Model) -> Result<Message> {
@@ -97,7 +97,7 @@ pub async fn get_message(db: &DatabaseConnection, id: &str) -> Result<Message> {
     let row = messages::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Message {id}")))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Message {id}")))?;
     message_from_entity(row)
 }
 
@@ -373,7 +373,7 @@ pub async fn mark_stale_partial_assistant_messages_failed(db: &DatabaseConnectio
             row.content
         } else {
             format!(
-                "{}\n\n<!-- aqbot-stream-error -->\n{}",
+                "{}\n\n<!-- rustudio-stream-error -->\n{}",
                 row.content, STALE_PARTIAL_ASSISTANT_ERROR
             )
         });
@@ -456,7 +456,7 @@ pub async fn list_messages_window(
 
     let anchor = get_message_order_cursor(db, anchor_message_id).await?;
     if anchor.conversation_id != conversation_id || anchor.is_active != 1 {
-        return Err(AQBotError::NotFound(format!(
+        return Err(RustudioError::NotFound(format!(
             "Message {}",
             anchor_message_id
         )));
@@ -541,7 +541,7 @@ pub async fn list_messages_after(
 
     let cursor = get_message_order_cursor(db, after_message_id).await?;
     if cursor.conversation_id != conversation_id || cursor.is_active != 1 {
-        return Err(AQBotError::NotFound(format!(
+        return Err(RustudioError::NotFound(format!(
             "Message {}",
             after_message_id
         )));
@@ -671,7 +671,7 @@ pub async fn create_message(
     let row = messages::Entity::find_by_id(&id)
         .one(&txn)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Message {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Message {}", id)))?;
     let message = message_from_entity(row)?;
     txn.commit().await?;
     Ok(message)
@@ -685,7 +685,7 @@ pub async fn update_message_content(
     let row = messages::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Message {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Message {}", id)))?;
 
     let mut am: messages::ActiveModel = row.into();
     am.content = Set(content.to_string());
@@ -694,7 +694,7 @@ pub async fn update_message_content(
     let row = messages::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Message {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Message {}", id)))?;
     message_from_entity(row)
 }
 
@@ -706,7 +706,7 @@ pub async fn update_message_status(
     let row = messages::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Message {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Message {}", id)))?;
 
     let mut am: messages::ActiveModel = row.into();
     am.status = Set(status.to_string());
@@ -726,7 +726,7 @@ pub async fn update_message_usage(
     let row = messages::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Message {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Message {}", id)))?;
 
     let mut am: messages::ActiveModel = row.into();
     if let Some(pt) = prompt_tokens {
@@ -789,7 +789,7 @@ pub async fn delete_message(db: &DatabaseConnection, id: &str) -> Result<()> {
     let target = messages::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Message {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Message {}", id)))?;
 
     let txn = db.begin().await?;
 
@@ -818,7 +818,7 @@ pub async fn delete_message(db: &DatabaseConnection, id: &str) -> Result<()> {
     txn.commit().await?;
 
     if result.rows_affected == 0 {
-        return Err(AQBotError::NotFound(format!("Message {}", id)));
+        return Err(RustudioError::NotFound(format!("Message {}", id)));
     }
     Ok(())
 }
@@ -1162,7 +1162,7 @@ pub async fn set_active_version(
     let row = messages::Entity::find_by_id(target_message_id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Message {}", target_message_id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Message {}", target_message_id)))?;
     let mut am: messages::ActiveModel = row.into();
     am.is_active = Set(1);
     am.update(db).await?;
@@ -2608,7 +2608,7 @@ mod tests {
         assert_eq!(active.status, "error");
         assert!(active
             .content
-            .contains("AQBot was closed while this response was running"));
+            .contains("Rustudio was closed while this response was running"));
 
         let still_complete = messages::Entity::find_by_id(&complete.id)
             .one(db)

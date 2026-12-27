@@ -1,5 +1,5 @@
 use crate::AppState;
-use aqbot_core::repo::chatgpt_import::{
+use rustudio_core::repo::chatgpt_import::{
     ChatGptImportResult, ChatGptImportSummary, ChatGptImportWarning,
 };
 use std::path::PathBuf;
@@ -10,7 +10,7 @@ pub async fn scan_chatgpt_import(
     state: State<'_, AppState>,
     path: String,
 ) -> Result<ChatGptImportSummary, String> {
-    aqbot_core::repo::chatgpt_import::scan_chatgpt_import_from_path(
+    rustudio_core::repo::chatgpt_import::scan_chatgpt_import_from_path(
         &state.sea_db,
         &PathBuf::from(path),
     )
@@ -24,7 +24,7 @@ pub async fn import_chatgpt_export(
     path: String,
 ) -> Result<ChatGptImportResult, String> {
     let before = super::import_media::pending_snapshot(&state.sea_db).await?;
-    let mut result = aqbot_core::repo::chatgpt_import::import_chatgpt_export_from_path(
+    let mut result = rustudio_core::repo::chatgpt_import::import_chatgpt_export_from_path(
         &state.sea_db,
         &PathBuf::from(path),
     )

@@ -402,7 +402,7 @@ export function DrawingComposer({
           </div>
         )}
         <textarea
-          className="aqbot-input-textarea"
+          className="rustudio-input-textarea"
           value={prompt}
           onChange={(event) => onPromptChange(event.target.value)}
           onPaste={handlePaste}

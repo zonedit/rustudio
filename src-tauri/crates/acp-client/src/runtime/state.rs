@@ -81,7 +81,7 @@ struct LaunchOptionCatalog {
 
 static LAUNCH_OPTION_CACHE: OnceLock<Mutex<HashMap<String, LaunchOptionCatalog>>> = OnceLock::new();
 
-const GROK_PERMISSION_CONFIG_ID: &str = "aqbot_grok_permission";
+const GROK_PERMISSION_CONFIG_ID: &str = "rustudio_grok_permission";
 const PROMPT_IDLE: u8 = 0;
 const PROMPT_QUEUED: u8 = 1;
 const PROMPT_RUNNING: u8 = 2;
@@ -92,7 +92,7 @@ const PROCESS_SHUTDOWN_GRACE: Duration = Duration::from_secs(1);
 // protocol dispatcher removes it before Grok's `ext_notification` handler sees
 // `x.ai/yolo_mode_changed`.
 const GROK_PERMISSION_SET_METHOD: &str = "_x.ai/yolo_mode_changed";
-const PERSISTED_CONFIG_MODE_PREFIX: &str = "aqbot-config-mode:";
+const PERSISTED_CONFIG_MODE_PREFIX: &str = "rustudio-config-mode:";
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

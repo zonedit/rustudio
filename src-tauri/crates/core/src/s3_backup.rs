@@ -12,7 +12,7 @@ use std::fmt::Debug;
 use std::path::Path;
 use std::time::Duration;
 
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::webdav::parse_hostname_from_filename;
 
 const S3_CONNECT_TIMEOUT_SECS: u64 = 10;
@@ -68,7 +68,7 @@ impl S3BackupClient {
                 config.secret_access_key.trim(),
                 session_token,
                 None,
-                "aqbot-s3",
+                "rustudio-s3",
             );
             loader = loader.credentials_provider(SharedCredentialsProvider::new(credentials));
         }
@@ -95,7 +95,7 @@ impl S3BackupClient {
             .bucket(bucket_name(&self.config))
             .send()
             .await
-            .map_err(|e| AQBotError::Gateway(format_s3_sdk_error("connection", &e)))?;
+            .map_err(|e| RustudioError::Gateway(format_s3_sdk_error("connection", &e)))?;
         Ok(true)
     }
 
@@ -118,7 +118,7 @@ impl S3BackupClient {
             let response = request
                 .send()
                 .await
-                .map_err(|e| AQBotError::Gateway(format_s3_sdk_error("list backups", &e)))?;
+                .map_err(|e| RustudioError::Gateway(format_s3_sdk_error("list backups", &e)))?;
 
             for object in response.contents() {
                 let Some(key) = object.key() else {
@@ -153,7 +153,7 @@ impl S3BackupClient {
 
     pub async fn upload_file(&self, filename: &str, local_path: &Path) -> Result<()> {
         let body = ByteStream::from_path(local_path).await.map_err(|e| {
-            AQBotError::Gateway(format!("Failed to read file for S3 upload: {}", e))
+            RustudioError::Gateway(format!("Failed to read file for S3 upload: {}", e))
         })?;
         self.client
             .put_object()
@@ -162,7 +162,7 @@ impl S3BackupClient {
             .body(body)
             .send()
             .await
-            .map_err(|e| AQBotError::Gateway(format_s3_sdk_error("upload", &e)))?;
+            .map_err(|e| RustudioError::Gateway(format_s3_sdk_error("upload", &e)))?;
         Ok(())
     }
 
@@ -174,15 +174,15 @@ impl S3BackupClient {
             .key(object_key(&self.config.prefix, filename))
             .send()
             .await
-            .map_err(|e| AQBotError::Gateway(format_s3_sdk_error("download", &e)))?;
+            .map_err(|e| RustudioError::Gateway(format_s3_sdk_error("download", &e)))?;
         let data = response
             .body
             .collect()
             .await
-            .map_err(|e| AQBotError::Gateway(format!("Failed to read S3 download: {}", e)))?
+            .map_err(|e| RustudioError::Gateway(format!("Failed to read S3 download: {}", e)))?
             .into_bytes();
         std::fs::write(local_path, &data)
-            .map_err(|e| AQBotError::Gateway(format!("Failed to write download: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("Failed to write download: {}", e)))?;
         Ok(())
     }
 
@@ -193,7 +193,7 @@ impl S3BackupClient {
             .key(object_key(&self.config.prefix, filename))
             .send()
             .await
-            .map_err(|e| AQBotError::Gateway(format_s3_sdk_error("delete", &e)))?;
+            .map_err(|e| RustudioError::Gateway(format_s3_sdk_error("delete", &e)))?;
         Ok(())
     }
 }
@@ -290,17 +290,17 @@ fn error_chain(mut error: &(dyn StdError + 'static)) -> String {
 
 fn validate_config(config: &S3Config) -> Result<()> {
     if config.bucket.trim().is_empty() {
-        return Err(AQBotError::Gateway("S3 bucket is required".into()));
+        return Err(RustudioError::Gateway("S3 bucket is required".into()));
     }
     if config.region.trim().is_empty() {
-        return Err(AQBotError::Gateway("S3 region is required".into()));
+        return Err(RustudioError::Gateway("S3 region is required".into()));
     }
     if !config.use_default_credentials {
         if config.access_key_id.trim().is_empty() {
-            return Err(AQBotError::Gateway("S3 access key ID is required".into()));
+            return Err(RustudioError::Gateway("S3 access key ID is required".into()));
         }
         if config.secret_access_key.trim().is_empty() {
-            return Err(AQBotError::Gateway(
+            return Err(RustudioError::Gateway(
                 "S3 secret access key is required".into(),
             ));
         }
@@ -340,7 +340,7 @@ pub(crate) fn object_key(prefix: &str, filename: &str) -> String {
 
 pub(crate) fn backup_file_name_from_key(prefix: &str, key: &str) -> Option<String> {
     let name = key.strip_prefix(prefix).unwrap_or(key);
-    if name.contains('/') || !name.starts_with("aqbot-backup-") || !name.ends_with(".zip") {
+    if name.contains('/') || !name.starts_with("rustudio-backup-") || !name.ends_with(".zip") {
         return None;
     }
     Some(name.to_string())
@@ -363,39 +363,39 @@ mod tests {
     #[test]
     fn normalizes_s3_prefix_for_object_keys() {
         assert_eq!(normalize_prefix(""), "");
-        assert_eq!(normalize_prefix("/aqbot/backups/"), "aqbot/backups/");
+        assert_eq!(normalize_prefix("/rustudio/backups/"), "rustudio/backups/");
         assert_eq!(
-            object_key("/aqbot/backups/", "/backup.zip"),
-            "aqbot/backups/backup.zip"
+            object_key("/rustudio/backups/", "/backup.zip"),
+            "rustudio/backups/backup.zip"
         );
     }
 
     #[test]
     fn filters_backup_files_from_prefixed_keys() {
-        let prefix = normalize_prefix("aqbot/backups");
+        let prefix = normalize_prefix("rustudio/backups");
 
         assert_eq!(
             backup_file_name_from_key(
                 &prefix,
-                "aqbot/backups/aqbot-backup-20260515_010203.host.zip"
+                "rustudio/backups/rustudio-backup-20260515_010203.host.zip"
             ),
-            Some("aqbot-backup-20260515_010203.host.zip".to_string())
+            Some("rustudio-backup-20260515_010203.host.zip".to_string())
         );
         assert_eq!(
             backup_file_name_from_key(
                 &prefix,
-                "aqbot/backups/nested/aqbot-backup-20260515_010203.host.zip"
+                "rustudio/backups/nested/rustudio-backup-20260515_010203.host.zip"
             ),
             None
         );
         assert_eq!(
-            backup_file_name_from_key(&prefix, "aqbot/backups/not-a-backup.zip"),
+            backup_file_name_from_key(&prefix, "rustudio/backups/not-a-backup.zip"),
             None
         );
         assert_eq!(
             backup_file_name_from_key(
                 &prefix,
-                "aqbot/backups/aqbot-backup-20260515_010203.host.db"
+                "rustudio/backups/rustudio-backup-20260515_010203.host.db"
             ),
             None
         );
@@ -405,13 +405,13 @@ mod tests {
     fn sorts_s3_backups_newest_first_by_filename() {
         let mut files = vec![
             S3FileInfo {
-                file_name: "aqbot-backup-20260514_010203.alpha.zip".to_string(),
+                file_name: "rustudio-backup-20260514_010203.alpha.zip".to_string(),
                 size: 1,
                 last_modified: String::new(),
                 hostname: "alpha".to_string(),
             },
             S3FileInfo {
-                file_name: "aqbot-backup-20260515_010203.alpha.zip".to_string(),
+                file_name: "rustudio-backup-20260515_010203.alpha.zip".to_string(),
                 size: 1,
                 last_modified: String::new(),
                 hostname: "alpha".to_string(),
@@ -420,8 +420,8 @@ mod tests {
 
         sort_backup_files(&mut files);
 
-        assert_eq!(files[0].file_name, "aqbot-backup-20260515_010203.alpha.zip");
-        assert_eq!(files[1].file_name, "aqbot-backup-20260514_010203.alpha.zip");
+        assert_eq!(files[0].file_name, "rustudio-backup-20260515_010203.alpha.zip");
+        assert_eq!(files[1].file_name, "rustudio-backup-20260514_010203.alpha.zip");
     }
 
     #[test]

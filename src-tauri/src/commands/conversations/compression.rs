@@ -30,11 +30,11 @@ async fn generate_compression(
         &settings.compression_provider_id,
         &settings.compression_model_id,
     ) {
-        match aqbot_core::repo::provider::get_provider(db, pid).await {
+        match rustudio_core::repo::provider::get_provider(db, pid).await {
             Ok(p) => {
                 match p.keys.first() {
                     Some(k) => {
-                        let dk = aqbot_core::crypto::decrypt_key(&k.key_encrypted, master_key)
+                        let dk = rustudio_core::crypto::decrypt_key(&k.key_encrypted, master_key)
                             .map_err(|e| e.to_string())?;
                         let kid = k.id.clone();
                         let proxy = ProviderProxyConfig::resolve(&p.proxy_config, settings);
@@ -57,7 +57,7 @@ async fn generate_compression(
                     }
                 }
             }
-            Err(aqbot_core::error::AQBotError::NotFound(_)) => {
+            Err(rustudio_core::error::RustudioError::NotFound(_)) => {
                 tracing::warn!(
                     "Compression model provider not found, falling back to conversation model"
                 );
@@ -117,7 +117,7 @@ async fn generate_compression(
     .await?;
 
     Ok(GeneratedCompression {
-        token_count: aqbot_core::token_counter::estimate_tokens(&response_content) as u32,
+        token_count: rustudio_core::token_counter::estimate_tokens(&response_content) as u32,
         summary_text: response_content,
         used_model,
         source_text,
@@ -155,7 +155,7 @@ async fn do_compress(
         master_key,
     )
     .await?;
-    let (summary, marker_message) = aqbot_core::repo::conversation::upsert_summary_with_marker(
+    let (summary, marker_message) = rustudio_core::repo::conversation::upsert_summary_with_marker(
         db,
         conversation_id,
         &generated.summary_text,
@@ -285,7 +285,7 @@ async fn generate_compression_summary(
         let measured_output_tokens = if completion_tokens > 0 {
             completion_tokens as usize
         } else {
-            aqbot_core::token_counter::estimate_tokens(&response_content)
+            rustudio_core::token_counter::estimate_tokens(&response_content)
         };
         if measured_output_tokens > output_cap {
             return Err(format!(
@@ -358,7 +358,7 @@ async fn run_compression_llm(
         .chat(&ctx, request)
         .await
         .map_err(|e| format!("Summary generation failed: {}", e))?;
-    if aqbot_core::inline_media::contains_inline_image_data(&response.content) {
+    if rustudio_core::inline_media::contains_inline_image_data(&response.content) {
         return Err("Summary generation returned inline image data".to_string());
     }
     if response.content.trim().is_empty() {
@@ -382,23 +382,23 @@ pub async fn compress_context(
     conversation_id: String,
 ) -> Result<ConversationSummary, String> {
     let conversation =
-        aqbot_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
+        rustudio_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
             .await
             .map_err(|e| e.to_string())?;
 
     // Get provider + key
     let provider =
-        aqbot_core::repo::provider::get_provider(&state.sea_db, &conversation.provider_id)
+        rustudio_core::repo::provider::get_provider(&state.sea_db, &conversation.provider_id)
             .await
             .map_err(|e| e.to_string())?;
     let key_row = provider
         .keys
         .first()
         .ok_or_else(|| "No API key configured".to_string())?;
-    let decrypted_key = aqbot_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
+    let decrypted_key = rustudio_core::crypto::decrypt_key(&key_row.key_encrypted, &state.master_key)
         .map_err(|e| e.to_string())?;
 
-    let global_settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let global_settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| format!("Failed to load app settings: {error}"))?;
     if effective_context_strategy(&conversation, &global_settings) != ContextStrategy::SmartSummary
@@ -412,16 +412,16 @@ pub async fn compress_context(
 
     // Load messages after last marker
     let db_messages =
-        aqbot_core::repo::message::list_messages_for_model_context(&state.sea_db, &conversation_id)
+        rustudio_core::repo::message::list_messages_for_model_context(&state.sea_db, &conversation_id)
             .await
             .map_err(|e| e.to_string())?;
 
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
 
     // For manual compression: try messages after the effective summary/marker
     // boundary first, then fall back to all visible messages if nothing remains.
     let existing_summary =
-        aqbot_core::repo::conversation::get_summary(&state.sea_db, &conversation_id)
+        rustudio_core::repo::conversation::get_summary(&state.sea_db, &conversation_id)
             .await
             .map_err(|error| format!("Failed to load context summary: {error}"))?;
     let context_boundary = resolve_context_boundary(&db_messages, existing_summary.as_ref());
@@ -519,11 +519,11 @@ pub async fn retry_compression(
     conversation_id: String,
 ) -> Result<ConversationSummary, String> {
     let conversation =
-        aqbot_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
+        rustudio_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
             .await
             .map_err(|e| e.to_string())?;
 
-    let existing = aqbot_core::repo::conversation::get_summary(&state.sea_db, &conversation_id)
+    let existing = rustudio_core::repo::conversation::get_summary(&state.sea_db, &conversation_id)
         .await
         .map_err(|e| e.to_string())?
         .ok_or_else(|| "No compression summary to retry".to_string())?;
@@ -538,7 +538,7 @@ pub async fn retry_compression(
         })?;
 
     let provider =
-        aqbot_core::repo::provider::get_provider(&state.sea_db, &conversation.provider_id)
+        rustudio_core::repo::provider::get_provider(&state.sea_db, &conversation.provider_id)
             .await
             .map_err(|e| e.to_string())?;
     let fallback_key_id = provider
@@ -551,10 +551,10 @@ pub async fn retry_compression(
         .first()
         .map(|k| k.key_encrypted.clone())
         .ok_or_else(|| "No API key configured".to_string())?;
-    let decrypted_key = aqbot_core::crypto::decrypt_key(&fallback_key_encrypted, &state.master_key)
+    let decrypted_key = rustudio_core::crypto::decrypt_key(&fallback_key_encrypted, &state.master_key)
         .map_err(|e| e.to_string())?;
 
-    let global_settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let global_settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| format!("Failed to load app settings: {error}"))?;
     if effective_context_strategy(&conversation, &global_settings) != ContextStrategy::SmartSummary
@@ -574,13 +574,13 @@ pub async fn retry_compression(
         &global_settings.compression_provider_id,
         &global_settings.compression_model_id,
     ) {
-        match aqbot_core::repo::provider::get_provider(&state.sea_db, pid).await {
+        match rustudio_core::repo::provider::get_provider(&state.sea_db, pid).await {
             Ok(p) => {
                 let first_key = p.keys.first().cloned();
                 match first_key {
                     Some(k) => {
                         let dk =
-                            aqbot_core::crypto::decrypt_key(&k.key_encrypted, &state.master_key)
+                            rustudio_core::crypto::decrypt_key(&k.key_encrypted, &state.master_key)
                                 .map_err(|e| e.to_string())?;
                         let override_umc = get_optional_model(&state.sea_db, pid, mid)
                             .await?
@@ -606,7 +606,7 @@ pub async fn retry_compression(
                     ),
                 }
             }
-            Err(aqbot_core::error::AQBotError::NotFound(_)) => (
+            Err(rustudio_core::error::RustudioError::NotFound(_)) => (
                 provider.clone(),
                 decrypted_key.clone(),
                 fallback_key_id.clone(),
@@ -674,8 +674,8 @@ pub async fn retry_compression(
     )
     .await?;
 
-    let token_count = aqbot_core::token_counter::estimate_tokens(&response_content);
-    let summary = aqbot_core::repo::conversation::update_summary_text(
+    let token_count = rustudio_core::token_counter::estimate_tokens(&response_content);
+    let summary = rustudio_core::repo::conversation::update_summary_text(
         &state.sea_db,
         &conversation_id,
         &response_content,
@@ -698,7 +698,7 @@ pub async fn get_compression_summary(
     state: State<'_, AppState>,
     conversation_id: String,
 ) -> Result<Option<ConversationSummary>, String> {
-    let summary = aqbot_core::repo::conversation::get_summary(&state.sea_db, &conversation_id)
+    let summary = rustudio_core::repo::conversation::get_summary(&state.sea_db, &conversation_id)
         .await
         .map_err(|e| e.to_string())?;
     if let Some(summary) = &summary {
@@ -708,7 +708,7 @@ pub async fn get_compression_summary(
 }
 
 fn ensure_conversation_summary_safe_for_ipc(summary: &ConversationSummary) -> Result<(), String> {
-    let has_inline = aqbot_core::inline_media::contains_inline_image_data;
+    let has_inline = rustudio_core::inline_media::contains_inline_image_data;
     let unsafe_field = [
         ("id", Some(summary.id.as_str())),
         ("conversation_id", Some(summary.conversation_id.as_str())),
@@ -742,7 +742,7 @@ pub async fn get_context_usage(
     conversation_id: String,
 ) -> Result<ContextUsage, String> {
     let conversation =
-        aqbot_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
+        rustudio_core::repo::conversation::get_conversation(&state.sea_db, &conversation_id)
             .await
             .map_err(|e| e.to_string())?;
     let resolved_model = get_optional_model(
@@ -758,16 +758,16 @@ pub async fn get_context_usage(
     let model_param_overrides = resolved_model
         .as_ref()
         .and_then(|model| model.param_overrides.clone());
-    let global_settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let global_settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| format!("Failed to load app settings: {error}"))?;
     let db_messages =
-        aqbot_core::repo::message::list_messages_for_model_context(&state.sea_db, &conversation_id)
+        rustudio_core::repo::message::list_messages_for_model_context(&state.sea_db, &conversation_id)
             .await
             .map_err(|e| e.to_string())?;
     let context_strategy = effective_context_strategy(&conversation, &global_settings);
     let existing_summary =
-        aqbot_core::repo::conversation::get_summary(&state.sea_db, &conversation_id)
+        rustudio_core::repo::conversation::get_summary(&state.sea_db, &conversation_id)
             .await
             .map_err(|error| format!("Failed to load context summary: {error}"))?;
     let context_boundary = resolve_context_boundary_for_strategy(
@@ -780,7 +780,7 @@ pub async fn get_context_usage(
         context_strategy == ContextStrategy::SmartSummary && context_boundary.use_summary
     });
 
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
     let full_history_messages = build_provider_context_messages_from_index(
         &file_store,
         &db_messages,
@@ -935,7 +935,7 @@ pub async fn delete_compression(
     state: State<'_, AppState>,
     conversation_id: String,
 ) -> Result<(), String> {
-    aqbot_core::repo::conversation::delete_summary_and_markers(
+    rustudio_core::repo::conversation::delete_summary_and_markers(
         &state.sea_db,
         &conversation_id,
         crate::context_manager::COMPRESSION_MARKER,
@@ -950,7 +950,7 @@ pub async fn send_system_message(
     conversation_id: String,
     content: String,
 ) -> Result<Message, String> {
-    let prepared_inline_media = aqbot_core::inline_media::prepare_message_inline_images(&content)
+    let prepared_inline_media = rustudio_core::inline_media::prepare_message_inline_images(&content)
         .map_err(|error| {
         format!("System message content rejected before persistence: {error}")
     })?;
@@ -958,7 +958,7 @@ pub async fn send_system_message(
         .as_ref()
         .map(|prepared| prepared.safe_content())
         .unwrap_or(&content);
-    let msg = aqbot_core::repo::message::create_message(
+    let msg = rustudio_core::repo::message::create_message(
         &state.sea_db,
         &conversation_id,
         MessageRole::System,

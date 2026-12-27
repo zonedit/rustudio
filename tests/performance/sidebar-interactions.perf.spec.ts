@@ -43,7 +43,7 @@ test('large ChatSidebar preserves search, context menu, archive and multi-select
   await page.getByText('归档', { exact: true }).last().click();
   await expect(page.locator(`[data-conv-id="${archiveRowId}"]`)).toHaveCount(0);
   await expect.poll(() => page.evaluate((id) => {
-    const stored = JSON.parse(localStorage.getItem('aqbot_conversations') ?? '[]');
+    const stored = JSON.parse(localStorage.getItem('rustudio_conversations') ?? '[]');
     return stored.find((item: { id: string }) => item.id === id)?.is_archived ?? false;
   }, archiveRowId)).toBe(true);
 
@@ -63,7 +63,7 @@ test('large ChatSidebar preserves search, context menu, archive and multi-select
   const directDeleteId = await directDeleteRow.getAttribute('data-conv-id');
   await page.keyboard.down('Control');
   await directDeleteRow.hover();
-  const directDeleteButton = directDeleteRow.locator('.aqbot-chat-conversation-menu-delete');
+  const directDeleteButton = directDeleteRow.locator('.rustudio-chat-conversation-menu-delete');
   await expect(directDeleteButton).toBeVisible();
   await directDeleteButton.dispatchEvent('click', { ctrlKey: true });
   await page.keyboard.up('Control');
@@ -109,7 +109,7 @@ test('virtual category rows collapse and reorder through the real DnD/store path
     .click();
   await expect(categorizedConversation).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => {
-    const categories = JSON.parse(localStorage.getItem('aqbot_conversation_categories') ?? '[]');
+    const categories = JSON.parse(localStorage.getItem('rustudio_conversation_categories') ?? '[]');
     return categories.find((item: { id: string }) => item.id === 'perf-category-0')?.is_collapsed;
   })).toBe(true);
 
@@ -124,7 +124,7 @@ test('virtual category rows collapse and reorder through the real DnD/store path
   await page.mouse.up();
 
   await expect.poll(() => page.evaluate(() => {
-    const categories = JSON.parse(localStorage.getItem('aqbot_conversation_categories') ?? '[]');
+    const categories = JSON.parse(localStorage.getItem('rustudio_conversation_categories') ?? '[]');
     return categories.map((item: { id: string }) => item.id).slice(0, 2);
   })).toEqual(['perf-category-1', 'perf-category-0']);
 });

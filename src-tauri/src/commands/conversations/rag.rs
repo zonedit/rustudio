@@ -63,12 +63,12 @@ pub(crate) fn build_memory_retrieval_tag(sources: &[RagSourceResult]) -> String 
     let mut result = String::new();
     if !knowledge.is_empty() {
         let json = serde_json::to_string(&knowledge).unwrap_or_default();
-        result.push_str(&format!("<knowledge-retrieval status=\"done\" data-aqbot=\"1\">\n{}\n</knowledge-retrieval>\n\n", json));
+        result.push_str(&format!("<knowledge-retrieval status=\"done\" data-rustudio=\"1\">\n{}\n</knowledge-retrieval>\n\n", json));
     }
     if !memory.is_empty() {
         let json = serde_json::to_string(&memory).unwrap_or_default();
         result.push_str(&format!(
-            "<memory-retrieval status=\"done\" data-aqbot=\"1\">\n{}\n</memory-retrieval>\n\n",
+            "<memory-retrieval status=\"done\" data-rustudio=\"1\">\n{}\n</memory-retrieval>\n\n",
             json
         ));
     }
@@ -76,7 +76,7 @@ pub(crate) fn build_memory_retrieval_tag(sources: &[RagSourceResult]) -> String 
 }
 
 pub(crate) fn sanitize_rag_context_result(mut result: RagContextResult) -> RagContextResult {
-    let safe = aqbot_core::inline_media::filter_complete_inline_data;
+    let safe = rustudio_core::inline_media::filter_complete_inline_data;
     for part in &mut result.context_parts {
         *part = safe(part);
     }
@@ -104,12 +104,12 @@ pub(crate) fn sanitize_rag_context_result(mut result: RagContextResult) -> RagCo
 }
 
 pub(crate) fn sanitize_context_diagnostics(
-    diagnostics: &[aqbot_core::types::ContextDiagnostic],
-) -> Vec<aqbot_core::types::ContextDiagnostic> {
-    let safe = aqbot_core::inline_media::filter_complete_inline_data;
+    diagnostics: &[rustudio_core::types::ContextDiagnostic],
+) -> Vec<rustudio_core::types::ContextDiagnostic> {
+    let safe = rustudio_core::inline_media::filter_complete_inline_data;
     diagnostics
         .iter()
-        .map(|item| aqbot_core::types::ContextDiagnostic {
+        .map(|item| rustudio_core::types::ContextDiagnostic {
             code: safe(&item.code),
             source_type: safe(&item.source_type),
             container_id: item.container_id.as_deref().map(safe),
@@ -206,7 +206,7 @@ async fn collect_and_emit_rag_context(
     app: &tauri::AppHandle,
     db: &DatabaseConnection,
     master_key: &[u8; 32],
-    vector_store: &aqbot_core::vector_store::VectorStore,
+    vector_store: &rustudio_core::vector_store::VectorStore,
     conversation_id: &str,
     assistant_message_id: &str,
     stream_id: &str,
@@ -214,7 +214,7 @@ async fn collect_and_emit_rag_context(
     kb_ids: Vec<String>,
     mem_ids: Vec<String>,
     cancel_flag: &AtomicBool,
-    diagnostics: &[aqbot_core::types::ContextDiagnostic],
+    diagnostics: &[rustudio_core::types::ContextDiagnostic],
 ) -> (RagContextResult, bool) {
     let future = crate::indexing::collect_rag_context(
         db,
@@ -234,7 +234,7 @@ async fn collect_and_emit_rag_context(
     )
     .await;
     let rag_result = sanitize_rag_context_result(rag_result);
-    let safe = aqbot_core::inline_media::filter_complete_inline_data;
+    let safe = rustudio_core::inline_media::filter_complete_inline_data;
 
     let _ = app.emit(
         "rag-context-retrieved",

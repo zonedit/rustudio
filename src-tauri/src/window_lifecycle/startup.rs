@@ -55,7 +55,7 @@ impl MainWindowStartup {
         let mut state = self.lock()?;
         if !tray_available && !state.applied && state.mode == StartupWindowMode::Hidden {
             state.mode = StartupWindowMode::Minimized;
-            tracing::warn!("System tray unavailable; starting AQBot minimized instead of hidden");
+            tracing::warn!("System tray unavailable; starting Rustudio minimized instead of hidden");
         }
         Ok(state.mode)
     }
@@ -118,11 +118,11 @@ pub fn present_main_window(
             restore_window_presentation(window)?;
             window.show().map_err(|error| error.to_string())?;
             if let Err(error) = window.set_focus() {
-                tracing::warn!(%error, "Could not focus AQBot main window");
+                tracing::warn!(%error, "Could not focus Rustudio main window");
             }
         }
     }
-    tracing::info!(?mode, "Applied AQBot main window startup presentation");
+    tracing::info!(?mode, "Applied Rustudio main window startup presentation");
     Ok(mode)
 }
 

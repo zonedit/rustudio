@@ -40,7 +40,7 @@ where
 async fn consume_stream(
     app: &tauri::AppHandle,
     stream: &mut std::pin::Pin<
-        Box<dyn futures::Stream<Item = aqbot_core::error::Result<ChatStreamChunk>> + Send>,
+        Box<dyn futures::Stream<Item = rustudio_core::error::Result<ChatStreamChunk>> + Send>,
     >,
     conversation_id: &str,
     message_id: &str,
@@ -57,7 +57,7 @@ async fn consume_stream(
     Option<ChatStreamErrorEvent>,
     Option<f64>, // tokens_per_second
     Option<i64>, // first_token_latency_ms
-    Vec<aqbot_core::inline_media::CapturedInlineImage>,
+    Vec<rustudio_core::inline_media::CapturedInlineImage>,
 ) {
     let mut full_content = String::new();
     let mut final_usage: Option<TokenUsage> = None;
@@ -72,7 +72,7 @@ async fn consume_stream(
     let mut thinking_block_start: Option<std::time::Instant> = None;
     let mut thinking_durations: Vec<u64> = Vec::new();
     let mut disabled_thinking_strip_state = DisabledThinkingStripState::default();
-    let mut inline_data_capture = aqbot_core::inline_media::InlineDataStreamCapture::default();
+    let mut inline_data_capture = rustudio_core::inline_media::InlineDataStreamCapture::default();
 
     let mut received_stream_packet = false;
     loop {
@@ -157,7 +157,7 @@ async fn consume_stream(
                             if !full_content.is_empty() {
                                 emit_content.push_str("\n\n");
                             }
-                            emit_content.push_str("<think data-aqbot=\"1\">\n");
+                            emit_content.push_str("<think data-rustudio=\"1\">\n");
                             in_thinking_block = true;
                             thinking_block_start = Some(std::time::Instant::now());
                         }
@@ -407,7 +407,7 @@ async fn consume_stream(
                     "media_stream_capture_error",
                     None,
                 ));
-                full_content = aqbot_core::inline_media::replace_pending_inline_media_tokens(
+                full_content = rustudio_core::inline_media::replace_pending_inline_media_tokens(
                     &full_content,
                     "[图片接收失败]",
                 );
@@ -415,7 +415,7 @@ async fn consume_stream(
             }
         }
     } else {
-        full_content = aqbot_core::inline_media::replace_pending_inline_media_tokens(
+        full_content = rustudio_core::inline_media::replace_pending_inline_media_tokens(
             &full_content,
             "[图片接收失败]",
         );
@@ -467,11 +467,11 @@ async fn consume_stream(
     )
 }
 
-/// Replace each `<think data-aqbot="1">` marker with `<think totalMs="N">` using
-/// the collected duration values. Upstream `<think>` tags (without `data-aqbot`)
+/// Replace each `<think data-rustudio="1">` marker with `<think totalMs="N">` using
+/// the collected duration values. Upstream `<think>` tags (without `data-rustudio`)
 /// are left unchanged. Also used by the selection toolbar stream merge.
 pub(crate) fn fixup_think_tags(content: &str, durations: &[u64]) -> String {
-    const MARKER: &str = "<think data-aqbot=\"1\">";
+    const MARKER: &str = "<think data-rustudio=\"1\">";
     let mut result = String::with_capacity(content.len());
     let mut remaining = content;
     let mut dur_iter = durations.iter();
@@ -495,7 +495,7 @@ async fn execute_tool_future<F>(
     cancel_flag: &AtomicBool,
 ) -> (String, bool)
 where
-    F: Future<Output = aqbot_core::error::Result<aqbot_core::mcp_client::McpToolResult>>,
+    F: Future<Output = rustudio_core::error::Result<rustudio_core::mcp_client::McpToolResult>>,
 {
     if cancel_flag.load(std::sync::atomic::Ordering::Relaxed) {
         return ("Error: Tool execution cancelled".to_string(), true);
@@ -504,7 +504,7 @@ where
     tokio::select! {
         result = future => match result {
             Ok(result) => (
-                aqbot_core::mcp_client::truncate_mcp_tool_result_content(
+                rustudio_core::mcp_client::truncate_mcp_tool_result_content(
                     &result.content,
                     MCP_TOOL_RESULT_MAX_BYTES,
                 ),
@@ -529,9 +529,9 @@ async fn execute_tool_call(
     tool_call: &ToolCall,
     mcp_server_ids: &[String],
     cancel_flag: &AtomicBool,
-    memory_tool_scope: Option<&aqbot_core::context_engine::MemoryToolScope>,
+    memory_tool_scope: Option<&rustudio_core::context_engine::MemoryToolScope>,
 ) -> (String, bool) {
-    if tool_call.function.name == aqbot_core::context_engine::MEMORY_TOOL_NAME {
+    if tool_call.function.name == rustudio_core::context_engine::MEMORY_TOOL_NAME {
         let Some(scope) = memory_tool_scope else {
             return (
                 "Error: Memory tool is not bound for this turn".to_string(),
@@ -540,13 +540,13 @@ async fn execute_tool_call(
         };
         let arguments: serde_json::Value = serde_json::from_str(&tool_call.function.arguments)
             .unwrap_or(serde_json::Value::Object(serde_json::Map::new()));
-        return match aqbot_core::context_engine::execute_memory_tool(db, scope, arguments).await {
+        return match rustudio_core::context_engine::execute_memory_tool(db, scope, arguments).await {
             Ok(content) => (content, false),
             Err(error) => (error.to_string(), true),
         };
     }
 
-    let server_and_tool = aqbot_core::repo::mcp_server::find_server_for_tool(
+    let server_and_tool = rustudio_core::repo::mcp_server::find_server_for_tool(
         db,
         &tool_call.function.name,
         mcp_server_ids,
@@ -573,7 +573,7 @@ async fn execute_tool_call(
     let timeout_duration = std::time::Duration::from_secs(timeout_secs);
 
     execute_tool_future(
-        aqbot_core::mcp_client::call_tool_for_server(
+        rustudio_core::mcp_client::call_tool_for_server(
             mcp_stdio_clients,
             &server,
             &tool_call.function.name,

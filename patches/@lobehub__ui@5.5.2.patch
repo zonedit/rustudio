@@ -1,0 +1,13 @@
+diff --git a/es/EmojiPicker/EmojiPicker.mjs b/es/EmojiPicker/EmojiPicker.mjs
+index c16f7bba4c57db0a82e49df9e87903093a0442fa..4ab34f25e30b1ec3a50db12ad77e4ec502e8828c 100644
+--- a/es/EmojiPicker/EmojiPicker.mjs
++++ b/es/EmojiPicker/EmojiPicker.mjs
+@@ -17,7 +17,7 @@ import { cx, useTheme } from "antd-style";
+ import useMergeState from "use-merge-value";
+ import { SmileIcon, TrashIcon, UploadIcon } from "lucide-react";
+ import chroma from "chroma-js";
+-import data from "@emoji-mart/data";
++import data from "@emoji-mart/data" with { type: "json" };
+ import Picker from "@emoji-mart/react";
+ import useSWR from "swr";
+ 

@@ -1,8 +1,8 @@
-//! Catalog contract between AQBot settings and the SDK default registry.
+//! Catalog contract between Rustudio settings and the SDK default registry.
 
 #[cfg(test)]
 mod tests {
-    use aqbot_core::types::{AGENT_CONFIGURABLE_TOOLS, AGENT_HIDDEN_SDK_TOOLS};
+    use rustudio_core::types::{AGENT_CONFIGURABLE_TOOLS, AGENT_HIDDEN_SDK_TOOLS};
     use open_agent_sdk::tools::ToolRegistry;
     use std::collections::HashSet;
 

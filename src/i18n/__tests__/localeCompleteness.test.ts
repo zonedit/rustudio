@@ -47,7 +47,7 @@ const languageNeutralKeys = new Set([
   'settings.cherryImport.source',
   'settings.kelivoImport.source',
   'tray.github',
-  'skills.source.aqbot',
+  'skills.source.rustudio',
   'skills.source.codex',
   'skills.source.claude',
   'imageProtocol.auth.bearer',
@@ -80,11 +80,11 @@ const localeScripts: Record<string, RegExp> = {
 };
 
 const rawVisibleLiteralAllowlist = new Set([
-  'AI', 'D2', 'tokens', 'tokens (', 'Beta', 'KB', 'v', 's', 'AQBot', 'WebDAV:',
+  'AI', 'D2', 'tokens', 'tokens (', 'Beta', 'KB', 'v', 's', 'Rustudio', 'WebDAV:',
   'AGPL-3.0', 'GitHub', 'Codex', 'Claude', 'Agents', 'Tavily', 'Exa', 'Bocha', 'Keenable',
   'SSE', 'StreamableHTTP', 'Stdio', 'Esc', 'npx', 'x-api-key', 'us-east-1',
-  'AKIA...', 'sk-...', 'gpt-5.4-think', 'GPT 5.4 Think', 'my-aqbot-backups',
-  'aqbot/', '/aqbot/', '/images/edits', '/tasks/{task_id}', '/tasks/{task_id}/cancel',
+  'AKIA...', 'sk-...', 'gpt-5.4-think', 'GPT 5.4 Think', 'my-rustudio-backups',
+  'rustudio/', '/rustudio/', '/images/edits', '/tasks/{task_id}', '/tasks/{task_id}/cancel',
   '-y @modelcontextprotocol/server-name', 'http://localhost:3000',
   'https://api.openai.com', 'https://s3.amazonaws.com', 'https://dav.example.com/dav/',
 ]);

@@ -9,7 +9,8 @@ vi.mock('@/lib/invoke', () => ({
   invoke: (...args: unknown[]) => invokeMock(...args),
 }));
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({
     t: (key: string, args?: Record<string, unknown>) => {
       if (key === 'settings.memory.l1.byteCount') return `${args?.bytes} / ${args?.limit} bytes`;

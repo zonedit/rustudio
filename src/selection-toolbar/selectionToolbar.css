@@ -116,7 +116,7 @@ html[data-dragging='true'] .selection-toolbar__result-title {
   width: 120px;
 }
 
-.selection-toolbar__model-select .aqbot-model-select-name {
+.selection-toolbar__model-select .rustudio-model-select-name {
   max-width: 72px;
 }
 
@@ -196,7 +196,7 @@ html[data-theme="dark"] .selection-toolbar__user-turn {
   min-width: 0;
 }
 
-.selection-toolbar__result-content .aqbot-chat-markdown {
+.selection-toolbar__result-content .rustudio-chat-markdown {
   font-size: 13px;
   line-height: 1.65;
 }
@@ -271,7 +271,7 @@ html[data-theme="dark"] .selection-toolbar__user-turn {
 
 /* Chat defines this inside ChatView's inline styles; the toolbar window
    renders ThinkNode without ChatView, so declare the spinner here too. */
-@keyframes aqbot-think-spin {
+@keyframes rustudio-think-spin {
   from {
     transform: rotate(0deg);
   }

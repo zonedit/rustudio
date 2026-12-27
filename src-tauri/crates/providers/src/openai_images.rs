@@ -1,4 +1,4 @@
-use aqbot_core::error::{AQBotError, Result};
+use rustudio_core::error::{RustudioError, Result};
 use base64::Engine;
 use futures::StreamExt;
 use serde::{Deserialize, Serialize};
@@ -153,7 +153,7 @@ impl OpenAIImagesClient {
         let response = apply_request_headers(builder, ctx)
             .send()
             .await
-            .map_err(|e| AQBotError::Provider(format!("Image generation failed: {}", e)))?;
+            .map_err(|e| RustudioError::Provider(format!("Image generation failed: {}", e)))?;
         parse_response(&client, response).await
     }
 
@@ -181,7 +181,7 @@ impl OpenAIImagesClient {
         let response = apply_request_headers(builder, ctx)
             .send()
             .await
-            .map_err(|e| AQBotError::Provider(format!("Image edit failed: {}", e)))?;
+            .map_err(|e| RustudioError::Provider(format!("Image edit failed: {}", e)))?;
         parse_response(&client, response).await
     }
 }
@@ -190,7 +190,7 @@ fn image_upload_to_part(upload: ImageUpload) -> Result<reqwest::multipart::Part>
     reqwest::multipart::Part::bytes(upload.bytes)
         .file_name(upload.file_name)
         .mime_str(&upload.mime_type)
-        .map_err(|e| AQBotError::Provider(format!("Invalid image MIME type: {}", e)))
+        .map_err(|e| RustudioError::Provider(format!("Invalid image MIME type: {}", e)))
 }
 
 fn build_edit_multipart_form(request: ImageEditRequest) -> Result<reqwest::multipart::Form> {
@@ -304,7 +304,7 @@ fn build_edit_json_request(request: ImageEditRequest) -> Result<Vec<u8>> {
     }
 
     if request.images.is_empty() {
-        return Err(AQBotError::Provider(
+        return Err(RustudioError::Provider(
             "No image provided for edit request".into(),
         ));
     }
@@ -338,7 +338,7 @@ fn build_edit_json_request(request: ImageEditRequest) -> Result<Vec<u8>> {
 
     let value = serde_json::Value::Object(map);
     serde_json::to_vec(&value)
-        .map_err(|e| AQBotError::Provider(format!("Failed to serialize edit request: {}", e)))
+        .map_err(|e| RustudioError::Provider(format!("Failed to serialize edit request: {}", e)))
 }
 
 struct DownloadedImage {
@@ -351,17 +351,17 @@ async fn fetch_image_url(client: &reqwest::Client, url: &str) -> Result<Download
         .get(url)
         .send()
         .await
-        .map_err(|e| AQBotError::Provider(format!("Failed to fetch image from URL: {}", e)))?;
+        .map_err(|e| RustudioError::Provider(format!("Failed to fetch image from URL: {}", e)))?;
     let status = response.status();
     if !status.is_success() {
-        return Err(AQBotError::Provider(format!(
+        return Err(RustudioError::Provider(format!(
             "Image URL returned HTTP {}",
             status
         )));
     }
     if let Some(content_length) = response.content_length() {
         if content_length > MAX_IMAGE_DOWNLOAD_BYTES as u64 {
-            return Err(AQBotError::Provider(format!(
+            return Err(RustudioError::Provider(format!(
                 "Image URL response exceeds {} bytes",
                 MAX_IMAGE_DOWNLOAD_BYTES
             )));
@@ -379,10 +379,10 @@ async fn fetch_image_url(client: &reqwest::Client, url: &str) -> Result<Download
     let mut stream = response.bytes_stream();
     while let Some(chunk) = stream.next().await {
         let chunk = chunk
-            .map_err(|e| AQBotError::Provider(format!("Failed to read image bytes: {}", e)))?;
+            .map_err(|e| RustudioError::Provider(format!("Failed to read image bytes: {}", e)))?;
         let next_len = bytes.len().saturating_add(chunk.len());
         if next_len > MAX_IMAGE_DOWNLOAD_BYTES {
-            return Err(AQBotError::Provider(format!(
+            return Err(RustudioError::Provider(format!(
                 "Image URL response exceeds {} bytes",
                 MAX_IMAGE_DOWNLOAD_BYTES
             )));
@@ -391,10 +391,10 @@ async fn fetch_image_url(client: &reqwest::Client, url: &str) -> Result<Download
     }
 
     if bytes.is_empty() {
-        return Err(AQBotError::Provider("Image URL response is empty".into()));
+        return Err(RustudioError::Provider("Image URL response is empty".into()));
     }
     image::load_from_memory(&bytes).map_err(|e| {
-        AQBotError::Provider(format!("Image URL response is not a valid image: {}", e))
+        RustudioError::Provider(format!("Image URL response is not a valid image: {}", e))
     })?;
     Ok(DownloadedImage {
         bytes,
@@ -413,7 +413,7 @@ fn normalize_image_content_type(value: &str) -> Result<Option<String>> {
         return Ok(None);
     }
     if !mime_type.starts_with("image/") {
-        return Err(AQBotError::Provider(format!(
+        return Err(RustudioError::Provider(format!(
             "Image URL returned non-image Content-Type {mime_type}"
         )));
     }
@@ -431,7 +431,7 @@ async fn parse_response(
     let status = response.status();
     if !status.is_success() {
         let text = response.text().await.unwrap_or_default();
-        return Err(AQBotError::Provider(format!(
+        return Err(RustudioError::Provider(format!(
             "OpenAI image API error {}: {}",
             status, text
         )));
@@ -439,14 +439,14 @@ async fn parse_response(
     let body: ImageApiResponse = response
         .json()
         .await
-        .map_err(|e| AQBotError::Provider(format!("Invalid image API response: {}", e)))?;
+        .map_err(|e| RustudioError::Provider(format!("Invalid image API response: {}", e)))?;
 
     let mut images = Vec::with_capacity(body.data.len());
     for item in body.data {
         let downloaded = if let Some(encoded) = item.b64_json {
             let bytes = base64::engine::general_purpose::STANDARD
                 .decode(encoded)
-                .map_err(|e| AQBotError::Provider(format!("Invalid image b64_json: {}", e)))?;
+                .map_err(|e| RustudioError::Provider(format!("Invalid image b64_json: {}", e)))?;
             DownloadedImage {
                 bytes,
                 declared_mime_type: None,
@@ -454,7 +454,7 @@ async fn parse_response(
         } else if let Some(url) = item.url {
             fetch_image_url(client, &url).await?
         } else {
-            return Err(AQBotError::Provider(
+            return Err(RustudioError::Provider(
                 "Image API response missing both b64_json and url".into(),
             ));
         };
@@ -465,7 +465,7 @@ async fn parse_response(
         });
     }
     if images.is_empty() {
-        return Err(AQBotError::Provider(
+        return Err(RustudioError::Provider(
             "Image API response contained no images".into(),
         ));
     }

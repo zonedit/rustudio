@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use sea_orm::DatabaseConnection;
 
 pub async fn pending_snapshot(db: &DatabaseConnection) -> Result<HashSet<String>, String> {
-    aqbot_core::inline_media::pending_inline_media_message_ids(db, None)
+    rustudio_core::inline_media::pending_inline_media_message_ids(db, None)
         .await
         .map(|ids| ids.into_iter().collect())
         .map_err(|error| error.to_string())
@@ -12,23 +12,23 @@ pub async fn pending_snapshot(db: &DatabaseConnection) -> Result<HashSet<String>
 pub async fn materialize_new_candidates(
     db: &DatabaseConnection,
     before: &HashSet<String>,
-) -> Result<aqbot_core::inline_media::InlineMediaMigrationReport, String> {
-    let file_store = aqbot_core::file_store::FileStore::new();
+) -> Result<rustudio_core::inline_media::InlineMediaMigrationReport, String> {
+    let file_store = rustudio_core::file_store::FileStore::new();
     materialize_new_candidates_using(db, before, &file_store).await
 }
 
 async fn materialize_new_candidates_using(
     db: &DatabaseConnection,
     before: &HashSet<String>,
-    file_store: &aqbot_core::file_store::FileStore,
-) -> Result<aqbot_core::inline_media::InlineMediaMigrationReport, String> {
-    let candidates = aqbot_core::inline_media::pending_inline_media_message_ids(db, None)
+    file_store: &rustudio_core::file_store::FileStore,
+) -> Result<rustudio_core::inline_media::InlineMediaMigrationReport, String> {
+    let candidates = rustudio_core::inline_media::pending_inline_media_message_ids(db, None)
         .await
         .map_err(|error| error.to_string())?
         .into_iter()
         .filter(|message_id| !before.contains(message_id))
         .collect::<Vec<_>>();
-    aqbot_core::inline_media::materialize_inline_media_messages(db, file_store, &candidates)
+    rustudio_core::inline_media::materialize_inline_media_messages(db, file_store, &candidates)
         .await
         .map_err(|error| error.to_string())
 }
@@ -36,14 +36,14 @@ async fn materialize_new_candidates_using(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aqbot_core::repo::{conversation, message};
-    use aqbot_core::types::MessageRole;
+    use rustudio_core::repo::{conversation, message};
+    use rustudio_core::types::MessageRole;
 
     #[tokio::test]
     async fn import_media_only_materializes_new_candidates_and_reports_ids() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let root = tempfile::tempdir().unwrap();
-        let file_store = aqbot_core::file_store::FileStore::with_root(root.path().to_path_buf());
+        let file_store = rustudio_core::file_store::FileStore::with_root(root.path().to_path_buf());
         let conversation = conversation::create_conversation(&db, "Import", "m1", "p1", None)
             .await
             .unwrap();
@@ -99,6 +99,6 @@ mod tests {
             .await
             .unwrap()
             .content
-            .contains("aqbot-media://stored/"));
+            .contains("rustudio-media://stored/"));
     }
 }

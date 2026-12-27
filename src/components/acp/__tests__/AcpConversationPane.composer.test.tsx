@@ -518,7 +518,7 @@ describe('AcpConversationPane composer drafts and attachments', () => {
     const recentProject = {
       id: 'recent-project',
       name: 'hello anywhere',
-      root_path: '/tmp/aqbot-workspace/recent-project',
+      root_path: '/tmp/rustudio-workspace/recent-project',
       kind: 'recent_draft' as const,
       sort_order: 1,
       created_at: '2026-08-08T00:00:00Z',
@@ -613,7 +613,7 @@ describe('AcpConversationPane composer drafts and attachments', () => {
     const recentDraftProject = {
       id: 'recent-draft-project',
       name: 'New conversation',
-      root_path: '/tmp/aqbot-workspace/recent-draft-project',
+      root_path: '/tmp/rustudio-workspace/recent-draft-project',
       kind: 'recent_draft' as const,
       sort_order: 1,
       created_at: '2026-08-08T00:00:00Z',
@@ -750,7 +750,7 @@ describe('AcpConversationPane composer drafts and attachments', () => {
     const recentDraftProject = {
       id: 'delayed-recent-draft',
       name: 'New conversation',
-      root_path: '/tmp/aqbot-workspace/delayed-recent-draft',
+      root_path: '/tmp/rustudio-workspace/delayed-recent-draft',
       kind: 'recent_draft' as const,
       sort_order: 1,
       created_at: '2026-08-08T00:00:00Z',
@@ -801,7 +801,7 @@ describe('AcpConversationPane composer drafts and attachments', () => {
     const recentDraftProject = {
       id: 'retry-recent-draft',
       name: 'New conversation',
-      root_path: '/tmp/aqbot-workspace/retry-recent-draft',
+      root_path: '/tmp/rustudio-workspace/retry-recent-draft',
       kind: 'recent_draft' as const,
       sort_order: 1,
       created_at: '2026-08-08T00:00:00Z',

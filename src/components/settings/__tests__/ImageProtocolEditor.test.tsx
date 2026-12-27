@@ -16,11 +16,13 @@ describe('ImageProtocolEditor', () => {
       />,
     );
 
-    expect(screen.getByText('适配器预设')).toBeDefined();
+    expect(screen.getByText('适配器预设（协议）', { selector: 'label' })).toBeDefined();
     expect(screen.getByText('生成')).toBeDefined();
     expect(screen.getByText('区域编辑')).toBeDefined();
 
-    const [adapterSelect, authSelect] = screen.getAllByRole('combobox');
+    const selects = screen.getAllByRole('combobox');
+    const adapterSelect = selects[0];
+    const authSelect = selects[selects.length - 1];
     await user.click(adapterSelect);
     await user.click(await screen.findByText('自动识别', {
       selector: '.ant-select-item-option-content',
@@ -50,7 +52,7 @@ describe('ImageProtocolEditor', () => {
     );
 
     expect(
-      screen.getByText('当前模型默认识别为 xAI Images，可在下方显式覆盖。'),
+      screen.getByText(/当前模型默认识别为 xAI Images，可在下方显式覆盖。/),
     ).toBeDefined();
   });
 

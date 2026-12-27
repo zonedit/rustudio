@@ -1,11 +1,11 @@
 use crate::AppState;
-use aqbot_core::mcp_client::{StdioClientManager, StdioServerLaunch};
-use aqbot_core::types::*;
+use rustudio_core::mcp_client::{StdioClientManager, StdioServerLaunch};
+use rustudio_core::types::*;
 use tauri::State;
 
 #[tauri::command]
 pub async fn list_mcp_servers(state: State<'_, AppState>) -> Result<Vec<McpServer>, String> {
-    aqbot_core::repo::mcp_server::list_mcp_servers(&state.sea_db)
+    rustudio_core::repo::mcp_server::list_mcp_servers(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
 }
@@ -15,11 +15,11 @@ pub async fn create_mcp_server(
     state: State<'_, AppState>,
     input: CreateMcpServerInput,
 ) -> Result<McpServer, String> {
-    let created = aqbot_core::repo::mcp_server::create_mcp_server(&state.sea_db, input)
+    let created = rustudio_core::repo::mcp_server::create_mcp_server(&state.sea_db, input)
         .await
         .map_err(|e| e.to_string())?;
     let _lifecycle_guard = state.mcp_stdio_clients.lock_lifecycle(&created.id).await;
-    let server = aqbot_core::repo::mcp_server::get_mcp_server(&state.sea_db, &created.id)
+    let server = rustudio_core::repo::mcp_server::get_mcp_server(&state.sea_db, &created.id)
         .await
         .map_err(|e| e.to_string())?;
 
@@ -45,7 +45,7 @@ pub async fn update_mcp_server(
         || input.args.is_some()
         || input.env.is_some();
     let enabled_changed = input.enabled.is_some();
-    let server = aqbot_core::repo::mcp_server::update_mcp_server(&state.sea_db, &id, input)
+    let server = rustudio_core::repo::mcp_server::update_mcp_server(&state.sea_db, &id, input)
         .await
         .map_err(|e| e.to_string())?;
 
@@ -63,7 +63,7 @@ pub async fn update_mcp_server(
 #[tauri::command]
 pub async fn delete_mcp_server(state: State<'_, AppState>, id: String) -> Result<(), String> {
     let _lifecycle_guard = state.mcp_stdio_clients.lock_lifecycle(&id).await;
-    aqbot_core::repo::mcp_server::delete_mcp_server(&state.sea_db, &id)
+    rustudio_core::repo::mcp_server::delete_mcp_server(&state.sea_db, &id)
         .await
         .map_err(|e| e.to_string())?;
 
@@ -88,7 +88,7 @@ pub async fn list_mcp_tools(
     state: State<'_, AppState>,
     server_id: String,
 ) -> Result<Vec<ToolDescriptor>, String> {
-    let tools = aqbot_core::repo::mcp_server::list_tools_for_server(&state.sea_db, &server_id)
+    let tools = rustudio_core::repo::mcp_server::list_tools_for_server(&state.sea_db, &server_id)
         .await
         .map_err(|e| e.to_string())?;
     Ok(sanitize_tool_descriptors_for_ipc(tools))
@@ -99,12 +99,12 @@ pub async fn discover_mcp_tools(
     state: State<'_, AppState>,
     id: String,
 ) -> Result<Vec<ToolDescriptor>, String> {
-    let server = aqbot_core::repo::mcp_server::get_mcp_server(&state.sea_db, &id)
+    let server = rustudio_core::repo::mcp_server::get_mcp_server(&state.sea_db, &id)
         .await
         .map_err(|e| e.to_string())?;
 
     if server.source == "builtin" {
-        let tools = aqbot_core::repo::mcp_server::list_tools_for_server(&state.sea_db, &id)
+        let tools = rustudio_core::repo::mcp_server::list_tools_for_server(&state.sea_db, &id)
             .await
             .map_err(|e| e.to_string())?;
         return Ok(sanitize_tool_descriptors_for_ipc(tools));
@@ -132,7 +132,7 @@ pub async fn discover_mcp_tools(
                 .ok_or_else(|| "HTTP server has no endpoint configured".to_string())?;
             tokio::time::timeout(
                 timeout_duration,
-                aqbot_core::mcp_client::discover_tools_http(
+                rustudio_core::mcp_client::discover_tools_http(
                     endpoint,
                     server.headers_json.as_deref(),
                 ),
@@ -148,7 +148,7 @@ pub async fn discover_mcp_tools(
                 .ok_or_else(|| "SSE server has no endpoint configured".to_string())?;
             tokio::time::timeout(
                 timeout_duration,
-                aqbot_core::mcp_client::discover_tools_sse(
+                rustudio_core::mcp_client::discover_tools_sse(
                     endpoint,
                     server.headers_json.as_deref(),
                 ),
@@ -160,7 +160,7 @@ pub async fn discover_mcp_tools(
         other => return Err(format!("Unsupported transport: {}", other)),
     };
 
-    let tools = aqbot_core::repo::mcp_server::save_tool_descriptors(&state.sea_db, &id, tools)
+    let tools = rustudio_core::repo::mcp_server::save_tool_descriptors(&state.sea_db, &id, tools)
         .await
         .map_err(|e| e.to_string())?;
     Ok(sanitize_tool_descriptors_for_ipc(tools))
@@ -224,7 +224,7 @@ pub async fn list_tool_executions(
     conversation_id: String,
 ) -> Result<Vec<ToolExecution>, String> {
     let executions =
-        aqbot_core::repo::tool_execution::list_tool_executions(&state.sea_db, &conversation_id)
+        rustudio_core::repo::tool_execution::list_tool_executions(&state.sea_db, &conversation_id)
             .await
             .map_err(|e| e.to_string())?;
     Ok(sanitize_tool_executions_for_ipc(executions))
@@ -232,16 +232,16 @@ pub async fn list_tool_executions(
 
 fn sanitize_tool_executions_for_ipc(mut executions: Vec<ToolExecution>) -> Vec<ToolExecution> {
     for execution in &mut executions {
-        execution.id = aqbot_core::inline_media::filter_complete_inline_data(&execution.id);
+        execution.id = rustudio_core::inline_media::filter_complete_inline_data(&execution.id);
         execution.conversation_id =
-            aqbot_core::inline_media::filter_complete_inline_data(&execution.conversation_id);
+            rustudio_core::inline_media::filter_complete_inline_data(&execution.conversation_id);
         execution.server_id =
-            aqbot_core::inline_media::filter_complete_inline_data(&execution.server_id);
+            rustudio_core::inline_media::filter_complete_inline_data(&execution.server_id);
         execution.tool_name =
-            aqbot_core::inline_media::filter_complete_inline_data(&execution.tool_name);
-        execution.status = aqbot_core::inline_media::filter_complete_inline_data(&execution.status);
+            rustudio_core::inline_media::filter_complete_inline_data(&execution.tool_name);
+        execution.status = rustudio_core::inline_media::filter_complete_inline_data(&execution.status);
         execution.created_at =
-            aqbot_core::inline_media::filter_complete_inline_data(&execution.created_at);
+            rustudio_core::inline_media::filter_complete_inline_data(&execution.created_at);
         for preview in [
             &mut execution.message_id,
             &mut execution.input_preview,
@@ -250,7 +250,7 @@ fn sanitize_tool_executions_for_ipc(mut executions: Vec<ToolExecution>) -> Vec<T
             &mut execution.approval_status,
         ] {
             if let Some(value) = preview {
-                *value = aqbot_core::inline_media::filter_complete_inline_data(value);
+                *value = rustudio_core::inline_media::filter_complete_inline_data(value);
             }
         }
     }
@@ -259,16 +259,16 @@ fn sanitize_tool_executions_for_ipc(mut executions: Vec<ToolExecution>) -> Vec<T
 
 fn sanitize_tool_descriptors_for_ipc(mut descriptors: Vec<ToolDescriptor>) -> Vec<ToolDescriptor> {
     for descriptor in &mut descriptors {
-        descriptor.id = aqbot_core::inline_media::filter_complete_inline_data(&descriptor.id);
+        descriptor.id = rustudio_core::inline_media::filter_complete_inline_data(&descriptor.id);
         descriptor.server_id =
-            aqbot_core::inline_media::filter_complete_inline_data(&descriptor.server_id);
-        descriptor.name = aqbot_core::inline_media::filter_complete_inline_data(&descriptor.name);
+            rustudio_core::inline_media::filter_complete_inline_data(&descriptor.server_id);
+        descriptor.name = rustudio_core::inline_media::filter_complete_inline_data(&descriptor.name);
         for value in [
             &mut descriptor.description,
             &mut descriptor.input_schema_json,
         ] {
             if let Some(value) = value {
-                *value = aqbot_core::inline_media::filter_complete_inline_data(value);
+                *value = rustudio_core::inline_media::filter_complete_inline_data(value);
             }
         }
     }

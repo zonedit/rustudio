@@ -1,3 +1,4 @@
+import { translateZhCN } from '@/test/i18nTestTranslator';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DrawingGeneration } from '@/types';
@@ -25,7 +26,7 @@ vi.mock('react-i18next', () => ({
       'drawing.option.auto': '自动',
       'drawing.option.quality.hd': '高清',
       'drawing.option.quality.standard': '标准',
-    }[key] ?? fallback ?? key),
+    }[key] ?? fallback ?? translateZhCN(key)),
   }),
 }));
 

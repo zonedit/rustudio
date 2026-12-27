@@ -1,6 +1,6 @@
 use super::metadata::CatalogEntry;
 use super::DEFAULT_SOURCE_URL;
-use aqbot_core::types::{Model, ModelCatalogSourcePreference, ModelMetadataSource};
+use rustudio_core::types::{Model, ModelCatalogSourcePreference, ModelMetadataSource};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::Arc;

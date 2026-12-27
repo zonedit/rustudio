@@ -1,7 +1,7 @@
 use crate::AppState;
-use aqbot_core::mcp_client::StdioClientManager;
-use aqbot_core::types::*;
-use aqbot_providers::{
+use rustudio_core::mcp_client::StdioClientManager;
+use rustudio_core::types::*;
+use rustudio_providers::{
     registry::ProviderRegistry, resolve_base_url_for_type, ProviderAdapter, ProviderRequestContext,
 };
 use base64::Engine;

@@ -1,6 +1,6 @@
 # Configurer les fournisseurs
 
-AQBot se connecte simultanément à n'importe quel nombre de fournisseurs IA. Chaque fournisseur a ses propres clés API, liste de modèles et paramètres par défaut.
+Rustudio se connecte simultanément à n'importe quel nombre de fournisseurs IA. Chaque fournisseur a ses propres clés API, liste de modèles et paramètres par défaut.
 
 ## Fournisseurs supportés
 
@@ -36,46 +36,46 @@ AQBot se connecte simultanément à n'importe quel nombre de fournisseurs IA. Ch
 
 ## Importer depuis un lien Web
 
-Les sites de fournisseurs, tableaux de bord de services relais, plateformes de modèles privées ou pages de passerelle locale peuvent proposer un lien **Ouvrir dans AQBot**. Lorsqu'un utilisateur clique dessus, le navigateur ouvre l'application de bureau AQBot, AQBot passe à **Paramètres → Fournisseurs**, affiche une boîte de confirmation et importe la configuration uniquement après confirmation.
+Les sites de fournisseurs, tableaux de bord de services relais, plateformes de modèles privées ou pages de passerelle locale peuvent proposer un lien **Ouvrir dans Rustudio**. Lorsqu'un utilisateur clique dessus, le navigateur ouvre l'application de bureau Rustudio, Rustudio passe à **Paramètres → Fournisseurs**, affiche une boîte de confirmation et importe la configuration uniquement après confirmation.
 
 ### Parcours utilisateur
 
-1. Installez et ouvrez une version d'AQBot compatible avec les liens de fournisseur.
-2. Cliquez sur le lien **Ouvrir dans AQBot** fourni par le fournisseur dans le navigateur.
-3. Vérifiez dans AQBot le nom du fournisseur, l'URL de base, le type de fournisseur et le préfixe de la clé API.
-4. AQBot réutilise un fournisseur existant avec le même couple **URL de base + type**. S'il n'existe pas, AQBot en crée un nouveau et ajoute la clé API seulement si elle n'est pas déjà présente.
+1. Installez et ouvrez une version d'Rustudio compatible avec les liens de fournisseur.
+2. Cliquez sur le lien **Ouvrir dans Rustudio** fourni par le fournisseur dans le navigateur.
+3. Vérifiez dans Rustudio le nom du fournisseur, l'URL de base, le type de fournisseur et le préfixe de la clé API.
+4. Rustudio réutilise un fournisseur existant avec le même couple **URL de base + type**. S'il n'existe pas, Rustudio en crée un nouveau et ajoute la clé API seulement si elle n'est pas déjà présente.
 
-AQBot ne valide pas automatiquement la clé et ne récupère pas automatiquement les modèles. Après l'import, cliquez sur **Récupérer les modèles** ou ajoutez des modèles manuellement.
+Rustudio ne valide pas automatiquement la clé et ne récupère pas automatiquement les modèles. Après l'import, cliquez sur **Récupérer les modèles** ou ajoutez des modèles manuellement.
 
 ### Format du lien
 
 ```text
-aqbot://providers?name=<name>&baseurl=<base-url>&apikey=<api-key>&type=<provider-type>
+rustudio://providers?name=<name>&baseurl=<base-url>&apikey=<api-key>&type=<provider-type>
 ```
 
 Exemple :
 
 ```text
-aqbot://providers?name=OpenAI&baseurl=https%3A%2F%2Fapi.openai.com&apikey=sk-xxx&type=openai
+rustudio://providers?name=OpenAI&baseurl=https%3A%2F%2Fapi.openai.com&apikey=sk-xxx&type=openai
 ```
 
 ### Paramètres
 
 | Paramètre | Obligatoire | Description |
 |-----------|-------------|-------------|
-| `name` | Oui | Nom affiché dans AQBot, par exemple `OpenAI` ou `My Relay` |
+| `name` | Oui | Nom affiché dans Rustudio, par exemple `OpenAI` ou `My Relay` |
 | `baseurl` | Oui | URL de base encodée. Seuls `http` et `https` sont acceptés ; query et hash sont refusés. |
-| `apikey` | Oui | Clé API à enregistrer dans AQBot. AQBot n'affiche qu'un préfixe dans la boîte de confirmation. |
+| `apikey` | Oui | Clé API à enregistrer dans Rustudio. Rustudio n'affiche qu'un préfixe dans la boîte de confirmation. |
 | `type` | Oui | Type de fournisseur. Valeurs autorisées : `openai`, `openai_responses`, `anthropic`, `gemini`, `custom`. |
 
-`baseurl` peut utiliser le suffixe forcé existant d'AQBot, par exemple `https://example.com!`. L'import par lien ne définit pas `api_path` ; AQBot continue d'utiliser le chemin par défaut du type de fournisseur choisi.
+`baseurl` peut utiliser le suffixe forcé existant d'Rustudio, par exemple `https://example.com!`. L'import par lien ne définit pas `api_path` ; Rustudio continue d'utiliser le chemin par défaut du type de fournisseur choisi.
 
 ### Configuration du site Web
 
 Encodez toutes les valeurs dynamiques avec `encodeURIComponent` ou `URLSearchParams` :
 
 ```html
-<a id="open-aqbot" href="#">Ouvrir dans AQBot</a>
+<a id="open-rustudio" href="#">Ouvrir dans Rustudio</a>
 
 <script>
   const provider = {
@@ -92,7 +92,7 @@ Encodez toutes les valeurs dynamiques avec `encodeURIComponent` ou `URLSearchPar
     type: provider.type,
   });
 
-  document.getElementById('open-aqbot').href = `aqbot://providers?${params.toString()}`;
+  document.getElementById('open-rustudio').href = `rustudio://providers?${params.toString()}`;
 </script>
 ```
 
@@ -103,22 +103,22 @@ Une clé API dans une URL peut être visible dans l'historique du navigateur, le
 :::
 
 ::: tip Test
-`aqbot://` est un protocole personnalisé enregistré par l'application de bureau installée. Exécuter uniquement le site Web ou le serveur de développement Vite n'enregistre pas ce protocole. Si le lien n'ouvre pas AQBot, installez ou reconstruisez d'abord la dernière application de bureau AQBot.
+`rustudio://` est un protocole personnalisé enregistré par l'application de bureau installée. Exécuter uniquement le site Web ou le serveur de développement Vite n'enregistre pas ce protocole. Si le lien n'ouvre pas Rustudio, installez ou reconstruisez d'abord la dernière application de bureau Rustudio.
 :::
 
 ---
 
 ## Importer depuis CC Switch
 
-AQBot peut scanner les configurations fournisseur de CC Switch depuis Settings -> Providers. Vérifiez chaque candidat, sélectionnez les lignes importables, puis importez fournisseurs, Base URLs, clés API et listes de modèles. Les entrées OAuth-only ou sans clé réutilisable sont ignorées avec une raison visible.
+Rustudio peut scanner les configurations fournisseur de CC Switch depuis Settings -> Providers. Vérifiez chaque candidat, sélectionnez les lignes importables, puis importez fournisseurs, Base URLs, clés API et listes de modèles. Les entrées OAuth-only ou sans clé réutilisable sont ignorées avec une raison visible.
 
 ## Corps de requête modèle avancé
 
-Chaque modèle peut définir extra_body, un objet JSON ajouté à plat aux requêtes OpenAI-compatible Chat Completions. Il sert aux options propres aux fournisseurs comme enable_thinking. AQBot valide le JSON et bloque l’écrasement de model, messages, stream, tools et des champs de sampling de base.
+Chaque modèle peut définir extra_body, un objet JSON ajouté à plat aux requêtes OpenAI-compatible Chat Completions. Il sert aux options propres aux fournisseurs comme enable_thinking. Rustudio valide le JSON et bloque l’écrasement de model, messages, stream, tools et des champs de sampling de base.
 
 ## Rotation de clés multiples
 
-AQBot supporte plusieurs clés API par fournisseur pour la distribution de charge et l'évitement des limites de débit. Cliquez sur **Ajouter une clé** dans le panneau de détails du fournisseur.
+Rustudio supporte plusieurs clés API par fournisseur pour la distribution de charge et l'évitement des limites de débit. Cliquez sur **Ajouter une clé** dans le panneau de détails du fournisseur.
 
 ---
 
@@ -135,7 +135,7 @@ Chaque modèle peut avoir ses propres paramètres par défaut : température, to
 ### Ollama (modèles locaux)
 
 1. Installez et démarrez [Ollama](https://ollama.com/).
-2. Dans AQBot, créez un nouveau fournisseur avec le type **OpenAI**.
+2. Dans Rustudio, créez un nouveau fournisseur avec le type **OpenAI**.
 3. Définissez l'**URL de base** à `http://localhost:11434`.
 4. Cliquez sur **Récupérer les modèles** pour découvrir les modèles téléchargés localement.
 

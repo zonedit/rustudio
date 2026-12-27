@@ -4,7 +4,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{json_error, AQBotError, Result, GLOBAL_STATE_BACKUP_FILE, GLOBAL_STATE_FILE};
+use super::{json_error, RustudioError, Result, GLOBAL_STATE_BACKUP_FILE, GLOBAL_STATE_FILE};
 
 pub(super) fn sync_workspace_roots(
     codex_home: &Path,
@@ -14,7 +14,7 @@ pub(super) fn sync_workspace_roots(
     let content = match fs::read_to_string(&path) {
         Ok(content) => content,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(0),
-        Err(error) => return Err(AQBotError::Io(error)),
+        Err(error) => return Err(RustudioError::Io(error)),
     };
     let mut state: Value = serde_json::from_str(&content).map_err(json_error)?;
     let original_state = state.clone();
@@ -55,7 +55,7 @@ pub(super) fn read_global_state_text(codex_home: &Path) -> Result<Option<String>
     match fs::read_to_string(codex_home.join(GLOBAL_STATE_FILE)) {
         Ok(content) => Ok(Some(content)),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
-        Err(error) => Err(AQBotError::Io(error)),
+        Err(error) => Err(RustudioError::Io(error)),
     }
 }
 

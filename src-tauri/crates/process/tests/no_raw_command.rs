@@ -1,7 +1,7 @@
 //! Guard against console windows flashing on Windows.
 //!
-//! Every child process AQBot starts on Windows must go through
-//! `aqbot_process::std_command` / `aqbot_process::tokio_command` (or call
+//! Every child process Rustudio starts on Windows must go through
+//! `rustudio_process::std_command` / `rustudio_process::tokio_command` (or call
 //! `HideConsoleWindow::hide_console_window`), otherwise each spawn of a
 //! console program such as `where`, `git` or `node` pops up a terminal window.
 //!
@@ -55,6 +55,7 @@ fn is_skipped_dir(relative: &Path) -> bool {
     matches!(name, "target" | "tests" | "node_modules" | "gen")
         || relative == Path::new("crates/process")
         || relative == Path::new("crates/open-agent-sdk")
+        || relative == Path::new("vendor/open-agent-sdk")
 }
 
 fn workspace_root() -> PathBuf {
@@ -120,7 +121,7 @@ fn background_processes_use_console_hiding_helpers() {
     assert!(
         problems.is_empty(),
         "Raw child-process construction would flash a console window on Windows.\n\
-         Use aqbot_process::std_command / aqbot_process::tokio_command instead.\n\
+         Use rustudio_process::std_command / rustudio_process::tokio_command instead.\n\
          If the call can never run on Windows (cfg-gated or test-only), add it to \
          ALLOWED in {} with the reason.\n\n{}",
         file!(),

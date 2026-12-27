@@ -2,7 +2,7 @@
 //! Source: model_prices_and_context_window.json from BerriAI/LiteLLM,
 //! distributed under the MIT license; see THIRD_PARTY_NOTICES.md.
 
-use aqbot_core::types::{ModelType, ProviderType};
+use rustudio_core::types::{ModelType, ProviderType};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 

@@ -1,4 +1,4 @@
-use aqbot_core::types::{AppSettings, ModelParamOverrides};
+use rustudio_core::types::{AppSettings, ModelParamOverrides};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct EffectiveChatModelParams {

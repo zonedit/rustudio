@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { parseDeveloperIdIdentities, resolveSigningIdentity } from "./signing-identity.mjs";
 
-const output = `  1) 3DFB464C3E80311966CFDF12FD24100AA3C37738 "AQBot Dev"
+const output = `  1) 3DFB464C3E80311966CFDF12FD24100AA3C37738 "Rustudio Dev"
   2) 0123456789ABCDEF0123456789ABCDEF01234567 "Developer ID Application: Example Corp (ABCDE12345)"
   3) 319F9217A02978A18033419A6023046CEB2825CA "Apple Development: someone@example.com (ZZZZZ99999)"
      3 valid identities found

@@ -157,7 +157,7 @@ def build_og_image(loc: Locale, tagline: str, platforms: str, out_path: Path) ->
     with Image.open(STATIC_DIR / "img" / "logo.png") as logo:
         logo = logo.convert("RGBA").resize((88, 88), Image.LANCZOS)
     img.paste(logo, (72, 84), logo)
-    draw.text((180, 74), "AQBot", font=title_font, fill=ink)
+    draw.text((180, 74), "Rustudio", font=title_font, fill=ink)
     cjk = loc.script in {"sc", "tc", "jp", "kr"}
     text = tagline if loc.script not in UNSHAPED_SCRIPTS else None
     y = 236
@@ -166,7 +166,7 @@ def build_og_image(loc: Locale, tagline: str, platforms: str, out_path: Path) ->
         y += 66 if cjk else 60
     draw.rectangle((72, 492, 136, 496), fill=brand)
     draw.text((72, 516), platforms, font=small_font, fill=muted)
-    draw.text((72, 552), "app.aqbot.top", font=small_font, fill=brand)
+    draw.text((72, 552), "rustudio.invalid", font=small_font, fill=brand)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path, "PNG", optimize=True)
 

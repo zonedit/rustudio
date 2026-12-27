@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
   <key>NSMicrophoneUsageDescription</key>
-  <string>AQBot uses the microphone for voice chat.</string>
+  <string>Rustudio uses the microphone for voice chat.</string>
 </dict>
 </plist>

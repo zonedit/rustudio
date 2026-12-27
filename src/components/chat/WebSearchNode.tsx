@@ -82,7 +82,7 @@ function SearchQuerySummaryPanel({
       <Think
         title={(
           <span
-            data-aqbot-search-query-status={status}
+            data-rustudio-search-query-status={status}
             style={{ color: isError ? token.colorError : undefined }}
           >
             {title}
@@ -90,7 +90,7 @@ function SearchQuerySummaryPanel({
         )}
         blink={isLoading}
         loading={isLoading ? (
-          <SyncOutlined style={{ fontSize: 12, animation: 'aqbot-think-spin 1s linear infinite' }} />
+          <SyncOutlined style={{ fontSize: 12, animation: 'rustudio-think-spin 1s linear infinite' }} />
         ) : false}
         icon={isError ? <AlertCircle size={14} /> : <Search size={14} />}
         expanded={expanded}

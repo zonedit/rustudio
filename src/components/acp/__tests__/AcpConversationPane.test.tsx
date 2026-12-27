@@ -68,31 +68,31 @@ describe('AcpConversationPane', () => {
     const localizedStatuses = [
       [ACP_STATUS_FIRST_OUTPUT_SILENCE, 'agentPage.interactionSilenceHint'],
       [ACP_STATUS_CANCELLING, 'agentPage.interactionCancelling'],
-      ['aqbot:cancel-restarting', 'agentPage.interactionCancelRestarting'],
-      ['aqbot:using-shared-agent', 'agentPage.interactionUsingSharedAgent'],
-      ['aqbot:launching-agent', 'agentPage.interactionLaunchingAgent'],
-      ['aqbot:agent-ready', 'agentPage.interactionAgentReady'],
-      ['aqbot:restoring-session', 'agentPage.interactionRestoringSession'],
-      ['aqbot:saved-session-expired', 'agentPage.interactionSavedSessionExpired'],
-      ['aqbot:creating-session', 'agentPage.interactionCreatingSession'],
-      ['aqbot:sending-prompt', 'agentPage.interactionSendingPrompt'],
-      ['aqbot:session-expired', 'agentPage.interactionSessionExpired'],
+      ['rustudio:cancel-restarting', 'agentPage.interactionCancelRestarting'],
+      ['rustudio:using-shared-agent', 'agentPage.interactionUsingSharedAgent'],
+      ['rustudio:launching-agent', 'agentPage.interactionLaunchingAgent'],
+      ['rustudio:agent-ready', 'agentPage.interactionAgentReady'],
+      ['rustudio:restoring-session', 'agentPage.interactionRestoringSession'],
+      ['rustudio:saved-session-expired', 'agentPage.interactionSavedSessionExpired'],
+      ['rustudio:creating-session', 'agentPage.interactionCreatingSession'],
+      ['rustudio:sending-prompt', 'agentPage.interactionSendingPrompt'],
+      ['rustudio:session-expired', 'agentPage.interactionSessionExpired'],
     ] as const;
 
     for (const [status, expectedKey] of localizedStatuses) {
       expect(localizeAcpStatus(status, translate)).toBe(expectedKey);
     }
     expect(localizeAcpStatus(
-      'aqbot:grok-retry:{"attempt":2,"maximum":5,"detail":"timeout"}',
+      'rustudio:grok-retry:{"attempt":2,"maximum":5,"detail":"timeout"}',
       interpolate,
     )).toBe('网络重试 2/5: timeout');
     expect(localizeAcpStatus(
-      'aqbot:grok-retry:{"attempt":2}',
+      'rustudio:grok-retry:{"attempt":2}',
       interpolate,
     )).toBe('网络重试 2');
-    expect(localizeAcpStatus('aqbot:grok-retry:{}', interpolate)).toBe('网络重试');
-    expect(localizeAcpStatus('aqbot:grok-retry:{bad-json}', interpolate))
-      .toBe('aqbot:grok-retry:{bad-json}');
+    expect(localizeAcpStatus('rustudio:grok-retry:{}', interpolate)).toBe('网络重试');
+    expect(localizeAcpStatus('rustudio:grok-retry:{bad-json}', interpolate))
+      .toBe('rustudio:grok-retry:{bad-json}');
     expect(localizeAcpStatus('Agent-defined retry 2/5: timeout', translate))
       .toBe('Agent-defined retry 2/5: timeout');
     expect(localizeAcpStatus('toString', translate)).toBe('toString');
@@ -527,7 +527,7 @@ describe('AcpConversationPane', () => {
     const markdown = await screen.findByTestId('chat-markdown');
     expect(markdown).toHaveAttribute(
       'data-content',
-      '<think>\n正在分析项目结构<!--aqbot-thinking-loading-->\n</think>\n\n',
+      '<think>\n正在分析项目结构<!--rustudio-thinking-loading-->\n</think>\n\n',
     );
   });
 
@@ -976,7 +976,7 @@ describe('AcpConversationPane', () => {
         ],
       },
       configOptions: [{
-        id: 'aqbot_grok_permission',
+        id: 'rustudio_grok_permission',
         name: 'Permissions',
         category: 'permissions',
         type: 'select',
@@ -1026,7 +1026,7 @@ describe('AcpConversationPane', () => {
     await waitFor(() => {
       expect(invokeMock).toHaveBeenCalledWith('acp_set_config_option', {
         threadId: 'thread-1',
-        configId: 'aqbot_grok_permission',
+        configId: 'rustudio_grok_permission',
         value: 'default',
       });
     });
@@ -1439,7 +1439,7 @@ describe('AcpConversationPane', () => {
           role: 'assistant',
           content: [
             'Before plan.',
-            '<acp-plan data-aqbot="1" id="plan-1" message="assistant-1" status="abandoned" title="Plan review">## Plan\n1. Inspect\n2. Ship</acp-plan>',
+            '<acp-plan data-rustudio="1" id="plan-1" message="assistant-1" status="abandoned" title="Plan review">## Plan\n1. Inspect\n2. Ship</acp-plan>',
             'After plan was abandoned.',
           ].join('\n\n'),
           status: 'done',
@@ -1499,7 +1499,7 @@ describe('AcpConversationPane', () => {
           role: 'assistant',
           content: [
             'Before.',
-            '<acp-plan data-aqbot="1" id="plan-persist" message="assistant-1" status="approved" title="Plan review">## Persisted plan body</acp-plan>',
+            '<acp-plan data-rustudio="1" id="plan-persist" message="assistant-1" status="approved" title="Plan review">## Persisted plan body</acp-plan>',
             'After.',
           ].join('\n\n'),
           status: 'done',
@@ -1530,7 +1530,7 @@ describe('AcpConversationPane', () => {
           ? {
               ...option,
               currentValue: 'medium',
-              _meta: { aqbotSpawnArg: '--reasoning-effort' },
+              _meta: { rustudioSpawnArg: '--reasoning-effort' },
             }
           : option,
       ),
@@ -1541,7 +1541,7 @@ describe('AcpConversationPane', () => {
           ...sessionSnapshot,
           configOptions: sessionSnapshot.configOptions.map((option) =>
             option.id === 'reasoning_effort'
-              ? { ...option, _meta: { aqbotSpawnArg: '--reasoning-effort' } }
+              ? { ...option, _meta: { rustudioSpawnArg: '--reasoning-effort' } }
               : option,
           ),
         },
@@ -1567,7 +1567,7 @@ describe('AcpConversationPane', () => {
       ...sessionSnapshot,
       configOptions: sessionSnapshot.configOptions.map((option) =>
         option.id === 'model'
-          ? { ...option, currentValue: 'gpt-5.6-sol', _meta: { aqbotSpawnArg: '--model' } }
+          ? { ...option, currentValue: 'gpt-5.6-sol', _meta: { rustudioSpawnArg: '--model' } }
           : option,
       ),
     };
@@ -1577,7 +1577,7 @@ describe('AcpConversationPane', () => {
           ...sessionSnapshot,
           configOptions: sessionSnapshot.configOptions.map((option) =>
             option.id === 'model'
-              ? { ...option, _meta: { aqbotSpawnArg: '--model' } }
+              ? { ...option, _meta: { rustudioSpawnArg: '--model' } }
               : option,
           ),
         },

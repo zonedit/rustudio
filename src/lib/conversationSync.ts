@@ -6,7 +6,7 @@ function canUseTauriEvents(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 }
 
-export const CONVERSATION_SYNC_EVENT = 'aqbot:conversation-sync';
+export const CONVERSATION_SYNC_EVENT = 'rustudio:conversation-sync';
 
 export type ConversationSyncKind = 'messages-changed' | 'conversation-meta';
 

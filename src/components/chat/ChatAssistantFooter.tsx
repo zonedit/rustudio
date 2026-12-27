@@ -357,7 +357,7 @@ function DeleteLastVersionPopover({
       }
     >
       <Tooltip title={t('chat.delete')}>
-        <span className="aqbot-action-item" style={{ color: token.colorError }}>
+        <span className="rustudio-action-item" style={{ color: token.colorError }}>
           <Trash2 size={14} />
         </span>
       </Tooltip>
@@ -534,7 +534,7 @@ export function AssistantFooter({
                   overrideCurrentModel={currentModelOverride}
                 >
                   <Tooltip title={t('chat.switchModel')}>
-                    <span className="aqbot-action-item" style={{ color: token.colorTextSecondary }}>
+                    <span className="rustudio-action-item" style={{ color: token.colorTextSecondary }}>
                       <ArrowLeftRight size={14} />
                     </span>
                   </Tooltip>
@@ -571,7 +571,7 @@ export function AssistantFooter({
                   placement="bottom"
                 >
                   <Tooltip title={t('chat.branchConversation')}>
-                    <span className="aqbot-action-item" style={{ color: token.colorTextSecondary }}>
+                    <span className="rustudio-action-item" style={{ color: token.colorTextSecondary }}>
                       <GitBranch size={14} />
                     </span>
                   </Tooltip>
@@ -631,7 +631,7 @@ export function AssistantFooter({
                     cancelText={t('common.cancel')}
                   >
                     <Tooltip title={t('chat.delete')}>
-                      <span className="aqbot-action-item" style={{ color: token.colorError }}>
+                      <span className="rustudio-action-item" style={{ color: token.colorError }}>
                         <Trash2 size={14} />
                       </span>
                     </Tooltip>

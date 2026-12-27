@@ -1,3 +1,4 @@
+import { translateZhCN } from '@/test/i18nTestTranslator';
 import { App } from 'antd';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -7,12 +8,12 @@ import { ChatImageNode } from '../ChatImageNode';
 const imageActions = vi.hoisted(() => ({
   copyChatImage: vi.fn(async (_src: string) => undefined),
   saveChatImage: vi.fn(async (_src: string, _defaultName?: string) => true),
-  getDefaultImageFilename: vi.fn((_src: string, _alt?: string | null) => 'aqbot-image.png'),
+  getDefaultImageFilename: vi.fn((_src: string, _alt?: string | null) => 'rustudio-image.png'),
 }));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (_key: string, fallback?: string) => fallback ?? _key,
+    t: (_key: string, _fallback?: string) => translateZhCN(_key),
   }),
 }));
 
@@ -48,11 +49,11 @@ describe('ChatImageNode', () => {
   it('shows a loading region until the image finishes loading', () => {
     renderNode();
 
-    expect(screen.getByText('图片加载中...')).toBeInTheDocument();
+    expect(screen.getByText(/图片加载中[.…]+/)).toBeInTheDocument();
 
     fireEvent.load(screen.getByAltText('generated preview'));
 
-    expect(screen.queryByText('图片加载中...')).not.toBeInTheDocument();
+    expect(screen.queryByText(/图片加载中[.…]+/)).not.toBeInTheDocument();
   });
 
   it('renders an antd error alert with the image link when loading fails', () => {
@@ -81,11 +82,11 @@ describe('ChatImageNode', () => {
       </App>,
     );
 
-    expect(screen.getByText('图片加载中...')).toBeInTheDocument();
+    expect(screen.getByText(/图片加载中[.…]+/)).toBeInTheDocument();
 
     fireEvent.load(screen.getByAltText('html preview'));
 
-    expect(screen.queryByText('图片加载中...')).not.toBeInTheDocument();
+    expect(screen.queryByText(/图片加载中[.…]+/)).not.toBeInTheDocument();
   });
 
   it('copies and saves a loaded image through the image actions', async () => {
@@ -99,6 +100,6 @@ describe('ChatImageNode', () => {
     await waitFor(() => expect(imageActions.copyChatImage).toHaveBeenCalledWith(src));
 
     await user.click(screen.getByRole('button', { name: '保存图片' }));
-    await waitFor(() => expect(imageActions.saveChatImage).toHaveBeenCalledWith(src, 'aqbot-image.png'));
+    await waitFor(() => expect(imageActions.saveChatImage).toHaveBeenCalledWith(src, 'rustudio-image.png'));
   });
 });

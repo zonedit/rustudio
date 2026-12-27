@@ -1,11 +1,11 @@
 use std::path::{Path, PathBuf};
 
-use aqbot_core::repo::codex_session_visibility::repair_codex_session_visibility_at;
+use rustudio_core::repo::codex_session_visibility::repair_codex_session_visibility_at;
 use sea_orm::{ConnectionTrait, Database, DbBackend, Statement};
 use serde_json::{json, Value};
 fn codex_home_root() -> PathBuf {
     std::env::temp_dir().join(format!(
-        "aqbot-codex-session-visibility-{}-{}",
+        "rustudio-codex-session-visibility-{}-{}",
         std::process::id(),
         uuid::Uuid::new_v4()
     ))
@@ -177,7 +177,7 @@ base_url = "http://localhost:1234/v1"
         .backup_dir
         .as_deref()
         .expect("backup dir")
-        .contains("aqbot-session-visibility"));
+        .contains("rustudio-session-visibility"));
     assert!(result
         .encrypted_content_warning
         .as_deref()

@@ -2,14 +2,14 @@ use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use aqbot_core::embedding::{
+use rustudio_core::embedding::{
     artifact_file_path, huggingface_file_url, inspect_artifact, inspect_file, partial_path,
     publish_partial, uninstall_artifact, EmbeddingArtifactStatus, MULTILINGUAL_E5_SMALL_INT8,
 };
 use futures::StreamExt;
 use tauri::{AppHandle, Emitter, State};
 
-use crate::paths::aqbot_home;
+use crate::paths::rustudio_home;
 use crate::AppState;
 
 struct InstallJob {
@@ -32,7 +32,7 @@ struct ArtifactProgress {
 
 #[tauri::command]
 pub async fn get_embedding_artifact_status() -> Result<EmbeddingArtifactStatus, String> {
-    let mut status = inspect_artifact(&aqbot_home());
+    let mut status = inspect_artifact(&rustudio_home());
     if let Ok(guard) = install_job().lock() {
         if guard.is_some() && status.status == "missing" {
             status.status = "downloading".into();
@@ -56,7 +56,7 @@ pub async fn install_embedding_artifact(
     app: AppHandle,
     _state: State<'_, AppState>,
 ) -> Result<EmbeddingArtifactStatus, String> {
-    let current = inspect_artifact(&aqbot_home());
+    let current = inspect_artifact(&rustudio_home());
     if current.status == "installed" {
         return Ok(current);
     }
@@ -67,7 +67,7 @@ pub async fn install_embedding_artifact(
             .lock()
             .map_err(|_| "embedding install lock poisoned")?;
         if guard.is_some() {
-            return Err(aqbot_core::error::coded_error(
+            return Err(rustudio_core::error::coded_error(
                 "EMBEDDING_ARTIFACT_BUSY",
                 serde_json::json!({}),
             )
@@ -85,10 +85,10 @@ pub async fn install_embedding_artifact(
             *guard = None;
         }
         let status = match result {
-            Ok(()) => inspect_artifact(&aqbot_home()),
+            Ok(()) => inspect_artifact(&rustudio_home()),
             Err(error) => {
                 tracing::error!("embedding artifact install failed: {error}");
-                let mut status = inspect_artifact(&aqbot_home());
+                let mut status = inspect_artifact(&rustudio_home());
                 if status.status == "missing" {
                     status.status = "failed".into();
                 }
@@ -105,7 +105,7 @@ pub async fn install_embedding_artifact(
         );
     });
 
-    let mut status = inspect_artifact(&aqbot_home());
+    let mut status = inspect_artifact(&rustudio_home());
     status.status = "downloading".into();
     Ok(status)
 }
@@ -116,9 +116,9 @@ async fn run_install(app: AppHandle, cancel: Arc<AtomicBool>) -> Result<(), Stri
 }
 
 pub(crate) async fn ensure_runtime_files() -> Result<(), String> {
-    let status = inspect_artifact(&aqbot_home());
+    let status = inspect_artifact(&rustudio_home());
     if status.status != "installed" {
-        return Err(aqbot_core::error::coded_error(
+        return Err(rustudio_core::error::coded_error(
             "EMBEDDING_ARTIFACT_MISSING",
             serde_json::json!({ "backend": "builtin", "status": status.status }),
         )
@@ -129,7 +129,7 @@ pub(crate) async fn ensure_runtime_files() -> Result<(), String> {
 }
 
 async fn ensure_onnxruntime() -> Result<(), String> {
-    crate::onnxruntime_dylib::ensure_installed(&aqbot_home())
+    crate::onnxruntime_dylib::ensure_installed(&rustudio_home())
         .await
         .map(|_| ())
         .map_err(|error| error.to_string())
@@ -139,9 +139,9 @@ async fn download_missing_files(
     app: Option<&AppHandle>,
     cancel: Arc<AtomicBool>,
 ) -> Result<(), String> {
-    let home = aqbot_home();
+    let home = rustudio_home();
     let client = reqwest::Client::builder()
-        .user_agent("AQBot/1.0")
+        .user_agent("Rustudio/1.0")
         .build()
         .map_err(|e| e.to_string())?;
 
@@ -193,6 +193,6 @@ async fn download_missing_files(
 #[tauri::command]
 pub async fn uninstall_embedding_artifact() -> Result<EmbeddingArtifactStatus, String> {
     crate::embedding_runtime::unload();
-    uninstall_artifact(&aqbot_home()).map_err(|e| e.to_string())?;
-    Ok(inspect_artifact(&aqbot_home()))
+    uninstall_artifact(&rustudio_home()).map_err(|e| e.to_string())?;
+    Ok(inspect_artifact(&rustudio_home()))
 }

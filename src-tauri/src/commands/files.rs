@@ -1,5 +1,5 @@
 use crate::AppState;
-use aqbot_core::repo::stored_file::StoredFile;
+use rustudio_core::repo::stored_file::StoredFile;
 use serde::Serialize;
 use std::net::IpAddr;
 use std::time::Duration;
@@ -84,8 +84,8 @@ async fn upload_file_using(
     conversation_id: Option<&str>,
 ) -> Result<StoredFile, String> {
     use base64::Engine;
-    if aqbot_core::inline_media::contains_inline_image_data(file_name)
-        || aqbot_core::inline_media::contains_inline_image_data(mime_type)
+    if rustudio_core::inline_media::contains_inline_image_data(file_name)
+        || rustudio_core::inline_media::contains_inline_image_data(mime_type)
     {
         return Err("File metadata contains inline image data".to_string());
     }
@@ -93,17 +93,17 @@ async fn upload_file_using(
         .decode(data)
         .map_err(|e| format!("Invalid base64: {}", e))?;
 
-    aqbot_core::storage_paths::ensure_documents_dirs()
+    rustudio_core::storage_paths::ensure_documents_dirs()
         .map_err(|e| format!("Failed to ensure documents dirs: {}", e))?;
-    let file_store = aqbot_core::file_store::FileStore::new();
-    let _file_reference_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let file_store = rustudio_core::file_store::FileStore::new();
+    let _file_reference_guard = rustudio_core::repo::stored_file::lock_file_references().await;
 
     let saved = file_store
         .save_file(&bytes, file_name, mime_type)
         .map_err(|e| e.to_string())?;
 
-    let id = aqbot_core::utils::gen_id();
-    let stored = aqbot_core::repo::stored_file::create_stored_file(
+    let id = rustudio_core::utils::gen_id();
+    let stored = rustudio_core::repo::stored_file::create_stored_file(
         db,
         &id,
         &saved.hash,
@@ -119,7 +119,7 @@ async fn upload_file_using(
         Ok(stored) => stored,
         Err(error) => {
             let cleanup_error = if saved.created {
-                match aqbot_core::repo::stored_file::count_stored_files_with_storage_path(
+                match rustudio_core::repo::stored_file::count_stored_files_with_storage_path(
                     db,
                     &saved.storage_path,
                 )
@@ -147,11 +147,11 @@ async fn upload_file_using(
 #[tauri::command]
 pub async fn download_file(state: State<'_, AppState>, file_id: String) -> Result<String, String> {
     use base64::Engine;
-    let file = aqbot_core::repo::stored_file::get_stored_file(&state.sea_db, &file_id)
+    let file = rustudio_core::repo::stored_file::get_stored_file(&state.sea_db, &file_id)
         .await
         .map_err(|e| e.to_string())?;
 
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
 
     let data = file_store
         .read_file(&file.storage_path)
@@ -174,7 +174,7 @@ pub async fn fetch_remote_image(url: String) -> Result<RemoteImageResponse, Stri
 
     let response = client
         .get(parsed)
-        .header(USER_AGENT, "AQBot/remote-image-fetch")
+        .header(USER_AGENT, "Rustudio/remote-image-fetch")
         .send()
         .await
         .map_err(|e| format!("Failed to download image: {e}"))?;
@@ -212,7 +212,7 @@ pub async fn list_files(
     state: State<'_, AppState>,
     conversation_id: String,
 ) -> Result<Vec<StoredFile>, String> {
-    aqbot_core::repo::stored_file::list_stored_files_by_conversation(
+    rustudio_core::repo::stored_file::list_stored_files_by_conversation(
         &state.sea_db,
         &conversation_id,
     )
@@ -222,7 +222,7 @@ pub async fn list_files(
 
 #[tauri::command]
 pub async fn delete_file(state: State<'_, AppState>, file_id: String) -> Result<(), String> {
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
     super::file_cleanup::delete_attachment_reference(&state.sea_db, &file_store, &file_id).await
 }
 
@@ -258,15 +258,15 @@ mod tests {
 
     #[tokio::test]
     async fn upload_removes_new_physical_file_when_database_registration_fails() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        let bytes = format!("orphan-test-{}", aqbot_core::utils::gen_id()).into_bytes();
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        let bytes = format!("orphan-test-{}", rustudio_core::utils::gen_id()).into_bytes();
         let encoded = base64::engine::general_purpose::STANDARD.encode(&bytes);
-        let file_name = format!("orphan-{}.png", aqbot_core::utils::gen_id());
+        let file_name = format!("orphan-{}.png", rustudio_core::utils::gen_id());
         let mime_type = "image/png";
-        let expected_path = aqbot_core::storage_paths::build_relative_path(
+        let expected_path = rustudio_core::storage_paths::build_relative_path(
             &file_name,
             mime_type,
-            &aqbot_core::file_store::FileStore::hash_bytes(&bytes),
+            &rustudio_core::file_store::FileStore::hash_bytes(&bytes),
         );
 
         let result = upload_file_using(
@@ -279,10 +279,10 @@ mod tests {
         .await;
 
         assert!(result.is_err());
-        assert!(!aqbot_core::file_store::FileStore::new()
+        assert!(!rustudio_core::file_store::FileStore::new()
             .resolve_path(&expected_path)
             .exists());
-        assert!(aqbot_core::repo::stored_file::list_all_stored_files(&db)
+        assert!(rustudio_core::repo::stored_file::list_all_stored_files(&db)
             .await
             .unwrap()
             .is_empty());
@@ -290,7 +290,7 @@ mod tests {
 
     #[tokio::test]
     async fn upload_rejects_inline_data_in_metadata_before_writing() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let encoded = base64::engine::general_purpose::STANDARD.encode(b"metadata-test");
 
         let error = upload_file_using(
@@ -305,7 +305,7 @@ mod tests {
 
         assert!(error.contains("metadata"));
         assert!(!error.contains("SECRET"));
-        assert!(aqbot_core::repo::stored_file::list_all_stored_files(&db)
+        assert!(rustudio_core::repo::stored_file::list_all_stored_files(&db)
             .await
             .unwrap()
             .is_empty());

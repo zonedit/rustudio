@@ -29,7 +29,7 @@ function isHttpImageSource(src: string) {
 function isStoredMediaHttpSource(src: string) {
   try {
     const url = new URL(src.trim());
-    return url.protocol === 'http:' && url.hostname === 'aqbot-media.localhost';
+    return url.protocol === 'http:' && url.hostname === 'rustudio-media.localhost';
   } catch {
     return false;
   }
@@ -76,7 +76,7 @@ function getExtensionForImage(src: string, mimeType?: string | null) {
 }
 
 function sanitizeFilenamePart(value: string) {
-  return sanitizeFilenamePartShared(value, 'aqbot-image');
+  return sanitizeFilenamePartShared(value, 'rustudio-image');
 }
 
 function ensureImageExtension(filename: string, src: string, mimeType?: string | null) {
@@ -149,7 +149,7 @@ async function blobToBytes(blob: Blob) {
 }
 
 export function getDefaultImageFilename(src: string, alt?: string | null) {
-  const base = sanitizeFilenamePart(alt || 'aqbot-image');
+  const base = sanitizeFilenamePart(alt || 'rustudio-image');
   return ensureImageExtension(base, src, getMimeTypeFromDataUrl(src));
 }
 

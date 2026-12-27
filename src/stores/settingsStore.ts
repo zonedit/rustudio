@@ -167,7 +167,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   s3_bucket: null,
   s3_region: 'us-east-1',
   s3_endpoint: null,
-  s3_prefix: 'aqbot/',
+  s3_prefix: 'rustudio/',
   s3_force_path_style: false,
   s3_use_default_credentials: false,
   s3_sync_enabled: false,

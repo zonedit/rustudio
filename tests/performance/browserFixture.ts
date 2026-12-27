@@ -323,7 +323,7 @@ export async function installBrowserFixture(
   await page.addInitScript((stores: Record<string, unknown>) => {
     localStorage.clear();
     for (const [name, value] of Object.entries(stores)) {
-      localStorage.setItem(`aqbot_${name}`, JSON.stringify(value));
+      localStorage.setItem(`rustudio_${name}`, JSON.stringify(value));
     }
   }, fixture.stores);
   return fixture;

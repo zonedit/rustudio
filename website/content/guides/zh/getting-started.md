@@ -1,6 +1,6 @@
 # 快速开始
 
-本指南将帮助你在几分钟内完成 AQBot 的安装、配置和首次对话。
+本指南将帮助你在几分钟内完成 Rustudio 的安装、配置和首次对话。
 
 ## 安装
 
@@ -8,23 +8,23 @@
 
 ### macOS
 
-AQBot 提供两种架构的 `.dmg` 安装包：
+Rustudio 提供两种架构的 `.dmg` 安装包：
 
-- **Apple Silicon**（M1/M2/M3/M4）— `AQBot_x.x.x_aarch64.dmg`
-- **Intel** — `AQBot_x.x.x_x64.dmg`
+- **Apple Silicon**（M1/M2/M3/M4）— `Rustudio_x.x.x_aarch64.dmg`
+- **Intel** — `Rustudio_x.x.x_x64.dmg`
 
-下载后双击 `.dmg` 文件，将 AQBot 拖入「应用程序」文件夹即可。
+下载后双击 `.dmg` 文件，将 Rustudio 拖入「应用程序」文件夹即可。
 
 ::: tip 已签名并通过公证
-AQBot 的 macOS 安装包使用 Apple Developer ID 证书签名并通过 Apple 公证，可以直接打开，无需关闭 Gatekeeper。
+Rustudio 的 macOS 安装包使用 Apple Developer ID 证书签名并通过 Apple 公证，可以直接打开，无需关闭 Gatekeeper。
 
-使用划词工具栏时，还需根据应用内提示，在「系统设置 → 隐私与安全性 → 辅助功能」中启用 AQBot。从旧版本升级后，如果划词工具栏无法使用，请在该列表中移除旧的 AQBot 后重新授权。
+使用划词工具栏时，还需根据应用内提示，在「系统设置 → 隐私与安全性 → 辅助功能」中启用 Rustudio。从旧版本升级后，如果划词工具栏无法使用，请在该列表中移除旧的 Rustudio 后重新授权。
 :::
 
 ### Windows
 
-- **x64** — `AQBot_x.x.x_x64-setup.exe`
-- **ARM64** — `AQBot_x.x.x_arm64-setup.exe`
+- **x64** — `Rustudio_x.x.x_x64-setup.exe`
+- **ARM64** — `Rustudio_x.x.x_arm64-setup.exe`
 
 双击安装程序并按照向导完成安装。系统要求 Windows 10（1803）或更高版本。
 
@@ -41,14 +41,14 @@ AQBot 的 macOS 安装包使用 Apple Developer ID 证书签名并通过 Apple �
 `.deb` 安装示例：
 
 ```bash
-sudo dpkg -i AQBot_x.x.x_amd64.deb
+sudo dpkg -i Rustudio_x.x.x_amd64.deb
 ```
 
 `.AppImage` 需要先赋予执行权限：
 
 ```bash
-chmod +x AQBot_x.x.x_amd64.AppImage
-./AQBot_x.x.x_amd64.AppImage
+chmod +x Rustudio_x.x.x_amd64.AppImage
+./Rustudio_x.x.x_amd64.AppImage
 ```
 
 ## 首次配置
@@ -57,7 +57,7 @@ chmod +x AQBot_x.x.x_amd64.AppImage
 
 ### 1. 进入设置
 
-启动 AQBot 后，点击左侧边栏底部的齿轮图标进入 **设置** 页面。
+启动 Rustudio 后，点击左侧边栏底部的齿轮图标进入 **设置** 页面。
 
 ### 2. 添加服务商
 
@@ -74,7 +74,7 @@ chmod +x AQBot_x.x.x_amd64.AppImage
 
 ### 3. 获取模型
 
-服务商添加完成后，点击 **获取模型** 按钮，AQBot 会自动从 API 拉取可用模型列表。你也可以在模型 ID 输入框中手动添加模型。
+服务商添加完成后，点击 **获取模型** 按钮，Rustudio 会自动从 API 拉取可用模型列表。你也可以在模型 ID 输入框中手动添加模型。
 
 ### 4. 配置默认模型
 
@@ -92,17 +92,17 @@ chmod +x AQBot_x.x.x_amd64.AppImage
 
 ### 发送消息
 
-在底部输入框中输入你的问题，按 `Enter` 发送。AQBot 使用流式输出，你会看到模型的回答逐字呈现。
+在底部输入框中输入你的问题，按 `Enter` 发送。Rustudio 使用流式输出，你会看到模型的回答逐字呈现。
 
 ::: info 关于 Thinking 块
-部分模型（如 Claude、DeepSeek R1）支持输出推理过程。当模型包含 thinking 块时，AQBot 会将其折叠显示，点击即可展开查看完整推理链。
+部分模型（如 Claude、DeepSeek R1）支持输出推理过程。当模型包含 thinking 块时，Rustudio 会将其折叠显示，点击即可展开查看完整推理链。
 :::
 
 ## 核心概念
 
 ### 对话分支
 
-AQBot 支持对话分支功能。当你在某条消息基础上重新生成或编辑提问时，系统会创建一个新的分支而非覆盖原内容。你可以随时在不同分支之间切换，对比不同的对话走向。
+Rustudio 支持对话分支功能。当你在某条消息基础上重新生成或编辑提问时，系统会创建一个新的分支而非覆盖原内容。你可以随时在不同分支之间切换，对比不同的对话走向。
 
 ### 消息版本
 
@@ -119,7 +119,7 @@ AQBot 支持对话分支功能。当你在某条消息基础上重新生成或�
 
 ## 快捷键
 
-AQBot 内置了一套常用快捷键，提升操作效率：
+Rustudio 内置了一套常用快捷键，提升操作效率：
 
 | 快捷键 | 功能 |
 |-------|------|
@@ -150,8 +150,8 @@ AQBot 内置了一套常用快捷键，提升操作效率：
 ### 系统行为
 
 - **系统托盘** — 关闭窗口后保持在系统托盘运行
-- **开机自启** — 设置系统登录时自动启动 AQBot
-- **窗口置顶** — 将 AQBot 窗口始终置于最前
+- **开机自启** — 设置系统登录时自动启动 Rustudio
+- **窗口置顶** — 将 Rustudio 窗口始终置于最前
 
 ### 代理配置
 
@@ -167,18 +167,18 @@ AQBot 内置了一套常用快捷键，提升操作效率：
 
 ### 数据目录
 
-AQBot 使用两个目录分别存储不同类型的数据：
+Rustudio 使用两个目录分别存储不同类型的数据：
 
 | 目录 | 用途 |
 |------|------|
-| `~/.aqbot/` | 应用状态：数据库、加密密钥、向量数据库、SSL 证书 |
-| `~/Documents/aqbot/` | 用户文件：图片、文档附件、备份 |
+| `~/.rustudio/` | 应用状态：数据库、加密密钥、向量数据库、SSL 证书 |
+| `~/Documents/rustudio/` | 用户文件：图片、文档附件、备份 |
 
 ### 自动备份
 
 在 **设置 → 备份** 中开启自动备份。支持三种备份目标：
 
-- **本地** — 默认保存到 `~/Documents/aqbot/backups/`
+- **本地** — 默认保存到 `~/Documents/rustudio/backups/`
 - **WebDAV** — 同步到支持 WebDAV 的网盘（如坚果云）
 
 可配置备份间隔（小时）和保留的最大备份数量。
@@ -198,8 +198,8 @@ AQBot 使用两个目录分别存储不同类型的数据：
 
 ## 下一步
 
-基础配置完成后，你可以继续探索 AQBot 的进阶功能：
+基础配置完成后，你可以继续探索 Rustudio 的进阶功能：
 
 - [配置服务商](./providers) — 多服务商、多密钥、自定义端点
 - [MCP 服务器](./mcp) — 连接外部工具扩展 AI 能力
-- [API 网关](./gateway) — 将 AQBot 作为 API 代理服务器
+- [API 网关](./gateway) — 将 Rustudio 作为 API 代理服务器

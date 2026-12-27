@@ -78,18 +78,18 @@ async function serializeAcpSessionMutation<T>(
 
 const FIRST_OUTPUT_SILENCE_MS = 12_000;
 export const ACP_HOST_STATUS = {
-  firstOutputSilence: 'aqbot:first-output-silence',
-  cancelling: 'aqbot:cancelling',
-  cancelRestarting: 'aqbot:cancel-restarting',
-  usingSharedAgent: 'aqbot:using-shared-agent',
-  launchingAgent: 'aqbot:launching-agent',
-  agentReady: 'aqbot:agent-ready',
-  restoringSession: 'aqbot:restoring-session',
-  savedSessionExpired: 'aqbot:saved-session-expired',
-  creatingSession: 'aqbot:creating-session',
-  sendingPrompt: 'aqbot:sending-prompt',
-  sessionExpired: 'aqbot:session-expired',
-  grokRetry: 'aqbot:grok-retry:',
+  firstOutputSilence: 'rustudio:first-output-silence',
+  cancelling: 'rustudio:cancelling',
+  cancelRestarting: 'rustudio:cancel-restarting',
+  usingSharedAgent: 'rustudio:using-shared-agent',
+  launchingAgent: 'rustudio:launching-agent',
+  agentReady: 'rustudio:agent-ready',
+  restoringSession: 'rustudio:restoring-session',
+  savedSessionExpired: 'rustudio:saved-session-expired',
+  creatingSession: 'rustudio:creating-session',
+  sendingPrompt: 'rustudio:sending-prompt',
+  sessionExpired: 'rustudio:session-expired',
+  grokRetry: 'rustudio:grok-retry:',
 } as const;
 export const ACP_STATUS_FIRST_OUTPUT_SILENCE = ACP_HOST_STATUS.firstOutputSilence;
 export const ACP_STATUS_CANCELLING = ACP_HOST_STATUS.cancelling;
@@ -305,7 +305,7 @@ function resolvedInteractionState(
     ? previousTool.output
     : undefined;
   const questionnaireOutcome = resolution.optionId
-    ? `aqbot:questionnaire:${resolution.optionId}`
+    ? `rustudio:questionnaire:${resolution.optionId}`
     : undefined;
   const baseTool: AcpToolCallState = {
     threadId,
@@ -1951,14 +1951,14 @@ export const useAcpStore = create<AcpStore>()(
       }
       if ((_acpSessionLifecycleVersion.get(threadId) ?? 0) !== lifecycleVersion) return;
       const after = snapshot.configOptions.find((option) => option.id === configId);
-      const spawnArg = after?._meta?.aqbotSpawnArg;
+      const spawnArg = after?._meta?.rustudioSpawnArg;
       const category = after?.category ?? before?.category;
       const isModelControl = category === 'model'
-        || before?._meta?.aqbotSpawnArg === '--model'
+        || before?._meta?.rustudioSpawnArg === '--model'
         || spawnArg === '--model';
       const isReasoningControl = category === 'thought_level'
         || /reasoning|effort/i.test(configId)
-        || before?._meta?.aqbotSpawnArg === '--reasoning-effort'
+        || before?._meta?.rustudioSpawnArg === '--reasoning-effort'
         || spawnArg === '--reasoning-effort';
       set((s) => ({
         sessionByThread: { ...s.sessionByThread, [threadId]: snapshot },
@@ -2918,7 +2918,7 @@ export const useAcpStore = create<AcpStore>()(
   },
     }),
     {
-      name: 'aqbot-acp-cache',
+      name: 'rustudio-acp-cache',
       // Instant paint after cold start: show last-known agents/projects while revalidating.
       // Ready flags are NOT persisted — each session still revalidates from backend.
       // activeProjectId / activeThreadId are persisted so re-entering Agent restores

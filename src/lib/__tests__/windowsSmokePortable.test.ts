@@ -8,11 +8,11 @@ const script = readFileSync(
 );
 
 describe('Windows portable smoke script', () => {
-  it('reads the live AQBot log with write sharing instead of ReadAllText', () => {
+  it('reads the live Rustudio log with write sharing instead of ReadAllText', () => {
     expect(script).not.toMatch(/\[IO\.File\]::ReadAllText/);
     expect(script).toMatch(/\[IO\.FileShare\]::ReadWrite/);
     expect(script).toMatch(/\$current -is \[IO\.IOException\]/);
     expect(script).toMatch(/shared-log-probe/);
-    expect(script).toMatch(/AQBot startup surface presented/);
+    expect(script).toMatch(/Rustudio startup surface presented/);
   });
 });

@@ -4,13 +4,13 @@ use std::collections::HashSet;
 use std::sync::OnceLock;
 
 use crate::entity::{acp_messages, drawing_generations, drawing_images, messages, stored_files};
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::types::Attachment;
 
 const STORED_MEDIA_URL_PREFIXES: &[&str] = &[
-    "aqbot-media://stored/",
-    "http://aqbot-media.localhost/stored/",
-    "https://aqbot-media.localhost/stored/",
+    "rustudio-media://stored/",
+    "http://rustudio-media.localhost/stored/",
+    "https://rustudio-media.localhost/stored/",
     "http://localhost/stored/",
     "https://localhost/stored/",
 ];
@@ -31,7 +31,7 @@ fn find_ascii_case_insensitive(value: &str, pattern: &str) -> Option<usize> {
         .position(|window| window.eq_ignore_ascii_case(pattern.as_bytes()))
 }
 
-/// Return the byte ranges of stored-file IDs in AQBot's media protocol forms.
+/// Return the byte ranges of stored-file IDs in Rustudio's media protocol forms.
 /// IDs are deliberately restricted to the protocol's safe path-segment
 /// alphabet so surrounding Markdown/HTML punctuation is excluded.
 pub(crate) fn stored_media_id_ranges(content: &str) -> Vec<(usize, usize)> {
@@ -64,7 +64,7 @@ pub(crate) fn stored_media_id_ranges(content: &str) -> Vec<(usize, usize)> {
     ranges
 }
 
-/// Return every stored-file ID referenced by AQBot's media protocol forms.
+/// Return every stored-file ID referenced by Rustudio's media protocol forms.
 pub fn stored_media_ids(content: &str) -> HashSet<String> {
     stored_media_id_ranges(content)
         .into_iter()
@@ -77,7 +77,7 @@ pub fn stored_media_ids(content: &str) -> HashSet<String> {
 /// otherwise incorrectly treat a still-referenced file as orphaned.
 pub fn message_stored_file_ids(content: &str, attachments_json: &str) -> Result<HashSet<String>> {
     let attachments: Vec<Attachment> = serde_json::from_str(attachments_json).map_err(|error| {
-        AQBotError::Validation(format!(
+        RustudioError::Validation(format!(
             "Invalid message attachments JSON while collecting media references: {error}"
         ))
     })?;
@@ -101,25 +101,25 @@ fn acp_message_stored_file_ids(
         return Ok(ids);
     };
     let attachments: Vec<Attachment> = serde_json::from_str(attachments_json).map_err(|error| {
-        AQBotError::Validation(format!(
+        RustudioError::Validation(format!(
             "Invalid ACP message {message_id} attachments JSON while collecting media references: {error}"
         ))
     })?;
     for attachment in attachments {
         if attachment.data.is_some() {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "ACP message {message_id} attachment metadata contains inline data"
             )));
         }
         if attachment.id.is_empty() {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "ACP message {message_id} attachment has no stored file id"
             )));
         }
         crate::file_store::FileStore::new()
             .validated_path(&attachment.file_path)
             .map_err(|error| {
-                AQBotError::Validation(format!(
+                RustudioError::Validation(format!(
                     "ACP message {message_id} attachment path is invalid: {error}"
                 ))
             })?;
@@ -196,7 +196,7 @@ where
         }
         let reference_file_ids: Vec<String> =
             serde_json::from_str(&generation.reference_file_ids_json).map_err(|error| {
-                AQBotError::Validation(format!(
+                RustudioError::Validation(format!(
                     "Invalid Drawing reference_file_ids_json while collecting media references: {error}"
                 ))
             })?;
@@ -288,7 +288,7 @@ pub async fn get_stored_file(db: &DatabaseConnection, id: &str) -> Result<Stored
     let model = stored_files::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("StoredFile {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("StoredFile {}", id)))?;
 
     Ok(model_to_stored_file(model))
 }
@@ -310,7 +310,7 @@ pub async fn delete_stored_file(db: &DatabaseConnection, id: &str) -> Result<()>
     let result = stored_files::Entity::delete_by_id(id).exec(db).await?;
 
     if result.rows_affected == 0 {
-        return Err(AQBotError::NotFound(format!("StoredFile {}", id)));
+        return Err(RustudioError::NotFound(format!("StoredFile {}", id)));
     }
     Ok(())
 }
@@ -322,7 +322,7 @@ mod tests {
     #[test]
     fn stored_media_id_uses_the_same_alphabet_as_the_media_protocol() {
         let ids = stored_media_ids(
-            "![one](aqbot-media://stored/id_1.) and https://aqbot-media.localhost/stored/id-2~",
+            "![one](rustudio-media://stored/id_1.) and https://rustudio-media.localhost/stored/id-2~",
         );
 
         assert!(ids.contains("id_1"));

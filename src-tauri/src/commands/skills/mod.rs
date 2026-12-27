@@ -4,9 +4,9 @@ mod marketplace;
 pub use install::{__cmd__install_skill, install_skill};
 pub use marketplace::{__cmd__search_marketplace, search_marketplace};
 
-use crate::paths::aqbot_home;
+use crate::paths::rustudio_home;
 use crate::AppState;
-use aqbot_core::types::*;
+use rustudio_core::types::*;
 use std::path::{Component, Path, PathBuf};
 use tauri::State;
 
@@ -18,7 +18,7 @@ fn home_dir() -> PathBuf {
 }
 
 fn skills_dir() -> PathBuf {
-    aqbot_home().join("skills")
+    rustudio_home().join("skills")
 }
 
 fn codex_skills_dir() -> PathBuf {
@@ -53,7 +53,7 @@ pub(super) fn install_target_dir(target: Option<&str>) -> PathBuf {
 
 fn source_root(source: &str) -> Option<PathBuf> {
     match source {
-        "aqbot" => Some(skills_dir()),
+        "rustudio" => Some(skills_dir()),
         "codex" => Some(codex_skills_dir()),
         "claude" => Some(claude_skills_dir()),
         "agents" => Some(agents_skills_dir()),
@@ -142,14 +142,14 @@ fn inspect_report_from_sdk(
 
 #[tauri::command]
 pub async fn inspect_skills(state: State<'_, AppState>) -> Result<SkillInspectReport, String> {
-    let settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|e| e.to_string())?;
-    let skill_tool_allowed = aqbot_core::types::should_inject_skills_summary(
+    let skill_tool_allowed = rustudio_core::types::should_inject_skills_summary(
         settings.agent_allowed_tools_enabled,
         &settings.agent_allowed_tools,
     );
-    let disabled = aqbot_core::repo::skill::get_disabled_skills(&state.sea_db)
+    let disabled = rustudio_core::repo::skill::get_disabled_skills(&state.sea_db)
         .await
         .map_err(|e| e.to_string())?;
     let home = home_dir();
@@ -165,7 +165,7 @@ pub async fn inspect_skills(state: State<'_, AppState>) -> Result<SkillInspectRe
 pub async fn list_skills(state: State<'_, AppState>) -> Result<Vec<SkillInfo>, String> {
     let home = home_dir();
     let skills = open_agent_sdk::skills::load_all_global_for_management(&home);
-    let disabled = aqbot_core::repo::skill::get_disabled_skills(&state.sea_db)
+    let disabled = rustudio_core::repo::skill::get_disabled_skills(&state.sea_db)
         .await
         .map_err(|e| e.to_string())?;
 
@@ -224,7 +224,7 @@ pub async fn get_skill(
         })
         .ok_or_else(|| format!("Skill '{name}' not found"))?;
 
-    let disabled = aqbot_core::repo::skill::get_disabled_skills(&state.sea_db)
+    let disabled = rustudio_core::repo::skill::get_disabled_skills(&state.sea_db)
         .await
         .map_err(|e| e.to_string())?;
 
@@ -285,7 +285,7 @@ pub async fn toggle_skill(
     name: String,
     enabled: bool,
 ) -> Result<(), String> {
-    aqbot_core::repo::skill::set_skill_enabled(&state.sea_db, &name, enabled)
+    rustudio_core::repo::skill::set_skill_enabled(&state.sea_db, &name, enabled)
         .await
         .map_err(|e| e.to_string())
 }
@@ -305,7 +305,7 @@ pub async fn uninstall_skill(name: String, source_path: Option<String>) -> Resul
         skills_dir().join(&name)
     };
     if !skill_dir.exists() {
-        return Err(format!("Skill '{name}' not found in ~/.aqbot/skills/"));
+        return Err(format!("Skill '{name}' not found in ~/.rustudio/skills/"));
     }
     ensure_removable_skill_dir(&skill_dir)?;
     std::fs::remove_dir_all(&skill_dir).map_err(|e| e.to_string())?;
@@ -443,7 +443,7 @@ pub async fn check_skill_updates() -> Result<Vec<SkillUpdateInfo>, String> {
             let client = reqwest::Client::new();
             let response = client
                 .get(&url)
-                .header("User-Agent", "AQBot")
+                .header("User-Agent", "Rustudio")
                 .header("Accept", "application/vnd.github.v3+json")
                 .send()
                 .await;

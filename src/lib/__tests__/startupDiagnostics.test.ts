@@ -27,7 +27,7 @@ describe('startupDiagnostics', () => {
 
     expect(root.textContent).toContain(i18n.t('startup.failed'));
     expect(root.textContent).toContain('bootstrap failed');
-    expect(root.textContent).toContain('AQBOT_LOG_FILE');
+    expect(root.textContent).toContain('RUSTUDIO_LOG_FILE');
   });
 
   it('logs window startup errors through the provided writer', () => {

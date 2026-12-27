@@ -1,8 +1,8 @@
 [简体中文](./README.md) | **繁體中文** | [English](./README-EN.md) | [日本語](./README-JA.md) | [한국어](./README-KO.md) | [Français](./README-FR.md) | [Deutsch](./README-DE.md) | [Español](./README-ES.md) | [Русский](./README-RU.md) | [हिन्दी](./README-HI.md) | [العربية](./README-AR.md)
 
-[![AQBot](https://socialify.git.ci/AQBot-Desktop/AQBot/image?description=1&font=JetBrains+Mono&forks=1&issues=1&logo=https%3A%2F%2Fgithub.com%2FAQBot-Desktop%2FAQBot%2Fblob%2Fmain%2Fsrc%2Fassets%2Fimage%2Flogo.png%3Fraw%3Dtrue&name=1&owner=1&pattern=Floating+Cogs&pulls=1&stargazers=1&theme=Auto)](https://github.com/AQBot-Desktop/AQBot)
+# Rustudio
 
-AQBot 是一款本機優先的桌面 AI 工作台，整合多服務商對話、ACP Agent、知識庫、MCP 工具與 API 閘道，並讓應用程式資料及使用者檔案始終由你掌控。
+Rustudio 是一款本機優先的桌面 AI 工作台，整合多服務商對話、ACP Agent、知識庫、MCP 工具與 API 閘道，並讓應用程式資料及使用者檔案始終由你掌控。
 
 ## 執行截圖
 
@@ -31,13 +31,13 @@ AQBot 是一款本機優先的桌面 AI 工作台，整合多服務商對話、A
 ### 對話與模型
 
 - **多服務供應商對話** — 連接 OpenAI、Claude、Gemini、DeepSeek、Qwen 以及任意 OpenAI 相容端點，支援自訂 Base URL、API Path、請求頭和代理規則。
-- **服務供應商快速匯入** — 透過 aqbot:// 服務供應商連結和 CC Switch 設定匯入，在使用者確認後把服務供應商資料帶入 AQBot。
+- **服務供應商快速匯入** — 透過 rustudio:// 服務供應商連結和 CC Switch 設定匯入，在使用者確認後把服務供應商資料帶入 Rustudio。
 - **模型管理** — 同步遠端模型列表、管理分組、測試延遲，並設定能力標籤、上下文長度、採樣預設值、推理檔位和模型級 extra_body。
 - **對話工作流** — 流式回覆、思考區塊、訊息多版本、對話分支、標題生成狀態、長對話壓縮和多模型並行回答。
 
 ### AI Agent
 
-- **兩種 Agent 使用方式** — AQBot 同時提供對話模組內建 Agent 與獨立 ACP Agent 工作台；前者使用使用者設定的服務商 API，後者連接 ACP 相容的外部 Agent 程序，可依模型來源與工作流程自由選擇。
+- **兩種 Agent 使用方式** — Rustudio 同時提供對話模組內建 Agent 與獨立 ACP Agent 工作台；前者使用使用者設定的服務商 API，後者連接 ACP 相容的外部 Agent 程序，可依模型來源與工作流程自由選擇。
 - **對話 Agent（服務商 API）** — 在一般對話中切換至 Agent 模式，直接使用已設定服務商與模型的 API，讓模型在隔離的工作目錄中讀取/編輯檔案、執行命令並分析程式碼。
 - **對話 Agent 管控** — 支援每次詢問、自動接受編輯與完整存取等權限模式，即時顯示工具呼叫與審批，並記錄單次任務的 token 和成本。
 - **ACP Agent 工作台** — 透過 [Agent Client Protocol (ACP)](https://agentclientprotocol.com/) 在獨立工作台中執行相容的程式設計 Agent，串流查看回覆、思考過程與工具呼叫。
@@ -53,7 +53,7 @@ AQBot 是一款本機優先的桌面 AI 工作台，整合多服務商對話、A
 
 ### Skills 管理
 
-- **多來源技能目錄** — 管理 AQBot、Codex、Claude 和 Agents 技能目錄，包括 `~/.aqbot/skills`、`~/.codex/skills`、`~/.claude/skills` 和 `~/.agents/skills`。
+- **多來源技能目錄** — 管理 Rustudio、Codex、Claude 和 Agents 技能目錄，包括 `~/.rustudio/skills`、`~/.codex/skills`、`~/.claude/skills` 和 `~/.agents/skills`。
 - **我的技能** — 支援來源篩選、啟用/停用、詳情查看、複製名稱、打開目錄和卸載。
 - **技能組與安裝目標** — 按 group 折疊技能組，批量啟停、打開組目錄、卸載整組，並可從 `owner/repo` 或 GitHub URL 安裝到指定目標。
 - **線上市場** — 支援 skills.sh 與 GitHub 來源搜尋、詳情預覽、GitHub 跳轉和安裝狀態展示。
@@ -73,7 +73,7 @@ AQBot 是一款本機優先的桌面 AI 工作台，整合多服務商對話、A
 ### 工具與擴充
 
 - **MCP 協定** — 執行 stdio、SSE 或 StreamableHTTP 傳輸的 Model Context Protocol 伺服器。
-- **內建工具** — 直接使用 @aqbot/fetch、檔案搜尋等內建 MCP 工具，無需額外安裝獨立伺服器。
+- **內建工具** — 直接使用 @rustudio/fetch、檔案搜尋等內建 MCP 工具，無需額外安裝獨立伺服器。
 - **工具循環上限** — 可設定 MCP 工具呼叫最大循環次數，並更好地恢復中斷或卡住的工具會話。
 
 ### API 閘道
@@ -90,7 +90,7 @@ AQBot 是一款本機優先的桌面 AI 工作台，整合多服務商對話、A
 
 ### 桌面體驗與安全
 
-- **本機加密** — 應用狀態位於 ~/.aqbot/，使用者檔案位於 ~/Documents/aqbot/，API Key 使用 AES-256 和本機主金鑰保護。
+- **本機加密** — 應用狀態位於 ~/.rustudio/，使用者檔案位於 ~/Documents/rustudio/，API Key 使用 AES-256 和本機主金鑰保護。
 - **桌面整合** — 支援系統匣、視窗置頂、全域快捷鍵、開機自啟、代理設定和自動更新檢查。
 - **11 種界面語言** — 可在簡體中文、繁體中文、英語、日語、韓語、法語、德語、西班牙語、俄語、印地語和阿拉伯語之間切換。
 
@@ -104,15 +104,15 @@ AQBot 是一款本機優先的桌面 AI 工作台，整合多服務商對話、A
 
 ## 快速開始
 
-前往 [Releases](https://github.com/AQBot-Desktop/AQBot/releases) 頁面下載適合您平台的安裝包。
+Rustudio · Pre-release
 
 ## 常見問題
 
 ### macOS 版本是否經過簽署與公證？
 
-是的。macOS 安裝檔使用 Apple Developer ID 憑證簽署並通過 Apple 公證，下載後將 AQBot 拖入「應用程式」即可直接打開，無需關閉 Gatekeeper，也無需執行任何終端機指令。
+是的。macOS 安裝檔使用 Apple Developer ID 憑證簽署並通過 Apple 公證，下載後將 Rustudio 拖入「應用程式」即可直接打開，無需關閉 Gatekeeper，也無需執行任何終端機指令。
 
-使用劃詞工具列時，請依照 AQBot 內的提示，在「系統設定 → 隱私權與安全性 → 輔助使用」中啟用 AQBot。從未使用 Developer ID 簽署的舊版本升級後，需在該清單中移除舊的 AQBot 並重新加入一次。
+使用劃詞工具列時，請依照 Rustudio 內的提示，在「系統設定 → 隱私權與安全性 → 輔助使用」中啟用 Rustudio。從未使用 Developer ID 簽署的舊版本升級後，需在該清單中移除舊的 Rustudio 並重新加入一次。
 
 ## 社群支援
 - [LinuxDO](https://linux.do)

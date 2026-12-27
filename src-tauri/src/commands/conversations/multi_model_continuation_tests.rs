@@ -69,7 +69,7 @@ mod multi_model_continuation_tests {
 
     #[test]
     fn projection_reconstructs_only_the_selected_models_tool_group() {
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let messages = vec![
             message("user-1", MessageRole::User, "please read"),
             with_model(
@@ -112,7 +112,7 @@ mod multi_model_continuation_tests {
             )),
             message("user-2", MessageRole::User, "next"),
         ];
-        let projected = aqbot_core::repo::message::project_messages_for_model_continuation(
+        let projected = rustudio_core::repo::message::project_messages_for_model_continuation(
             messages,
             "provider-b",
             "model-b",
@@ -145,7 +145,7 @@ mod multi_model_continuation_tests {
 
     #[test]
     fn projection_drops_other_models_tools_when_selected_answer_has_no_tool_calls() {
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let messages = vec![
             message("user-1", MessageRole::User, "please read"),
             with_model(
@@ -174,7 +174,7 @@ mod multi_model_continuation_tests {
             )),
             message("user-2", MessageRole::User, "next"),
         ];
-        let projected = aqbot_core::repo::message::project_messages_for_model_continuation(
+        let projected = rustudio_core::repo::message::project_messages_for_model_continuation(
             messages,
             "provider-b",
             "model-b",
@@ -199,7 +199,7 @@ mod multi_model_continuation_tests {
 
     #[test]
     fn projection_respects_context_clear_and_regeneration_stop() {
-        let file_store = aqbot_core::file_store::FileStore::new();
+        let file_store = rustudio_core::file_store::FileStore::new();
         let answer = |id, parent, content, provider, model, version, active| {
             let message = with_model(
                 with_parent(
@@ -271,7 +271,7 @@ mod multi_model_continuation_tests {
                 true,
             ),
         ];
-        let projected = aqbot_core::repo::message::project_messages_for_model_continuation(
+        let projected = rustudio_core::repo::message::project_messages_for_model_continuation(
             messages,
             "provider-b",
             "model-b",
@@ -305,8 +305,8 @@ mod multi_model_continuation_tests {
 
     #[tokio::test]
     async fn continuation_ignores_the_shared_summary() {
-        let pool = aqbot_core::db::create_test_pool().await.unwrap();
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let pool = rustudio_core::db::create_test_pool().await.unwrap();
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &pool.conn,
             "summary isolation",
             "model",
@@ -315,7 +315,7 @@ mod multi_model_continuation_tests {
         )
         .await
         .unwrap();
-        aqbot_core::repo::conversation::upsert_summary(
+        rustudio_core::repo::conversation::upsert_summary(
             &pool.conn,
             &conversation.id,
             "shared summary",

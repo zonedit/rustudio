@@ -68,21 +68,21 @@ pub fn configure_main_window(
 
 pub fn ensure_main_window_for_setup(app: &tauri::AppHandle) -> Result<(), String> {
     if let Some(main_window) = app.get_webview_window(MAIN_WINDOW_LABEL) {
-        tracing::info!("AQBot main window found during setup");
+        tracing::info!("Rustudio main window found during setup");
         configure_main_window(app, &main_window)?;
-        tracing::info!("AQBot main window configured");
+        tracing::info!("Rustudio main window configured");
         return Ok(());
     }
 
-    tracing::warn!("AQBot main window was not found during setup");
+    tracing::warn!("Rustudio main window was not found during setup");
 
     #[cfg(target_os = "linux")]
     if crate::linux_webkit::should_create_main_window_in_setup() {
-        tracing::info!("Creating AQBot main window manually during Linux setup");
+        tracing::info!("Creating Rustudio main window manually during Linux setup");
         let main_window = create_main_window_from_config(app)?;
-        tracing::info!("AQBot main window manually created during Linux setup");
+        tracing::info!("Rustudio main window manually created during Linux setup");
         configure_main_window(app, &main_window)?;
-        tracing::info!("AQBot main window configured");
+        tracing::info!("Rustudio main window configured");
     }
 
     Ok(())
@@ -144,16 +144,16 @@ pub fn restore_main_window(app: &tauri::AppHandle) {
             .store(false, Ordering::Relaxed);
         if let Err(error) = app.run_on_main_thread(move || {
             if let Err(error) = present_main_window(&window, true) {
-                tracing::error!(%error, "Could not restore AQBot main window");
+                tracing::error!(%error, "Could not restore Rustudio main window");
             }
         }) {
-            tracing::error!(%error, "Could not schedule AQBot main window restore");
+            tracing::error!(%error, "Could not schedule Rustudio main window restore");
         }
         return;
     }
 
     if let Err(error) = app.state::<MainWindowStartup>().request_show() {
-        tracing::error!(%error, "Could not request AQBot main window restore");
+        tracing::error!(%error, "Could not request Rustudio main window restore");
         return;
     }
     let state = app.state::<AppState>();
@@ -252,7 +252,7 @@ fn restore_main_window_inner(app: &tauri::AppHandle) -> Result<(), String> {
     // If React already presented it, finish the deferred geometry on the UI thread.
     app.run_on_main_thread(move || {
         if let Err(error) = startup::finish_configuration(&window) {
-            tracing::error!(%error, "Could not finish restored AQBot window configuration");
+            tracing::error!(%error, "Could not finish restored Rustudio window configuration");
         }
     })
     .map_err(|error| error.to_string())?;
@@ -272,13 +272,13 @@ fn create_main_window_from_config(app: &tauri::AppHandle) -> Result<WebviewWindo
         label = %config.label,
         create = config.create,
         visible = config.visible,
-        "Preparing AQBot main window builder from config"
+        "Preparing Rustudio main window builder from config"
     );
     let builder =
         tauri::WebviewWindowBuilder::from_config(app, config).map_err(|err| err.to_string())?;
-    tracing::info!("AQBot main window builder created from config");
+    tracing::info!("Rustudio main window builder created from config");
     let window = builder.build().map_err(|err| err.to_string())?;
-    tracing::info!("AQBot main window WebView build completed");
+    tracing::info!("Rustudio main window WebView build completed");
     Ok(window)
 }
 

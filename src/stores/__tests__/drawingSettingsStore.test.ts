@@ -29,7 +29,7 @@ describe('drawingSettingsStore', () => {
       size: '2048x2048',
       quality: 'high',
       outputFormat: 'webp',
-      outputCompression: undefined,
+      outputCompression: 88,
       referenceImageMode: 'multipart',
       referenceImageParamName: 'images',
       n: 4,
@@ -55,7 +55,7 @@ describe('drawingSettingsStore', () => {
   });
 
   it('normalizes unsupported persisted values before exposing them to the page', async () => {
-    localStorage.setItem('aqbot_drawing_settings', JSON.stringify({
+    localStorage.setItem('rustudio_drawing_settings', JSON.stringify({
       state: {
         settings: {
           modelId: 'gpt-image-2',
@@ -80,7 +80,7 @@ describe('drawingSettingsStore', () => {
       quality: 'auto',
       outputFormat: 'jpeg',
       background: 'auto',
-      outputCompression: undefined,
+      outputCompression: 100,
       referenceImageMode: 'base64',
       referenceImageParamName: 'images',
       n: 10,

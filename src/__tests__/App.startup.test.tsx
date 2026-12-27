@@ -137,7 +137,7 @@ describe('native startup presentation', () => {
     await act(async () => resolveSettings({ show_on_start: mode !== 'hidden', start_minimized: mode === 'minimized', auto_check_update: false }));
     expect(await screen.findByText('application content')).toBeInTheDocument();
     await waitFor(() => expect(mocks.diagnostics).toHaveBeenCalledWith('report_startup_presented', { kind: 'app' }));
-    expect(mocks.present).toHaveBeenCalledTimes(1);
+    expect(mocks.present.mock.calls).toEqual([[{ forceVisible: false }]]);
     expect(mocks.show).not.toHaveBeenCalled();
     expect(mocks.focus).not.toHaveBeenCalled();
   });
@@ -170,8 +170,10 @@ describe('native startup presentation', () => {
       Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
     }
   });
-  afterEach(() => {
+  afterEach(async () => {
     cleanup();
+    await vi.dynamicImportSettled();
+    await Promise.resolve();
     Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
   });
 

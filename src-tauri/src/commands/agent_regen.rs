@@ -1,4 +1,4 @@
-use aqbot_core::repo::message;
+use rustudio_core::repo::message;
 
 /// A regenerated version may replace the active answer or remain a companion.
 pub(super) struct AgentRegeneration<'a> {
@@ -17,7 +17,7 @@ pub(super) async fn create_agent_regen_placeholder(
         message::list_message_versions(db, input.conversation_id, input.user_message_id)
             .await
             .map_err(|e| e.to_string())?;
-    let message_id = aqbot_core::utils::gen_id();
+    let message_id = rustudio_core::utils::gen_id();
     super::conversations::persist_assistant_placeholder(
         db,
         super::conversations::AssistantPlaceholderPersistence {
@@ -31,7 +31,7 @@ pub(super) async fn create_agent_regen_placeholder(
             created_at: existing_versions
                 .first()
                 .map(|version| version.created_at)
-                .unwrap_or_else(aqbot_core::utils::now_ts),
+                .unwrap_or_else(rustudio_core::utils::now_ts),
             deactivate_existing_versions: input.is_active,
             increment_message_count: false,
             is_active: input.is_active,
@@ -44,12 +44,12 @@ pub(super) async fn create_agent_regen_placeholder(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aqbot_core::repo::conversation;
-    use aqbot_core::types::MessageRole;
+    use rustudio_core::repo::conversation;
+    use rustudio_core::types::MessageRole;
 
     #[tokio::test]
     async fn companion_placeholder_preserves_the_active_version() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let conversation =
             conversation::create_conversation(&db, "Agent", "model", "provider", None)
                 .await

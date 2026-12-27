@@ -1,5 +1,5 @@
 use super::*;
-use aqbot_core::types::{MultiModelContinuationMode, MultiModelExecutionMode, MultiModelTarget};
+use rustudio_core::types::{MultiModelContinuationMode, MultiModelExecutionMode, MultiModelTarget};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;

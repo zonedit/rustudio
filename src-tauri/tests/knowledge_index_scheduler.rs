@@ -1,4 +1,4 @@
-use aqbot_lib::knowledge_index_scheduler::{
+use rustudio_lib::knowledge_index_scheduler::{
     normalize_index_concurrency, normalize_index_interval_ms, KnowledgeIndexScheduleOptions,
     KnowledgeIndexScheduler,
 };

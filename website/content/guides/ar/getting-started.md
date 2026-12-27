@@ -2,30 +2,30 @@
 
 ## التثبيت
 
-نزّل أحدث مثبّت من [صفحة التنزيل](/ar/download) أو [GitHub Releases](https://github.com/AQBot-Desktop/AQBot/releases).
+Rustudio · Pre-release
 
 ### macOS
 
 | الشريحة | الملف |
 |---------|-------|
-| Apple Silicon (M1 / M2 / M3 / M4) | `AQBot_x.x.x_aarch64.dmg` |
-| Intel | `AQBot_x.x.x_x64.dmg` |
+| Apple Silicon (M1 / M2 / M3 / M4) | `Rustudio_x.x.x_aarch64.dmg` |
+| Intel | `Rustudio_x.x.x_x64.dmg` |
 
-1. افتح `.dmg` واسحب **AQBot** إلى مجلد **Applications**.
-2. شغّل AQBot من مجلد **Applications**.
+1. افتح `.dmg` واسحب **Rustudio** إلى مجلد **Applications**.
+2. شغّل Rustudio من مجلد **Applications**.
 
 ::: tip موقَّع وموثَّق
-AQBot لنظام macOS موقَّع بشهادة Apple Developer ID وموثَّق من Apple، لذا يُفتح مباشرة دون تغيير إعدادات Gatekeeper.
+Rustudio لنظام macOS موقَّع بشهادة Apple Developer ID وموثَّق من Apple، لذا يُفتح مباشرة دون تغيير إعدادات Gatekeeper.
 
-لاستخدام شريط أدوات تحديد النص، فعّل AQBot أيضاً في **إعدادات النظام ← الخصوصية والأمان ← تسهيلات الاستخدام** باتباع التنبيه داخل التطبيق. إذا توقف الشريط عن العمل بعد الترقية من إصدار قديم، فاحذف إدخال AQBot القديم من تلك القائمة وامنح الإذن مرة أخرى.
+لاستخدام شريط أدوات تحديد النص، فعّل Rustudio أيضاً في **إعدادات النظام ← الخصوصية والأمان ← تسهيلات الاستخدام** باتباع التنبيه داخل التطبيق. إذا توقف الشريط عن العمل بعد الترقية من إصدار قديم، فاحذف إدخال Rustudio القديم من تلك القائمة وامنح الإذن مرة أخرى.
 :::
 
 ### Windows
 
 | البنية | الملف |
 |--------|-------|
-| x64 (معظم الأجهزة) | `AQBot_x.x.x_x64-setup.exe` |
-| ARM64 | `AQBot_x.x.x_arm64-setup.exe` |
+| x64 (معظم الأجهزة) | `Rustudio_x.x.x_x64-setup.exe` |
+| ARM64 | `Rustudio_x.x.x_arm64-setup.exe` |
 
 شغّل المثبّت واتبع المعالج.
 
@@ -33,14 +33,14 @@ AQBot لنظام macOS موقَّع بشهادة Apple Developer ID وموثَّ
 
 ```bash
 # Debian / Ubuntu
-sudo dpkg -i AQBot_x.x.x_amd64.deb
+sudo dpkg -i Rustudio_x.x.x_amd64.deb
 
 # Fedora / openSUSE
-sudo rpm -i AQBot_x.x.x_x86_64.rpm
+sudo rpm -i Rustudio_x.x.x_x86_64.rpm
 
 # AppImage
-chmod +x AQBot_x.x.x_amd64.AppImage
-./AQBot_x.x.x_amd64.AppImage
+chmod +x Rustudio_x.x.x_amd64.AppImage
+./Rustudio_x.x.x_amd64.AppImage
 ```
 
 ---
@@ -49,7 +49,7 @@ chmod +x AQBot_x.x.x_amd64.AppImage
 
 ### 1. فتح الإعدادات
 
-أطلق AQBot وانقر على **أيقونة الترس** في أسفل الشريط الجانبي، أو اضغط <kbd>Cmd/Ctrl</kbd>+<kbd>,</kbd>.
+أطلق Rustudio وانقر على **أيقونة الترس** في أسفل الشريط الجانبي، أو اضغط <kbd>Cmd/Ctrl</kbd>+<kbd>,</kbd>.
 
 ### 2. إضافة مزوّد
 
@@ -79,7 +79,7 @@ chmod +x AQBot_x.x.x_amd64.AppImage
 1. انقر **محادثة جديدة** في الشريط الجانبي (أو اضغط <kbd>Cmd/Ctrl</kbd>+<kbd>N</kbd>).
 2. اختر نموذجاً من محدد النماذج في أعلى المحادثة.
 3. اكتب رسالة واضغط <kbd>Enter</kbd>.
-4. يبثّ AQBot الاستجابة في الوقت الفعلي. النماذج التي تدعم كتل التفكير (مثل Claude وDeepSeek R1) تعرض عملية الاستدلال في قسم قابل للطي.
+4. يبثّ Rustudio الاستجابة في الوقت الفعلي. النماذج التي تدعم كتل التفكير (مثل Claude وDeepSeek R1) تعرض عملية الاستدلال في قسم قابل للطي.
 
 ---
 
@@ -103,8 +103,8 @@ chmod +x AQBot_x.x.x_amd64.AppImage
 
 | المسار | المحتوى |
 |--------|---------|
-| `~/.aqbot/` | حالة التطبيق — قاعدة البيانات ومفاتيح التشفير وقاعدة البيانات المتجهة وشهادات SSL |
-| `~/Documents/aqbot/` | ملفات المستخدم — الصور والمستندات والنسخ الاحتياطية |
+| `~/.rustudio/` | حالة التطبيق — قاعدة البيانات ومفاتيح التشفير وقاعدة البيانات المتجهة وشهادات SSL |
+| `~/Documents/rustudio/` | ملفات المستخدم — الصور والمستندات والنسخ الاحتياطية |
 
 ---
 

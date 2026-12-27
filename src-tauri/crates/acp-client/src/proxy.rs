@@ -303,7 +303,7 @@ mod macos {
     use system_configuration::dynamic_store::SCDynamicStoreBuilder;
 
     pub(super) fn resolve() -> anyhow::Result<ProxyEnvironment> {
-        let store = SCDynamicStoreBuilder::new("AQBot ACP proxy resolver")
+        let store = SCDynamicStoreBuilder::new("Rustudio ACP proxy resolver")
             .build()
             .ok_or_else(|| anyhow::anyhow!("failed to open macOS SystemConfiguration store"))?;
         let Some(proxies) = store.get_proxies() else {

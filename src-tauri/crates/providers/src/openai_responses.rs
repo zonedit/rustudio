@@ -1,5 +1,5 @@
-use aqbot_core::error::{AQBotError, Result};
-use aqbot_core::types::*;
+use rustudio_core::error::{RustudioError, Result};
+use rustudio_core::types::*;
 use async_trait::async_trait;
 use futures::Stream;
 use futures::StreamExt;
@@ -531,7 +531,7 @@ struct ResponsesStreamState {
 
 fn parse_stream_event<T: serde::de::DeserializeOwned>(value: serde_json::Value) -> Result<T> {
     serde_json::from_value(value)
-        .map_err(|error| AQBotError::Provider(format!("Malformed Responses stream event: {error}")))
+        .map_err(|error| RustudioError::Provider(format!("Malformed Responses stream event: {error}")))
 }
 
 impl ResponsesStreamState {
@@ -544,7 +544,7 @@ impl ResponsesStreamState {
             return Err(incomplete_stream_error());
         }
         let json: serde_json::Value = serde_json::from_str(data).map_err(|error| {
-            AQBotError::Provider(format!("Malformed Responses stream event: {error}"))
+            RustudioError::Provider(format!("Malformed Responses stream event: {error}"))
         })?;
         let event_type = if event.event.is_empty() {
             json.get("type")
@@ -564,7 +564,7 @@ impl ResponsesStreamState {
                 .or_else(|| json.get("message"))
                 .and_then(|value| value.as_str())
                 .unwrap_or("Responses stream error");
-            return Err(AQBotError::Provider(message.to_string()));
+            return Err(RustudioError::Provider(message.to_string()));
         }
         let chunk = match event_type {
             "response.output_text.delta" => {
@@ -573,7 +573,7 @@ impl ResponsesStreamState {
                     .part
                     .and_then(|part| part.delta)
                     .or(evt.delta)
-                    .ok_or_else(|| AQBotError::Provider("Missing Responses text delta".into()))?;
+                    .ok_or_else(|| RustudioError::Provider("Missing Responses text delta".into()))?;
                 self.saw_text |= !content.is_empty();
                 ChatStreamChunk {
                     content: Some(content),
@@ -590,7 +590,7 @@ impl ResponsesStreamState {
             | "response.reasoning_text.delta" => {
                 let evt: StreamReasoningDeltaEvent = parse_stream_event(json)?;
                 let thinking = evt.delta.ok_or_else(|| {
-                    AQBotError::Provider("Missing Responses reasoning delta".into())
+                    RustudioError::Provider("Missing Responses reasoning delta".into())
                 })?;
                 ChatStreamChunk {
                     content: None,
@@ -606,14 +606,14 @@ impl ResponsesStreamState {
                 let evt: StreamOutputItemAdded = parse_stream_event(json)?;
                 let item = evt
                     .item
-                    .ok_or_else(|| AQBotError::Provider("Missing Responses output item".into()))?;
+                    .ok_or_else(|| RustudioError::Provider("Missing Responses output item".into()))?;
                 if item.r#type.as_deref() == Some("function_call") {
                     let item_id = item.id.ok_or_else(|| {
-                        AQBotError::Provider("Missing Responses tool item ID".into())
+                        RustudioError::Provider("Missing Responses tool item ID".into())
                     })?;
                     let call_id = item.call_id.unwrap_or_else(|| item_id.clone());
                     let name = item.name.ok_or_else(|| {
-                        AQBotError::Provider("Missing Responses tool name".into())
+                        RustudioError::Provider("Missing Responses tool name".into())
                     })?;
                     if let Some(index) = evt.output_index {
                         self.output_indices.insert(index, item_id.clone());
@@ -626,7 +626,7 @@ impl ResponsesStreamState {
                 let evt: StreamFunctionCallArgsDelta = parse_stream_event(json)?;
                 let arguments = evt
                     .delta
-                    .ok_or_else(|| AQBotError::Provider("Missing Responses tool delta".into()))?;
+                    .ok_or_else(|| RustudioError::Provider("Missing Responses tool delta".into()))?;
                 self.tool_mut(evt.item_id, evt.output_index)?
                     .2
                     .push_str(&arguments);
@@ -635,7 +635,7 @@ impl ResponsesStreamState {
             "response.function_call_arguments.done" => {
                 let evt: StreamFunctionCallArgsDone = parse_stream_event(json)?;
                 let arguments = evt.arguments.ok_or_else(|| {
-                    AQBotError::Provider("Missing Responses tool arguments".into())
+                    RustudioError::Provider("Missing Responses tool arguments".into())
                 })?;
                 self.tool_mut(evt.item_id, evt.output_index)?.2 = arguments;
                 return Ok(None);
@@ -651,7 +651,7 @@ impl ResponsesStreamState {
                         Some("max_output_tokens") => ChatFinishReason::OutputLimit,
                         Some("content_filter") => ChatFinishReason::ContentFilter,
                         _ => {
-                            return Err(AQBotError::Provider(
+                            return Err(RustudioError::Provider(
                                 "Unknown Responses incomplete reason".into(),
                             ))
                         }
@@ -674,7 +674,7 @@ impl ResponsesStreamState {
         id.as_ref()
             .and_then(|id| self.tools.get_mut(id))
             .ok_or_else(|| {
-                AQBotError::Provider("Responses tool arguments arrived before tool item".into())
+                RustudioError::Provider("Responses tool arguments arrived before tool item".into())
             })
     }
 
@@ -739,12 +739,12 @@ impl ProviderAdapter for OpenAIResponsesAdapter {
         )
         .send()
         .await
-        .map_err(|e| AQBotError::Provider(format!("Request failed: {e}")))?;
+        .map_err(|e| RustudioError::Provider(format!("Request failed: {e}")))?;
 
         if !resp.status().is_success() {
             let status = resp.status();
             let text = resp.text().await.unwrap_or_default();
-            return Err(AQBotError::Provider(format!(
+            return Err(RustudioError::Provider(format!(
                 "OpenAI Responses API error {status}: {text}"
             )));
         }
@@ -752,7 +752,7 @@ impl ProviderAdapter for OpenAIResponsesAdapter {
         let oai: ResponsesResponse = resp
             .json()
             .await
-            .map_err(|e| AQBotError::Provider(format!("Parse error: {e}")))?;
+            .map_err(|e| RustudioError::Provider(format!("Parse error: {e}")))?;
 
         let (content, tool_calls) = parse_response_output(&oai.output);
 
@@ -801,14 +801,14 @@ impl ProviderAdapter for OpenAIResponsesAdapter {
                 Ok(r) => {
                     let s = r.status();
                     let t = r.text().await.unwrap_or_default();
-                    let _ = tx.unbounded_send(Err(AQBotError::Provider(format!(
+                    let _ = tx.unbounded_send(Err(RustudioError::Provider(format!(
                         "OpenAI Responses API error {s}: {t}"
                     ))));
                     return;
                 }
                 Err(e) => {
                     let _ = tx
-                        .unbounded_send(Err(AQBotError::Provider(format!("Request failed: {e}"))));
+                        .unbounded_send(Err(RustudioError::Provider(format!("Request failed: {e}"))));
                     return;
                 }
             };
@@ -846,18 +846,18 @@ impl ProviderAdapter for OpenAIResponsesAdapter {
         )
         .send()
         .await
-        .map_err(|e| AQBotError::Provider(format!("Request failed: {e}")))?;
+        .map_err(|e| RustudioError::Provider(format!("Request failed: {e}")))?;
 
         if !resp.status().is_success() {
             let s = resp.status();
             let t = resp.text().await.unwrap_or_default();
-            return Err(AQBotError::Provider(format!("OpenAI API error {s}: {t}")));
+            return Err(RustudioError::Provider(format!("OpenAI API error {s}: {t}")));
         }
 
         let models: ModelsResponse = resp
             .json()
             .await
-            .map_err(|e| AQBotError::Provider(format!("Parse error: {e}")))?;
+            .map_err(|e| RustudioError::Provider(format!("Parse error: {e}")))?;
 
         Ok(models
             .data
@@ -905,18 +905,18 @@ impl ProviderAdapter for OpenAIResponsesAdapter {
         )
         .send()
         .await
-        .map_err(|e| AQBotError::Provider(format!("Request failed: {e}")))?;
+        .map_err(|e| RustudioError::Provider(format!("Request failed: {e}")))?;
 
         if !resp.status().is_success() {
             let s = resp.status();
             let t = resp.text().await.unwrap_or_default();
-            return Err(AQBotError::Provider(format!("OpenAI API error {s}: {t}")));
+            return Err(RustudioError::Provider(format!("OpenAI API error {s}: {t}")));
         }
 
         let result: EmbedResp = resp
             .json()
             .await
-            .map_err(|e| AQBotError::Provider(format!("Parse error: {e}")))?;
+            .map_err(|e| RustudioError::Provider(format!("Parse error: {e}")))?;
 
         let dimensions = result.data.first().map(|d| d.embedding.len()).unwrap_or(0);
         let embeddings: Vec<Vec<f32>> = result.data.into_iter().map(|d| d.embedding).collect();

@@ -4,7 +4,7 @@ use std::sync::{
 };
 use std::time::Instant;
 
-use aqbot_core::types::{
+use rustudio_core::types::{
     AppSettings, SelectionToolbarBuiltinActionKey, SelectionToolbarBuiltinAiKey,
     SelectionToolbarDisplayMode, SelectionToolbarPlacement, SelectionToolbarSettings,
     SelectionToolbarTool, SelectionToolbarTriggerMode,
@@ -216,7 +216,7 @@ impl SelectionToolbarRuntime {
         }
         self.clear_selection_candidate().await;
         let settings =
-            aqbot_core::repo::settings::get_settings(&app.state::<crate::AppState>().sea_db)
+            rustudio_core::repo::settings::get_settings(&app.state::<crate::AppState>().sea_db)
                 .await
                 .map_err(|error| error.to_string())?;
         self.reconcile(app, &settings).await;
@@ -225,7 +225,7 @@ impl SelectionToolbarRuntime {
 
     pub async fn trigger_shortcut(&self, app: &AppHandle) -> Result<(), String> {
         let settings =
-            aqbot_core::repo::settings::get_settings(&app.state::<crate::AppState>().sea_db)
+            rustudio_core::repo::settings::get_settings(&app.state::<crate::AppState>().sea_db)
                 .await
                 .map_err(|error| error.to_string())?;
         if !settings.selection_toolbar.enabled {
@@ -1140,7 +1140,7 @@ impl SelectionToolbarRuntime {
             "[selection-toolbar-diagnostics] publishing selection"
         );
         let settings =
-            match aqbot_core::repo::settings::get_settings(&app.state::<crate::AppState>().sea_db)
+            match rustudio_core::repo::settings::get_settings(&app.state::<crate::AppState>().sea_db)
                 .await
             {
                 Ok(settings) if settings.selection_toolbar.enabled => settings,
@@ -1504,7 +1504,7 @@ mod tests {
 
     #[test]
     fn tool_views_resolve_per_tool_result_pin() {
-        use aqbot_core::types::SelectionToolbarResultPinningMode;
+        use rustudio_core::types::SelectionToolbarResultPinningMode;
 
         let mut settings = AppSettings::default();
         settings.selection_toolbar.result_pinning_mode = SelectionToolbarResultPinningMode::Custom;

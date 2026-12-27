@@ -36,9 +36,9 @@ describe('chat image actions', () => {
       { status: 200, headers: { 'content-type': 'image/png' } },
     )));
 
-    const blob = await resolveImageBlob('http://aqbot-media.localhost/stored/file-123');
+    const blob = await resolveImageBlob('http://rustudio-media.localhost/stored/file-123');
 
-    expect(fetch).toHaveBeenCalledWith('http://aqbot-media.localhost/stored/file-123');
+    expect(fetch).toHaveBeenCalledWith('http://rustudio-media.localhost/stored/file-123');
     expect(invokeMock).not.toHaveBeenCalled();
     expect(blob.type).toBe('image/png');
     await expect(blob.text()).resolves.toBe('stored-image');

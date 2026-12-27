@@ -1,5 +1,5 @@
-use aqbot_core::types::GatewayStatus;
-use aqbot_gateway::server::GatewayServer;
+use rustudio_core::types::GatewayStatus;
+use rustudio_gateway::server::GatewayServer;
 use sea_orm::DatabaseConnection;
 use std::sync::Arc;
 use tokio::sync::Mutex;
@@ -17,7 +17,7 @@ pub(crate) struct GatewayRuntimeSettings {
 pub(crate) async fn load_gateway_runtime_settings(
     db: &DatabaseConnection,
 ) -> Result<GatewayRuntimeSettings, String> {
-    let settings = aqbot_core::repo::settings::get_settings(db)
+    let settings = rustudio_core::repo::settings::get_settings(db)
         .await
         .map_err(|e| e.to_string())?;
 
@@ -26,8 +26,8 @@ pub(crate) async fn load_gateway_runtime_settings(
         port: settings.gateway_port,
         ssl_port: settings.gateway_ssl_port,
         ssl_enabled: settings.gateway_ssl_enabled,
-        ssl_cert_path: aqbot_core::path_vars::decode_path_opt(&settings.gateway_ssl_cert_path),
-        ssl_key_path: aqbot_core::path_vars::decode_path_opt(&settings.gateway_ssl_key_path),
+        ssl_cert_path: rustudio_core::path_vars::decode_path_opt(&settings.gateway_ssl_cert_path),
+        ssl_key_path: rustudio_core::path_vars::decode_path_opt(&settings.gateway_ssl_key_path),
         force_ssl: settings.gateway_force_ssl,
     })
 }
@@ -101,9 +101,9 @@ impl GatewayRuntime {
 
         let ssl_config = if settings.ssl_enabled {
             // cert/key paths are validated non-empty by validate_ssl_settings above.
-            Some(aqbot_gateway::server::GatewaySslConfig {
+            Some(rustudio_gateway::server::GatewaySslConfig {
                 ssl_port: settings.ssl_port,
-                tls: aqbot_gateway::server::GatewayTlsConfig {
+                tls: rustudio_gateway::server::GatewayTlsConfig {
                     cert_path: settings.ssl_cert_path.unwrap_or_default(),
                     key_path: settings.ssl_key_path.unwrap_or_default(),
                 },
@@ -112,7 +112,7 @@ impl GatewayRuntime {
             None
         };
 
-        let start_config = aqbot_gateway::server::GatewayStartConfig {
+        let start_config = rustudio_gateway::server::GatewayStartConfig {
             listen_address: settings.listen_address,
             http_port: settings.port,
             ssl: ssl_config,
@@ -120,7 +120,7 @@ impl GatewayRuntime {
         };
 
         let server =
-            aqbot_gateway::server::GatewayServer::start(db.clone(), master_key, start_config)
+            rustudio_gateway::server::GatewayServer::start(db.clone(), master_key, start_config)
                 .await
                 .map_err(|e| e.to_string())?;
 
@@ -175,7 +175,7 @@ pub(crate) fn schedule_auto_start(
         }
         gateway.auto_start_pending = false;
         let result = async {
-            let settings = aqbot_core::repo::settings::get_settings(&db)
+            let settings = rustudio_core::repo::settings::get_settings(&db)
                 .await
                 .map_err(|error| error.to_string())?;
             if settings.gateway_auto_start {

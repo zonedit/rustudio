@@ -1,4 +1,4 @@
-use aqbot_core::context_engine::{
+use rustudio_core::context_engine::{
     execute_memory_tool, memory_tool_definition, MemoryToolScope, MEMORY_TOOL_NAME,
 };
 use async_trait::async_trait;

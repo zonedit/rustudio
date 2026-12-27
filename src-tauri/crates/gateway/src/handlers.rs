@@ -13,9 +13,9 @@ use std::convert::Infallible;
 use std::time::Instant;
 use tokio_stream::wrappers::ReceiverStream;
 
-use aqbot_core::crypto::decrypt_key;
-use aqbot_core::types::*;
-use aqbot_providers::{resolve_base_url_for_type, ProviderAdapter, ProviderRequestContext};
+use rustudio_core::crypto::decrypt_key;
+use rustudio_core::types::*;
+use rustudio_providers::{resolve_base_url_for_type, ProviderAdapter, ProviderRequestContext};
 
 use crate::auth::AuthenticatedKey;
 use crate::server::GatewayAppState;
@@ -30,7 +30,7 @@ pub async fn health_check() -> impl IntoResponse {
 /// Model IDs and aliases are listed. When the same request name collides across
 /// providers:
 /// - **auto routing off**: emit `public_id/name` (existing collision rule).
-/// - **auto routing on**: emit a single bare name with `owned_by: "aqbot"`, and
+/// - **auto routing on**: emit a single bare name with `owned_by: "rustudio"`, and
 ///   still emit namespaced `public_id/name` entries so clients can pin a source.
 ///
 /// With `gateway_model_provider_prefix` on, non-colliding names are also
@@ -38,7 +38,7 @@ pub async fn health_check() -> impl IntoResponse {
 ///
 /// Results are sorted deterministically by displayed model ID, then owner.
 pub async fn list_models(State(state): State<GatewayAppState>) -> impl IntoResponse {
-    let providers = match aqbot_core::repo::provider::list_providers(&state.db).await {
+    let providers = match rustudio_core::repo::provider::list_providers(&state.db).await {
         Ok(p) => p,
         Err(e) => {
             return (
@@ -49,7 +49,7 @@ pub async fn list_models(State(state): State<GatewayAppState>) -> impl IntoRespo
         }
     };
 
-    let settings = aqbot_core::repo::settings::get_settings(&state.db)
+    let settings = rustudio_core::repo::settings::get_settings(&state.db)
         .await
         .unwrap_or_default();
 
@@ -97,7 +97,7 @@ pub(crate) fn build_gateway_model_list(
                         "id": name,
                         "object": "model",
                         "created": provider.created_at,
-                        "owned_by": "aqbot",
+                        "owned_by": "rustudio",
                     }));
                 }
                 // Colliding names always keep a namespaced pin entry.
@@ -157,7 +157,7 @@ pub async fn chat_completions(
     // Fetch providers once — used for both model-field parsing and resolution.
     // Public IDs are computed over all providers so they match `/v1/models`;
     // routing is then restricted to chat-completions-compatible provider types.
-    let all_providers = match aqbot_core::repo::provider::list_providers(&state.db).await {
+    let all_providers = match rustudio_core::repo::provider::list_providers(&state.db).await {
         Ok(p) => p,
         Err(e) => {
             return error_response(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
@@ -175,7 +175,7 @@ pub async fn chat_completions(
     // or bare "model_id" / alias.
     let parsed = parse_model_field(&request.model, &known_public_ids);
 
-    let global_settings = aqbot_core::repo::settings::get_settings(&state.db)
+    let global_settings = rustudio_core::repo::settings::get_settings(&state.db)
         .await
         .unwrap_or_default();
     let auto_routing = global_settings.gateway_auto_model_routing;
@@ -207,14 +207,14 @@ pub async fn chat_completions(
         }
     };
 
-    let registry = aqbot_providers::registry::ProviderRegistry::create_default();
+    let registry = rustudio_providers::registry::ProviderRegistry::create_default();
     let pinned = parsed.provider_hint.is_some() || targets.len() == 1 || !auto_routing;
 
     let mut last_error: Option<String> = None;
     for (idx, (provider, model_id)) in targets.into_iter().enumerate() {
         // Get active key and decrypt
         let provider_key =
-            match aqbot_core::repo::provider::get_active_key(&state.db, &provider.id).await {
+            match rustudio_core::repo::provider::get_active_key(&state.db, &provider.id).await {
                 Ok(k) => k,
                 Err(_) => {
                     let msg = format!("No active API key for provider '{}'", provider.name);
@@ -340,7 +340,7 @@ pub async fn chat_completions(
                 last_error = Some(err_msg.clone());
                 if pinned || !retriable {
                     let elapsed = start_time.elapsed().as_millis() as i32;
-                    let _ = aqbot_core::repo::gateway_request_log::record_request_log(
+                    let _ = rustudio_core::repo::gateway_request_log::record_request_log(
                         &state.db,
                         &gateway_key.id,
                         &gateway_key.name,
@@ -391,7 +391,7 @@ async fn try_non_stream(
 ) -> Result<axum::response::Response, String> {
     match adapter.chat(ctx, request).await {
         Ok(mut response) => {
-            let _ = aqbot_core::repo::gateway::record_usage(
+            let _ = rustudio_core::repo::gateway::record_usage(
                 &state.db,
                 &gateway_key.id,
                 provider_id,
@@ -402,7 +402,7 @@ async fn try_non_stream(
             .await;
 
             let elapsed = start_time.elapsed().as_millis() as i32;
-            let _ = aqbot_core::repo::gateway_request_log::record_request_log(
+            let _ = rustudio_core::repo::gateway_request_log::record_request_log(
                 &state.db,
                 &gateway_key.id,
                 &gateway_key.name,
@@ -521,7 +521,7 @@ async fn handle_stream(
         drop(stream);
 
         // Record usage
-        let _ = aqbot_core::repo::gateway::record_usage(
+        let _ = rustudio_core::repo::gateway::record_usage(
             &db,
             &key_id,
             &prov_id,
@@ -533,7 +533,7 @@ async fn handle_stream(
 
         let elapsed = start_time.elapsed().as_millis() as i32;
         let status_code = if stream_error.is_some() { 502 } else { 200 };
-        let _ = aqbot_core::repo::gateway_request_log::record_request_log(
+        let _ = rustudio_core::repo::gateway_request_log::record_request_log(
             &db,
             &key_id,
             &key_name,
@@ -697,7 +697,7 @@ pub fn build_provider_public_id_map(providers: &[ProviderConfig]) -> HashMap<Str
         let custom = p
             .gateway_prefix
             .as_deref()
-            .filter(|prefix| aqbot_core::repo::provider::is_valid_gateway_prefix(prefix));
+            .filter(|prefix| rustudio_core::repo::provider::is_valid_gateway_prefix(prefix));
         match custom {
             Some(prefix) if taken.insert(prefix.to_string()) => {
                 map.insert(p.id.clone(), prefix.to_string());
@@ -954,7 +954,7 @@ pub(crate) async fn record_route_failure(
     err: &RouteError,
     start_time: Instant,
 ) {
-    let _ = aqbot_core::repo::gateway_request_log::record_request_log(
+    let _ = rustudio_core::repo::gateway_request_log::record_request_log(
         db,
         &gateway_key.id,
         &gateway_key.name,
@@ -1006,7 +1006,7 @@ pub(crate) fn error_response(status: StatusCode, message: &str) -> axum::respons
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aqbot_core::{
+    use rustudio_core::{
         crypto::{encrypt_key, key_prefix},
         db::{create_test_pool, DbHandle},
         repo::{gateway, provider},
@@ -1558,7 +1558,7 @@ mod tests {
             .iter()
             .find(|v| v["id"] == "gpt-5.5")
             .expect("aggregated bare id");
-        assert_eq!(bare["owned_by"], "aqbot");
+        assert_eq!(bare["owned_by"], "rustudio");
     }
 
     #[test]
@@ -1631,10 +1631,10 @@ mod tests {
             "model",
             &ChatStreamChunk {
                 done: true,
-                tool_calls: Some(vec![aqbot_core::types::ToolCall {
+                tool_calls: Some(vec![rustudio_core::types::ToolCall {
                     id: "call_1".into(),
                     call_type: "function".into(),
-                    function: aqbot_core::types::ToolCallFunction {
+                    function: rustudio_core::types::ToolCallFunction {
                         name: "weather".into(),
                         arguments: "{}".into(),
                     },
@@ -2055,7 +2055,7 @@ mod tests {
             assert!(message.contains("use /v1/messages"), "{message}");
         }
 
-        let logs = aqbot_core::repo::gateway_request_log::list_request_logs(&handle.conn, 10, 0)
+        let logs = rustudio_core::repo::gateway_request_log::list_request_logs(&handle.conn, 10, 0)
             .await
             .unwrap();
         assert_eq!(logs.len(), 2);
@@ -2086,7 +2086,7 @@ mod tests {
             .unwrap();
 
         assert_eq!(response.status(), StatusCode::NOT_FOUND);
-        let logs = aqbot_core::repo::gateway_request_log::list_request_logs(&handle.conn, 10, 0)
+        let logs = rustudio_core::repo::gateway_request_log::list_request_logs(&handle.conn, 10, 0)
             .await
             .unwrap();
         assert_eq!(logs.len(), 1);
@@ -2130,7 +2130,7 @@ mod tests {
         );
         assert!(message.contains("use /v1/chat/completions"), "{message}");
 
-        let logs = aqbot_core::repo::gateway_request_log::list_request_logs(&handle.conn, 10, 0)
+        let logs = rustudio_core::repo::gateway_request_log::list_request_logs(&handle.conn, 10, 0)
             .await
             .unwrap();
         assert_eq!(logs.len(), 1);

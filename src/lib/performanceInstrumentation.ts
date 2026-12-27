@@ -18,12 +18,12 @@ interface PerformanceHarnessState {
   pageCommits?: PerformancePageCommitEntry[];
 }
 
-type PerformanceWindow = Window & { __AQBOT_PERF__?: PerformanceHarnessState };
+type PerformanceWindow = Window & { __RUSTUDIO_PERF__?: PerformanceHarnessState };
 const MAX_RECORDED_ENTRIES = 5_000;
 
 function getHarnessState(): PerformanceHarnessState | undefined {
   if (typeof window === 'undefined') return undefined;
-  return (window as PerformanceWindow).__AQBOT_PERF__;
+  return (window as PerformanceWindow).__RUSTUDIO_PERF__;
 }
 
 function now(): number {

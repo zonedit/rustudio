@@ -19,7 +19,7 @@ const backupStoreState = {
     enabled: false,
     intervalHours: 24,
     maxCount: 10,
-    backupDir: '/Users/test/.aqbot/backups',
+    backupDir: '/Users/test/.rustudio/backups',
   },
   ensureBackupsLoaded: vi.fn(),
   createBackup: vi.fn(),
@@ -66,7 +66,7 @@ describe('BackupCenter', () => {
           return {
             bucket: '',
             region: 'us-east-1',
-            prefix: 'aqbot/',
+            prefix: 'rustudio/',
             endpointUrl: null,
             forcePathStyle: false,
             useDefaultCredentials: false,
@@ -102,7 +102,7 @@ describe('BackupCenter', () => {
     await user.click(screen.getByRole('button', { name: 'backup.autoBackup' }));
 
     expect(await screen.findByTestId('backup-effective-dir')).toHaveTextContent(
-      '/Users/test/.aqbot/backups',
+      '/Users/test/.rustudio/backups',
     );
   });
 
@@ -117,7 +117,7 @@ describe('BackupCenter', () => {
     fireEvent.click(await screen.findByText('backup.s3.config'));
 
     fireEvent.change(screen.getByLabelText('backup.s3.bucket'), {
-      target: { value: 'aqbot-backups' },
+      target: { value: 'rustudio-backups' },
     });
     fireEvent.change(screen.getByLabelText('backup.s3.region'), {
       target: { value: 'us-west-2' },
@@ -137,7 +137,7 @@ describe('BackupCenter', () => {
     await waitFor(() => {
       expect(invokeMock).toHaveBeenCalledWith('save_s3_config', {
         config: expect.objectContaining({
-          bucket: 'aqbot-backups',
+          bucket: 'rustudio-backups',
           region: 'us-west-2',
           prefix: 'desktop/',
           accessKeyId: 'access',
@@ -146,7 +146,7 @@ describe('BackupCenter', () => {
       });
       expect(saveSettingsMock).toHaveBeenCalledWith(
         expect.objectContaining({
-          s3_bucket: 'aqbot-backups',
+          s3_bucket: 'rustudio-backups',
           s3_region: 'us-west-2',
           s3_prefix: 'desktop/',
           s3_sync_enabled: false,

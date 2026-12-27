@@ -1,6 +1,6 @@
 //! macOS nonactivating NSPanel for the selection toolbar.
 //!
-//! A regular Tauri `WebviewWindow` activates the whole AQBot app when clicked,
+//! A regular Tauri `WebviewWindow` activates the whole Rustudio app when clicked,
 //! which brings the main window forward and breaks hover / tool clicks.
 //! `tauri-nspanel` converts the toolbar into a NonactivatingPanel with mouse
 //! tracking so the WebView can receive hover and first-click without activating
@@ -126,7 +126,7 @@ fn ensure_panel_on_main(app: &AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-/// Show the panel on the main thread without activating AQBot.
+/// Show the panel on the main thread without activating Rustudio.
 pub fn order_front(app: &AppHandle) -> Result<(), String> {
     run_on_main_blocking(app, |handle| {
         let panel = handle
@@ -166,7 +166,7 @@ pub fn is_panel_visible(app: &AppHandle) -> bool {
 }
 
 /// Make the nonactivating panel the key window so its controls respond to the
-/// first click/keystroke. Does not activate AQBot (Spotlight-style panel).
+/// first click/keystroke. Does not activate Rustudio (Spotlight-style panel).
 pub fn make_key_window(app: &AppHandle) -> Result<(), String> {
     run_on_main_blocking(app, |handle| {
         let panel = handle

@@ -238,7 +238,7 @@ export function createConversationAgentActions(
             let nextContent = message.content || '';
             let thinking = message.thinking || '';
             if (thinkingChunk) {
-              if (!wasThinking) nextContent += '<think data-aqbot="1">\n';
+              if (!wasThinking) nextContent += '<think data-rustudio="1">\n';
               nextContent += thinkingChunk;
               thinking += thinkingChunk;
               nextThinkingIds = new Set([...nextThinkingIds, currentMsgId]);

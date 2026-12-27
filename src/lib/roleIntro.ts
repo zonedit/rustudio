@@ -10,7 +10,7 @@ export interface RoleIntro {
   openingQuestions: RoleOpeningQuestion[];
 }
 
-export const ROLE_INTRO_KEY = (conversationId: string) => `aqbot_role_intro_${conversationId}`;
+export const ROLE_INTRO_KEY = (conversationId: string) => `rustudio_role_intro_${conversationId}`;
 
 function normalizeIncomingQuestions(
   value: Role['opening_questions'] | unknown,

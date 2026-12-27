@@ -1,3 +1,4 @@
+import { translateZhCN } from '@/test/i18nTestTranslator';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -178,7 +179,7 @@ vi.mock('react-i18next', () => ({
         'common.cancel': '取消',
         'common.save': '保存',
       };
-      let text = translations[key] ?? key;
+      let text = translations[key] ?? translateZhCN(key);
       if (opts) {
         for (const [name, value] of Object.entries(opts)) {
           text = text.split(`{{${name}}}`).join(String(value));
@@ -378,9 +379,8 @@ describe('RolesPage', () => {
   });
 
   it('saves model candidates with an empty prompt and changes the default on edit', async () => {
-    const user = userEvent.setup();
     const view = render(<RolesPage />);
-    await user.click(screen.getByRole('button', { name: '新建角色' }));
+    fireEvent.click(screen.getByRole('button', { name: '新建角色' }));
     fireEvent.change(screen.getByPlaceholderText('请输入角色名称'), { target: { value: '模型助手' } });
     const choose = async (label: string, option: string) => {
       fireEvent.mouseDown(screen.getByRole('combobox', { name: label }));
@@ -389,15 +389,15 @@ describe('RolesPage', () => {
     };
     await choose('候选模型', 'Provider / One');
     await choose('候选模型', 'Provider / Two');
-    const save = () => user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /保\s*存/ }));
-    await save();
+    const save = () => fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /保\s*存/ }));
+    save();
     const bindings = [{ provider_id: 'provider-1', model_id: 'model-1' }, { provider_id: 'provider-1', model_id: 'model-2' }];
     await waitFor(() => expect(mocks.createRole).toHaveBeenCalledWith(expect.objectContaining({ system_prompt: '', model_bindings: bindings })));
     storeState.roles = [{ ...roles[0], system_prompt: '', model_bindings: bindings }];
     view.rerender(<RolesPage />);
-    await user.click(screen.getByRole('button', { name: '编辑' }));
+    fireEvent.click(screen.getByRole('button', { name: '编辑' }));
     await choose('默认模型', 'Provider / Two');
-    await save();
+    save();
     await waitFor(() => expect(mocks.updateRole).toHaveBeenCalledWith('role-1', expect.objectContaining({ system_prompt: '', model_bindings: [bindings[1], bindings[0]] })));
   }, 15000);
 
@@ -423,8 +423,8 @@ describe('RolesPage', () => {
       expect(mocks.createConversation).toHaveBeenCalledWith('中文翻译助手', 'model-1', 'provider-1');
     });
     expect(mocks.updateConversation).toHaveBeenCalledWith('conv-2', roleApplyPayload());
-    expect(localStorage.getItem('aqbot_conv_icon_conv-2')).toBe(JSON.stringify({ type: 'emoji', value: '🌐' }));
-    expect(JSON.parse(localStorage.getItem('aqbot_role_intro_conv-2') ?? '{}')).toEqual({
+    expect(localStorage.getItem('rustudio_conv_icon_conv-2')).toBe(JSON.stringify({ type: 'emoji', value: '🌐' }));
+    expect(JSON.parse(localStorage.getItem('rustudio_role_intro_conv-2') ?? '{}')).toEqual({
       openingMessage: '发来文本',
       openingQuestions: ['翻译这段话'],
       openingQuestionItems: [{ title: null, content: '翻译这段话' }],
@@ -444,7 +444,7 @@ describe('RolesPage', () => {
 
     expect(mocks.createConversation).not.toHaveBeenCalled();
     expect(mocks.updateConversation).toHaveBeenCalledWith('conv-1', roleApplyPayload());
-    expect(localStorage.getItem('aqbot_conv_icon_conv-1')).toBe(JSON.stringify({ type: 'emoji', value: '🌐' }));
+    expect(localStorage.getItem('rustudio_conv_icon_conv-1')).toBe(JSON.stringify({ type: 'emoji', value: '🌐' }));
     expect(mocks.setActiveConversation).not.toHaveBeenCalled();
     expect(mocks.setActivePage).toHaveBeenCalledWith('chat');
   });
@@ -459,7 +459,7 @@ describe('RolesPage', () => {
     await user.click(screen.getByText('应用到当前会话'));
 
     expect(mocks.updateConversation).toHaveBeenCalledWith('conv-1', roleApplyPayload({ mode: 'agent' }));
-    expect(localStorage.getItem('aqbot_conv_role_conv-1')).toBe('role-1');
+    expect(localStorage.getItem('rustudio_conv_role_conv-1')).toBe('role-1');
   });
 
   it('keeps Agent mode when applying a role to an archived Agent conversation', async () => {
@@ -512,8 +512,8 @@ describe('RolesPage', () => {
 
   it('rolls back role metadata when updating the conversation fails', async () => {
     const user = userEvent.setup();
-    localStorage.setItem('aqbot_conv_role_conv-1', 'old-role');
-    localStorage.setItem('aqbot_conv_icon_conv-1', JSON.stringify({ type: 'emoji', value: '🤖' }));
+    localStorage.setItem('rustudio_conv_role_conv-1', 'old-role');
+    localStorage.setItem('rustudio_conv_icon_conv-1', JSON.stringify({ type: 'emoji', value: '🤖' }));
     mocks.updateConversation.mockRejectedValueOnce(new Error('backend down'));
 
     render(<RolesPage />);
@@ -524,8 +524,8 @@ describe('RolesPage', () => {
     await waitFor(() => {
       expect(screen.getByText('backend down')).toBeInTheDocument();
     });
-    expect(localStorage.getItem('aqbot_conv_role_conv-1')).toBe('old-role');
-    expect(localStorage.getItem('aqbot_conv_icon_conv-1')).toBe(JSON.stringify({ type: 'emoji', value: '🤖' }));
+    expect(localStorage.getItem('rustudio_conv_role_conv-1')).toBe('old-role');
+    expect(localStorage.getItem('rustudio_conv_icon_conv-1')).toBe(JSON.stringify({ type: 'emoji', value: '🤖' }));
     expect(mocks.setActivePage).not.toHaveBeenCalled();
   });
 
@@ -569,7 +569,7 @@ describe('RolesPage', () => {
     expect(mocks.searchMarketplace).toHaveBeenCalledWith('');
 
     await user.click(screen.getByRole('combobox'));
-    expect(screen.queryByText('AQBot')).not.toBeInTheDocument();
+    expect(screen.queryByText('Rustudio')).not.toBeInTheDocument();
     expect(screen.queryByText('LobeHub')).not.toBeInTheDocument();
     await user.click(screen.getByText('PlexPt 中文'));
 

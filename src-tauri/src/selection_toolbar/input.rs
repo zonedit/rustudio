@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use aqbot_core::types::{ChatContent, ContentPart, ImageUrl};
+use rustudio_core::types::{ChatContent, ContentPart, ImageUrl};
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 

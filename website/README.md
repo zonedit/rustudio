@@ -1,4 +1,4 @@
-# AQBot 官网
+# Rustudio 官网
 
 纯静态站点：由 Python 在构建时渲染全部页面（SSR 到 HTML），GitHub Actions
 （`.github/workflows/deploy-website.yml`）将 `website/dist` 发布到 GitHub Pages。

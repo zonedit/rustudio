@@ -250,7 +250,7 @@ fn rewrite_collected_first_line(change: &SessionChange) -> Result<bool> {
         return Ok(false);
     }
     let tmp_path = change.path.with_extension(format!(
-        "aqbot-session-visibility-{}.tmp",
+        "rustudio-session-visibility-{}.tmp",
         chrono::Utc::now().timestamp_millis()
     ));
     rewrite_first_line_to_tmp(change, &tmp_path)?;
@@ -279,7 +279,7 @@ pub(super) fn restore_applied_changes(changes: &[SessionChange]) {
 
 fn rewrite_first_line(path: &Path, first_line: &str, separator: &str) -> Result<()> {
     let current = read_first_line_record(path)?;
-    let tmp_path = path.with_extension("aqbot-session-visibility-restore.tmp");
+    let tmp_path = path.with_extension("rustudio-session-visibility-restore.tmp");
     let mut source = File::open(path)?;
     source.seek(SeekFrom::Start(current.offset))?;
     let mut tmp = File::create(&tmp_path)?;

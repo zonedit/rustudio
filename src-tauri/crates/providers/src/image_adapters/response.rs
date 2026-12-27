@@ -1,5 +1,5 @@
 use super::{ImageAdapterConfig, PendingImageSubmission};
-use aqbot_core::error::{AQBotError, Result};
+use rustudio_core::error::{RustudioError, Result};
 use serde_json::Value;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,7 +48,7 @@ pub fn parse_response_payload(
             array_images(value, "/data", "/url", "/b64_json", None),
             value,
         ),
-        other => Err(AQBotError::Validation(format!(
+        other => Err(RustudioError::Validation(format!(
             "Unknown image adapter: {other}"
         ))),
     }
@@ -64,7 +64,7 @@ fn parse_generic(value: &Value, config: &ImageAdapterConfig) -> Result<ParsedRes
         .as_ref()
         .is_some_and(|status| mapping.failure_statuses.iter().any(|item| item == status))
     {
-        return Err(AQBotError::Provider(format!(
+        return Err(RustudioError::Provider(format!(
             "Image task failed with status {}",
             status.unwrap_or_default()
         )));
@@ -96,7 +96,7 @@ fn parse_generic(value: &Value, config: &ImageAdapterConfig) -> Result<ParsedRes
             !mapping.pending_statuses.is_empty()
                 && !mapping.pending_statuses.iter().any(|item| item == status)
         }) {
-            return Err(AQBotError::Provider(format!(
+            return Err(RustudioError::Provider(format!(
                 "Unknown image task status: {}",
                 status.unwrap_or_default()
             )));
@@ -108,18 +108,18 @@ fn parse_generic(value: &Value, config: &ImageAdapterConfig) -> Result<ParsedRes
         }));
     }
     if let Some(status) = status {
-        return Err(AQBotError::Provider(format!(
+        return Err(RustudioError::Provider(format!(
             "Unknown image task status: {status}"
         )));
     }
-    Err(AQBotError::Provider(
+    Err(RustudioError::Provider(
         "Image response contained no images or task identifier".into(),
     ))
 }
 
 fn completed(images: Vec<ParsedImage>, value: &Value) -> Result<ParsedResponsePayload> {
     if images.is_empty() {
-        return Err(AQBotError::Provider(
+        return Err(RustudioError::Provider(
             "Image response contained no images".into(),
         ));
     }

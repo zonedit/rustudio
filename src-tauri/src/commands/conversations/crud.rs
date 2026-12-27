@@ -2,7 +2,7 @@
 
 #[tauri::command]
 pub async fn list_conversations(state: State<'_, AppState>) -> Result<Vec<Conversation>, String> {
-    aqbot_core::repo::conversation::list_conversations(&state.sea_db)
+    rustudio_core::repo::conversation::list_conversations(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
 }
@@ -12,7 +12,7 @@ pub async fn get_conversation_snapshot(
     state: State<'_, AppState>,
     id: String,
 ) -> Result<Conversation, String> {
-    aqbot_core::repo::conversation::get_conversation(&state.sea_db, &id)
+    rustudio_core::repo::conversation::get_conversation(&state.sea_db, &id)
         .await
         .map_err(|e| e.to_string())
 }
@@ -27,7 +27,7 @@ pub async fn create_conversation(
 ) -> Result<Conversation, String> {
     let real_provider_id = resolve_command_provider_id(&state.sea_db, &provider_id).await?;
 
-    aqbot_core::repo::conversation::create_conversation(
+    rustudio_core::repo::conversation::create_conversation(
         &state.sea_db,
         &title,
         &model_id,
@@ -49,7 +49,7 @@ pub async fn update_conversation(
         input.provider_id = Some(real_provider_id);
     }
 
-    aqbot_core::repo::conversation::update_conversation(&state.sea_db, &id, input)
+    rustudio_core::repo::conversation::update_conversation(&state.sea_db, &id, input)
         .await
         .map_err(|e| e.to_string())
 }
@@ -60,7 +60,7 @@ pub async fn reorder_conversations(
     category_id: Option<String>,
     conversation_ids: Vec<String>,
 ) -> Result<(), String> {
-    aqbot_core::repo::conversation::reorder_conversations(
+    rustudio_core::repo::conversation::reorder_conversations(
         &state.sea_db,
         category_id.as_deref(),
         &conversation_ids,
@@ -82,7 +82,7 @@ pub async fn branch_conversation(
     as_child: bool,
     title: Option<String>,
 ) -> Result<Conversation, String> {
-    aqbot_core::repo::conversation::branch_conversation(
+    rustudio_core::repo::conversation::branch_conversation(
         &state.sea_db,
         &conversation_id,
         &until_message_id,
@@ -97,18 +97,18 @@ async fn delete_conversation_with_attachments(
     db: &sea_orm::DatabaseConnection,
     conversation_id: &str,
 ) -> Result<(), String> {
-    let file_store = aqbot_core::file_store::FileStore::new();
+    let file_store = rustudio_core::file_store::FileStore::new();
     delete_conversation_with_attachments_using(db, &file_store, conversation_id).await
 }
 
 async fn delete_conversation_with_attachments_using(
     db: &sea_orm::DatabaseConnection,
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     conversation_id: &str,
 ) -> Result<(), String> {
-    let _file_reference_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let _file_reference_guard = rustudio_core::repo::stored_file::lock_file_references().await;
     let files =
-        aqbot_core::repo::stored_file::list_stored_files_by_conversation(db, conversation_id)
+        rustudio_core::repo::stored_file::list_stored_files_by_conversation(db, conversation_id)
             .await
             .map_err(|e| e.to_string())?;
     let candidate_ids = files
@@ -116,7 +116,7 @@ async fn delete_conversation_with_attachments_using(
         .map(|file| file.id.clone())
         .collect::<HashSet<_>>();
     let txn = db.begin().await.map_err(|error| error.to_string())?;
-    let deleted = aqbot_core::entity::conversations::Entity::delete_by_id(conversation_id)
+    let deleted = rustudio_core::entity::conversations::Entity::delete_by_id(conversation_id)
         .exec(&txn)
         .await
         .map_err(|error| error.to_string())?;
@@ -124,7 +124,7 @@ async fn delete_conversation_with_attachments_using(
         return Err(format!("Conversation {conversation_id} not found"));
     }
     let storage_paths =
-        aqbot_core::repo::stored_file::delete_unreferenced_candidates(&txn, &candidate_ids)
+        rustudio_core::repo::stored_file::delete_unreferenced_candidates(&txn, &candidate_ids)
             .await
             .map_err(|error| error.to_string())?;
     txn.commit().await.map_err(|error| error.to_string())?;
@@ -144,7 +144,7 @@ pub async fn search_conversations(
     state: State<'_, AppState>,
     query: String,
 ) -> Result<Vec<ConversationSearchResult>, String> {
-    aqbot_core::repo::conversation::search_conversations(&state.sea_db, &query)
+    rustudio_core::repo::conversation::search_conversations(&state.sea_db, &query)
         .await
         .map_err(|e| e.to_string())
 }
@@ -154,7 +154,7 @@ pub async fn toggle_pin_conversation(
     state: State<'_, AppState>,
     id: String,
 ) -> Result<Conversation, String> {
-    aqbot_core::repo::conversation::toggle_pin(&state.sea_db, &id)
+    rustudio_core::repo::conversation::toggle_pin(&state.sea_db, &id)
         .await
         .map_err(|e| e.to_string())
 }
@@ -165,7 +165,7 @@ pub async fn set_conversation_tab_pinned(
     id: String,
     pinned: bool,
 ) -> Result<Conversation, String> {
-    aqbot_core::repo::conversation::set_conversation_tab_pinned(&state.sea_db, &id, pinned)
+    rustudio_core::repo::conversation::set_conversation_tab_pinned(&state.sea_db, &id, pinned)
         .await
         .map_err(|e| e.to_string())
 }
@@ -175,7 +175,7 @@ pub async fn toggle_archive_conversation(
     state: State<'_, AppState>,
     id: String,
 ) -> Result<Conversation, String> {
-    aqbot_core::repo::conversation::toggle_archive(&state.sea_db, &id)
+    rustudio_core::repo::conversation::toggle_archive(&state.sea_db, &id)
         .await
         .map_err(|e| e.to_string())
 }
@@ -184,7 +184,7 @@ pub async fn toggle_archive_conversation(
 pub async fn list_archived_conversations(
     state: State<'_, AppState>,
 ) -> Result<Vec<Conversation>, String> {
-    aqbot_core::repo::conversation::list_archived_conversations(&state.sea_db)
+    rustudio_core::repo::conversation::list_archived_conversations(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
 }

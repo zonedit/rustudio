@@ -1,5 +1,5 @@
 use std::env;
-const LINUX_AUTO_WINDOW_ENV: &str = "AQBOT_LINUX_AUTO_WINDOW";
+const LINUX_AUTO_WINDOW_ENV: &str = "RUSTUDIO_LINUX_AUTO_WINDOW";
 
 pub fn init_tracing() {
     crate::diagnostic_log::init();
@@ -13,7 +13,7 @@ pub fn log_process_startup() {
         arch = env::consts::ARCH,
         pid = std::process::id(),
         rust_log = %env_value("RUST_LOG"),
-        aqbot_log_file = %crate::diagnostic_log::path().display(),
+        rustudio_log_file = %crate::diagnostic_log::path().display(),
         xdg_session_type = %env_value("XDG_SESSION_TYPE"),
         wayland_display = %env_value("WAYLAND_DISPLAY"),
         display = %env_value("DISPLAY"),
@@ -22,11 +22,11 @@ pub fn log_process_startup() {
         desktop_session = %env_value("DESKTOP_SESSION"),
         webkit_disable_dmabuf_renderer = %env_value("WEBKIT_DISABLE_DMABUF_RENDERER"),
         webkit_disable_compositing_mode = %env_value("WEBKIT_DISABLE_COMPOSITING_MODE"),
-        aqbot_linux_auto_window = %env_value(LINUX_AUTO_WINDOW_ENV),
-        aqbot_linux_any_thread = %env_value(crate::startup_diagnostics::LINUX_ANY_THREAD_ENV),
-        aqbot_linux_minimal_plugins = %env_value(crate::startup_diagnostics::LINUX_MINIMAL_PLUGINS_ENV),
-        aqbot_enable_devtools = %env_value(crate::startup_diagnostics::ENABLE_DEVTOOLS_ENV),
-        "AQBot process startup diagnostics"
+        rustudio_linux_auto_window = %env_value(LINUX_AUTO_WINDOW_ENV),
+        rustudio_linux_any_thread = %env_value(crate::startup_diagnostics::LINUX_ANY_THREAD_ENV),
+        rustudio_linux_minimal_plugins = %env_value(crate::startup_diagnostics::LINUX_MINIMAL_PLUGINS_ENV),
+        rustudio_enable_devtools = %env_value(crate::startup_diagnostics::ENABLE_DEVTOOLS_ENV),
+        "Rustudio process startup diagnostics"
     );
     #[cfg(target_os = "windows")]
     log_windows_startup_environment();
@@ -36,13 +36,13 @@ pub fn log_process_startup() {
 fn log_windows_startup_environment() {
     match crate::windows_utils::system_version() {
         Ok(version) => {
-            tracing::info!(windows_version = %version, "AQBot Windows version diagnostics")
+            tracing::info!(windows_version = %version, "Rustudio Windows version diagnostics")
         }
         Err(error) => tracing::warn!(%error, "Could not read Windows version from registry"),
     }
     match tauri::webview_version() {
         Ok(version) => {
-            tracing::info!(webview2_version = %version, "AQBot available WebView runtime diagnostics")
+            tracing::info!(webview2_version = %version, "Rustudio available WebView runtime diagnostics")
         }
         Err(error) => tracing::warn!(%error, "Could not query available WebView runtime version"),
     }
@@ -68,9 +68,9 @@ pub fn install_panic_hook() {
             location = %location,
             payload = %payload,
             backtrace = %backtrace,
-            "AQBot process panicked"
+            "Rustudio process panicked"
         );
-        eprintln!("AQBot process panicked at {location}: {payload}");
+        eprintln!("Rustudio process panicked at {location}: {payload}");
         if let Some(phase) = crate::startup_diagnostics::process_startup_phase() {
             phase.fail(&std::io::Error::other(format!("{payload} ({location})")));
         }
@@ -81,11 +81,11 @@ pub fn install_panic_hook() {
 pub fn show_linux_startup_error_dialog(message: &str) {
     if spawn_linux_dialog(
         "zenity",
-        &["--error", "--title", "AQBot", "--text", message],
+        &["--error", "--title", "Rustudio", "--text", message],
     ) {
         return;
     }
-    if spawn_linux_dialog("kdialog", &["--title", "AQBot", "--error", message]) {
+    if spawn_linux_dialog("kdialog", &["--title", "Rustudio", "--error", message]) {
         return;
     }
 

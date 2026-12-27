@@ -5,7 +5,8 @@ import { ConversationSearchModal } from '../ConversationSearchModal';
 const searchConversations = vi.fn();
 const setActiveConversation = vi.fn();
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({
     t: (key: string) => key,
   }),
@@ -47,6 +48,8 @@ vi.mock('@/stores', () => ({
       searchConversations,
       setActiveConversation,
       streamingConversationId: null,
+      runsByConversation: {},
+      observedStreamsByConversation: {},
     }),
 }));
 

@@ -1,4 +1,4 @@
-//! User ACP agent configuration: `~/.aqbot/acp/agents.toml`
+//! User ACP agent configuration: `~/.rustudio/acp/agents.toml`
 
 use crate::paths::{agents_toml_path, ensure_acp_dirs};
 use crate::registry::{
@@ -722,7 +722,7 @@ mod tests {
     impl TestDirectory {
         fn new(label: &str) -> Self {
             let path = std::env::temp_dir()
-                .join(format!("aqbot-acp-config-{label}-{}", uuid::Uuid::new_v4()));
+                .join(format!("rustudio-acp-config-{label}-{}", uuid::Uuid::new_v4()));
             std::fs::create_dir(&path).expect("create test directory");
             Self { path }
         }
@@ -826,7 +826,7 @@ mod tests {
         let mut configured = agent(agent_id);
         configured.source = source.into();
         configured.command = std::env::temp_dir()
-            .join(format!("aqbot-deleted-cache-{}", uuid::Uuid::new_v4()))
+            .join(format!("rustudio-deleted-cache-{}", uuid::Uuid::new_v4()))
             .join("_npx/0123456789abcdef/node_modules/.bin/agent-cli")
             .to_string_lossy()
             .into_owned();
@@ -861,7 +861,7 @@ mod tests {
         managed.enabled = false;
         managed.command = "obsolete-codex-launch".into();
         managed.args = vec!["--user".into()];
-        managed.env.insert("AQBOT_KEEP".into(), "1".into());
+        managed.env.insert("RUSTUDIO_KEEP".into(), "1".into());
         managed.sort = 7;
         managed.name = "My Codex".into();
         managed.icon = Some("star".into());
@@ -890,7 +890,7 @@ mod tests {
             .expect("managed agent remains configured");
         assert_eq!(managed.command, "obsolete-codex-launch");
         assert_eq!(managed.args, ["--user"]);
-        assert_eq!(managed.env.get("AQBOT_KEEP"), Some(&"1".into()));
+        assert_eq!(managed.env.get("RUSTUDIO_KEEP"), Some(&"1".into()));
         assert!(!managed.enabled);
         assert_eq!(managed.sort, 7);
         assert_eq!(managed.name, "My Codex");

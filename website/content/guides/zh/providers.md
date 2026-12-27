@@ -1,10 +1,10 @@
 # 配置服务商
 
-AQBot 支持接入多种 AI 服务商，你可以同时配置多个服务商并在对话中自由切换。
+Rustudio 支持接入多种 AI 服务商，你可以同时配置多个服务商并在对话中自由切换。
 
 ## 支持的服务商
 
-AQBot 内置以下服务商类型，并支持任何兼容 OpenAI API 格式的自定义端点：
+Rustudio 内置以下服务商类型，并支持任何兼容 OpenAI API 格式的自定义端点：
 
 | 服务商 | 代表模型 | 说明 |
 |-------|---------|------|
@@ -33,7 +33,7 @@ AQBot 内置以下服务商类型，并支持任何兼容 OpenAI API 格式的�
 ## AWS Bedrock
 
 1. 进入 **设置 → 服务商**，新增服务商并选择 **AWS Bedrock**。
-2. 填写 Bedrock 所在的 AWS Region，例如 `us-east-1`。AQBot 只使用该 Region 的 AWS 官方端点，不支持自定义 Endpoint URL。
+2. 填写 Bedrock 所在的 AWS Region，例如 `us-east-1`。Rustudio 只使用该 Region 的 AWS 官方端点，不支持自定义 Endpoint URL。
 3. 在 **AWS 凭据**中填写 Access Key ID、Secret Access Key；临时凭据还需要填写可选的 Session Token。
 4. 点击 **同步模型**，获取当前 Region 内生命周期有效、支持文本输出和流式响应的基础模型。
 
@@ -49,7 +49,7 @@ bedrock:InvokeModelWithResponseStream
 
 AWS 的模型发现接口不会返回所有可调用标识。使用跨 Region / application inference profile、Provisioned Throughput 或其他模型 ARN 时，请点击 **添加模型**，保持模型类型为 **对话**，手工填写 inference profile ID 或 ARN。
 
-AQBot 通过 Bedrock `Converse` / `ConverseStream` 支持文本、Base64 图片、多轮对话、工具调用和 Token 用量。首版不读取 AWS 默认凭据链，也不支持 Bedrock Embedding、Rerank、图像生成、远程图片 URL、`extra_body` 或扩展思考签名持久化。
+Rustudio 通过 Bedrock `Converse` / `ConverseStream` 支持文本、Base64 图片、多轮对话、工具调用和 Token 用量。首版不读取 AWS 默认凭据链，也不支持 Bedrock Embedding、Rerank、图像生成、远程图片 URL、`extra_body` 或扩展思考签名持久化。
 
 参考 AWS 官方文档：[Converse](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html)、[模型发现](https://docs.aws.amazon.com/bedrock/latest/userguide/models-get-info.html)。
 
@@ -62,7 +62,7 @@ AQBot 通过 Bedrock `Converse` / `ConverseStream` 支持文本、Base64 图片�
 填入从服务商处获取的 API Key。例如 OpenAI 的密钥格式为 `sk-...`。
 
 ::: tip 密钥安全
-AQBot 使用 AES-256 加密存储所有 API 密钥，密钥数据保存在本地 `~/.aqbot/aqbot.db` 中，不会上传到任何外部服务器。
+Rustudio 使用 AES-256 加密存储所有 API 密钥，密钥数据保存在本地 `~/.rustudio/rustudio.db` 中，不会上传到任何外部服务器。
 :::
 
 #### Base URL
@@ -87,27 +87,27 @@ API 请求的路径部分，默认为 `/v1/chat/completions`。一般情况下�
 
 ## 从网页链接导入服务商
 
-服务商官网、中转服务后台、私有模型平台或本地网关页面，可以提供一个 **在 AQBot 中打开** 的链接。用户点击后，浏览器会拉起 AQBot 桌面端，AQBot 会进入 **设置 → 服务商**，弹出确认框，并在用户确认后导入服务商配置。
+服务商官网、中转服务后台、私有模型平台或本地网关页面，可以提供一个 **在 Rustudio 中打开** 的链接。用户点击后，浏览器会拉起 Rustudio 桌面端，Rustudio 会进入 **设置 → 服务商**，弹出确认框，并在用户确认后导入服务商配置。
 
 ### 用户使用流程
 
-1. 安装并打开支持服务商链接导入的 AQBot 版本。
-2. 在浏览器中点击服务商页面提供的 **在 AQBot 中打开** 链接。
-3. 在 AQBot 确认框中检查服务商名称、Base URL、服务商类型和 API Key 前缀。
-4. 点击确认后，AQBot 会按 **Base URL + 类型** 复用已有服务商；如果不存在则新建服务商，并在密钥不存在时追加 API Key。
+1. 安装并打开支持服务商链接导入的 Rustudio 版本。
+2. 在浏览器中点击服务商页面提供的 **在 Rustudio 中打开** 链接。
+3. 在 Rustudio 确认框中检查服务商名称、Base URL、服务商类型和 API Key 前缀。
+4. 点击确认后，Rustudio 会按 **Base URL + 类型** 复用已有服务商；如果不存在则新建服务商，并在密钥不存在时追加 API Key。
 
-AQBot 不会自动验证 API Key，也不会自动同步模型列表。导入后你可以点击 **获取模型**，或手动添加模型 ID。
+Rustudio 不会自动验证 API Key，也不会自动同步模型列表。导入后你可以点击 **获取模型**，或手动添加模型 ID。
 
 ### 链接格式
 
 ```text
-aqbot://providers?name=<name>&baseurl=<base-url>&apikey=<api-key>&type=<provider-type>
+rustudio://providers?name=<name>&baseurl=<base-url>&apikey=<api-key>&type=<provider-type>
 ```
 
 示例：
 
 ```text
-aqbot://providers?name=OpenAI&baseurl=https%3A%2F%2Fapi.openai.com&apikey=sk-xxx&type=openai
+rustudio://providers?name=OpenAI&baseurl=https%3A%2F%2Fapi.openai.com&apikey=sk-xxx&type=openai
 ```
 
 ### 参数说明
@@ -116,17 +116,17 @@ aqbot://providers?name=OpenAI&baseurl=https%3A%2F%2Fapi.openai.com&apikey=sk-xxx
 |------|------|------|
 | `name` | 是 | 服务商显示名称，例如 `OpenAI`、`我的中转服务` |
 | `baseurl` | 是 | 服务商 Base URL，需要 URL 编码；仅允许 `http` / `https`，不允许 query 或 hash |
-| `apikey` | 是 | 要保存到 AQBot 的 API Key；确认框只展示前缀，不展示完整密钥 |
+| `apikey` | 是 | 要保存到 Rustudio 的 API Key；确认框只展示前缀，不展示完整密钥 |
 | `type` | 是 | 服务商类型；可选值：`openai`、`openai_responses`、`anthropic`、`gemini`、`custom` |
 
-`baseurl` 支持 AQBot 既有的强制后缀语义，例如 `https://example.com!`。通过链接导入时不会设置 `api_path`，AQBot 会继续按所选服务商类型使用默认路径逻辑。
+`baseurl` 支持 Rustudio 既有的强制后缀语义，例如 `https://example.com!`。通过链接导入时不会设置 `api_path`，Rustudio 会继续按所选服务商类型使用默认路径逻辑。
 
 ### 官网/后台页面如何配置链接
 
 对所有动态值使用 `encodeURIComponent` 或 `URLSearchParams` 进行编码：
 
 ```html
-<a id="open-aqbot" href="#">在 AQBot 中打开</a>
+<a id="open-rustudio" href="#">在 Rustudio 中打开</a>
 
 <script>
   const provider = {
@@ -143,7 +143,7 @@ aqbot://providers?name=OpenAI&baseurl=https%3A%2F%2Fapi.openai.com&apikey=sk-xxx
     type: provider.type,
   });
 
-  document.getElementById('open-aqbot').href = `aqbot://providers?${params.toString()}`;
+  document.getElementById('open-rustudio').href = `rustudio://providers?${params.toString()}`;
 </script>
 ```
 
@@ -154,20 +154,20 @@ URL 中携带 API Key 可能被浏览器历史、日志、浏览器扩展或统�
 :::
 
 ::: tip 测试提示
-`aqbot://` 是桌面应用注册到系统的自定义协议。仅运行官网或 Vite 开发服务不会注册协议；如果点击后没有拉起 AQBot，请先安装或重新构建最新 AQBot 桌面端。
+`rustudio://` 是桌面应用注册到系统的自定义协议。仅运行官网或 Vite 开发服务不会注册协议；如果点击后没有拉起 Rustudio，请先安装或重新构建最新 Rustudio 桌面端。
 :::
 
 ## 从 CC Switch 导入
 
-在 设置 -> 服务商 中，AQBot 可以扫描 CC Switch 的服务商配置。你可以逐条检查候选项，选择可导入记录后，把服务商、Base URL、API Key 和模型列表导入 AQBot。OAuth-only 或没有可复用密钥的记录会被跳过并显示原因。
+在 设置 -> 服务商 中，Rustudio 可以扫描 CC Switch 的服务商配置。你可以逐条检查候选项，选择可导入记录后，把服务商、Base URL、API Key 和模型列表导入 Rustudio。OAuth-only 或没有可复用密钥的记录会被跳过并显示原因。
 
 ## 高级模型请求体
 
-每个模型都可以配置 extra_body，这是一个 JSON 对象，会平铺追加到 OpenAI 兼容 Chat Completions 请求体中。它适合 enable_thinking 等厂商私有参数。AQBot 会校验 JSON，并阻止覆盖 model、messages、stream、tools 和基础采样字段。
+每个模型都可以配置 extra_body，这是一个 JSON 对象，会平铺追加到 OpenAI 兼容 Chat Completions 请求体中。它适合 enable_thinking 等厂商私有参数。Rustudio 会校验 JSON，并阻止覆盖 model、messages、stream、tools 和基础采样字段。
 
 ## 多密钥轮询
 
-AQBot 支持为同一个服务商配置多个 API 密钥，实现自动轮换：
+Rustudio 支持为同一个服务商配置多个 API 密钥，实现自动轮换：
 
 ### 添加多个密钥
 
@@ -175,7 +175,7 @@ AQBot 支持为同一个服务商配置多个 API 密钥，实现自动轮换：
 
 ### 自动轮换机制
 
-当配置了多个密钥时，AQBot 会在每次请求时自动轮换使用不同的密钥。
+当配置了多个密钥时，Rustudio 会在每次请求时自动轮换使用不同的密钥。
 
 ### 限流分散
 
@@ -189,7 +189,7 @@ AQBot 支持为同一个服务商配置多个 API 密钥，实现自动轮换：
 
 ### 远程拉取模型列表
 
-点击 **获取模型** 按钮，AQBot 会调用服务商的模型列表 API，自动拉取当前可用的全部模型。拉取后的模型会显示在列表中供你选择。
+点击 **获取模型** 按钮，Rustudio 会调用服务商的模型列表 API，自动拉取当前可用的全部模型。拉取后的模型会显示在列表中供你选择。
 
 ### 手动添加模型
 
@@ -217,7 +217,7 @@ AQBot 支持为同一个服务商配置多个 API 密钥，实现自动轮换：
 
 ## 自定义/本地端点
 
-AQBot 支持连接任何兼容 OpenAI API 格式的服务，以下是常见场景的配置示例。
+Rustudio 支持连接任何兼容 OpenAI API 格式的服务，以下是常见场景的配置示例。
 
 ### Ollama
 
@@ -252,7 +252,7 @@ AQBot 支持连接任何兼容 OpenAI API 格式的服务，以下是常见场�
 
 ### New API
 
-[New API](https://github.com/QuantumNous/new-api) 是自托管网关，没有官方公网 Base URL。AQBot 已将其列为内置服务商：
+[New API](https://github.com/QuantumNous/new-api) 是自托管网关，没有官方公网 Base URL。Rustudio 已将其列为内置服务商：
 
 1. 打开 **设置 → 服务商**，选择 **New API**
 2. 填写你的实例根地址（例如 `http://127.0.0.1:3000`），不要粘贴 `/v1/chat/completions` 这类完整路径
@@ -263,7 +263,7 @@ AQBot 支持连接任何兼容 OpenAI API 格式的服务，以下是常见场�
 
 ## 默认模型设置
 
-AQBot 支持为不同用途设置默认模型，在 **设置 → 默认模型** 中配置：
+Rustudio 支持为不同用途设置默认模型，在 **设置 → 默认模型** 中配置：
 
 ### 全局默认助手模型
 

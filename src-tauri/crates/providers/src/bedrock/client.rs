@@ -1,5 +1,5 @@
-use aqbot_core::bedrock_credentials;
-use aqbot_core::error::{AQBotError, Result};
+use rustudio_core::bedrock_credentials;
+use rustudio_core::error::{RustudioError, Result};
 use aws_credential_types::Credentials;
 use aws_sdk_bedrockruntime::config::{Region, SharedHttpClient};
 use aws_smithy_http_client::proxy::ProxyConfig;
@@ -21,7 +21,7 @@ impl BedrockClients {
             credential.secret_access_key,
             credential.session_token,
             None,
-            "aqbot-bedrock",
+            "rustudio-bedrock",
         );
         let http_client = build_http_client(ctx)?;
         let mut loader = aws_config::defaults(aws_config::BehaviorVersion::latest())
@@ -46,7 +46,7 @@ fn required_region(ctx: &ProviderRequestContext) -> Result<String> {
         .map(str::trim)
         .filter(|value| !value.is_empty())
         .map(str::to_owned)
-        .ok_or_else(|| AQBotError::Validation("AWS Region is required for Bedrock".into()))
+        .ok_or_else(|| RustudioError::Validation("AWS Region is required for Bedrock".into()))
 }
 
 fn build_http_client(ctx: &ProviderRequestContext) -> Result<SharedHttpClient> {
@@ -72,7 +72,7 @@ fn proxy_config(ctx: &ProviderRequestContext) -> Result<ProxyConfig> {
     match config.proxy_type.as_deref() {
         None | Some("none") => Ok(ProxyConfig::disabled()),
         Some("system") => Ok(ProxyConfig::from_env()),
-        Some("socks5") => Err(AQBotError::Provider(
+        Some("socks5") => Err(RustudioError::Provider(
             "AWS Bedrock does not support SOCKS5 proxy configuration".into(),
         )),
         Some("http") => {
@@ -81,14 +81,14 @@ fn proxy_config(ctx: &ProviderRequestContext) -> Result<ProxyConfig> {
                 .as_deref()
                 .map(str::trim)
                 .filter(|value| !value.is_empty())
-                .ok_or_else(|| AQBotError::Validation("HTTP proxy address is required".into()))?;
+                .ok_or_else(|| RustudioError::Validation("HTTP proxy address is required".into()))?;
             let port = config
                 .proxy_port
-                .ok_or_else(|| AQBotError::Validation("HTTP proxy port is required".into()))?;
+                .ok_or_else(|| RustudioError::Validation("HTTP proxy port is required".into()))?;
             ProxyConfig::all(format!("http://{address}:{port}"))
-                .map_err(|error| AQBotError::Provider(format!("Invalid HTTP proxy: {error}")))
+                .map_err(|error| RustudioError::Provider(format!("Invalid HTTP proxy: {error}")))
         }
-        Some(other) => Err(AQBotError::Provider(format!(
+        Some(other) => Err(RustudioError::Provider(format!(
             "Unsupported Bedrock proxy type: {other}"
         ))),
     }
@@ -97,7 +97,7 @@ fn proxy_config(ctx: &ProviderRequestContext) -> Result<ProxyConfig> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aqbot_core::types::ProviderProxyConfig;
+    use rustudio_core::types::ProviderProxyConfig;
 
     fn context(proxy_type: &str) -> ProviderRequestContext {
         ProviderRequestContext {
@@ -130,7 +130,7 @@ mod tests {
     #[tokio::test]
     async fn probe_clients_disable_sdk_retries_without_sending_a_request() {
         let mut ctx = context("none");
-        ctx.api_key = bedrock_credentials::serialize(&aqbot_core::types::BedrockCredentialInput {
+        ctx.api_key = bedrock_credentials::serialize(&rustudio_core::types::BedrockCredentialInput {
             access_key_id: "test-access-key".into(),
             secret_access_key: "test-secret-key".into(),
             session_token: None,

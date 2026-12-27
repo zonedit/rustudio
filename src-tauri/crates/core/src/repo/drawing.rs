@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
 use crate::entity::{drawing_generations, drawing_images, stored_files};
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::repo::stored_file::StoredFile;
 use crate::utils::{gen_id, now_ts};
 
@@ -157,7 +157,7 @@ fn generation_from_entity(
 
 fn parse_id_list(raw: &str, generation_id: &str, field: &str) -> Result<Vec<String>> {
     serde_json::from_str::<Vec<String>>(raw).map_err(|error| {
-        AQBotError::Validation(format!(
+        RustudioError::Validation(format!(
             "Drawing generation {generation_id} has invalid {field}: {error}"
         ))
     })
@@ -169,7 +169,7 @@ struct GenerationMediaIds {
 }
 
 impl TryFrom<&drawing_generations::Model> for GenerationMediaIds {
-    type Error = AQBotError;
+    type Error = RustudioError;
 
     fn try_from(row: &drawing_generations::Model) -> Result<Self> {
         Ok(Self {
@@ -346,7 +346,7 @@ async fn hydrate_generation_batch(
                 .iter()
                 .map(|id| {
                     stored_files_by_id.get(id).cloned().ok_or_else(|| {
-                        AQBotError::Validation(format!(
+                        RustudioError::Validation(format!(
                             "Drawing generation {} references missing stored file {id}",
                             row.id
                         ))
@@ -358,7 +358,7 @@ async fn hydrate_generation_batch(
                 .iter()
                 .map(|id| {
                     images_by_id.get(id).cloned().ok_or_else(|| {
-                        AQBotError::Validation(format!(
+                        RustudioError::Validation(format!(
                             "Drawing generation {} references missing source image {id}",
                             row.id
                         ))
@@ -367,7 +367,7 @@ async fn hydrate_generation_batch(
                 .collect::<Result<Vec<_>>>()?;
             let mask_file = match row.mask_file_id.as_ref() {
                 Some(id) => Some(stored_files_by_id.get(id).cloned().ok_or_else(|| {
-                    AQBotError::Validation(format!(
+                    RustudioError::Validation(format!(
                         "Drawing generation {} references missing mask file {id}",
                         row.id
                     ))
@@ -606,7 +606,7 @@ async fn ensure_generation_transition_target(
     {
         Ok(())
     } else {
-        Err(AQBotError::NotFound(format!("DrawingGeneration {}", id)))
+        Err(RustudioError::NotFound(format!("DrawingGeneration {}", id)))
     }
 }
 
@@ -623,7 +623,7 @@ pub async fn get_image(db: &DatabaseConnection, id: &str) -> Result<DrawingImage
     let row = drawing_images::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("DrawingImage {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("DrawingImage {}", id)))?;
     Ok(image_from_entity(row))
 }
 
@@ -631,7 +631,7 @@ pub async fn get_generation(db: &DatabaseConnection, id: &str) -> Result<Drawing
     let row = drawing_generations::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("DrawingGeneration {}", id)))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("DrawingGeneration {}", id)))?;
     hydrate_generation(db, row).await
 }
 
@@ -671,7 +671,7 @@ pub async fn delete_generation(db: &DatabaseConnection, id: &str) -> Result<()> 
         .exec(db)
         .await?;
     if result.rows_affected == 0 {
-        return Err(AQBotError::NotFound(format!("DrawingGeneration {}", id)));
+        return Err(RustudioError::NotFound(format!("DrawingGeneration {}", id)));
     }
     Ok(())
 }

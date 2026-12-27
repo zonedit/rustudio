@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use aqbot_core::repo::codex_session_visibility::{
+use rustudio_core::repo::codex_session_visibility::{
     get_codex_session_visibility_status_at, repair_codex_session_visibility_with_backup_at,
 };
 use sea_orm::{ConnectionTrait, Database, DbBackend, Statement};
@@ -8,7 +8,7 @@ use serde_json::json;
 
 fn codex_home_root() -> PathBuf {
     std::env::temp_dir().join(format!(
-        "aqbot-codex-session-status-{}-{}",
+        "rustudio-codex-session-status-{}-{}",
         std::process::id(),
         uuid::Uuid::new_v4()
     ))

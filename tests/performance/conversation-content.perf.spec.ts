@@ -25,7 +25,7 @@ test('ordinary conversation first content P95 stays within budget', async ({ pag
 
   await page.goto('/');
   await expect(page.locator('[data-list-mode="native"]')).toBeVisible();
-  await expect(page.locator('[data-aqbot-msg]')).toHaveCount(10);
+  await expect(page.locator('[data-rustudio-msg]')).toHaveCount(10);
 
   const samples = [];
   for (let index = 1; index <= SAMPLE_COUNT; index += 1) {
@@ -33,7 +33,7 @@ test('ordinary conversation first content P95 stays within budget', async ({ pag
     const conversationId = `perf-conversation-${conversationKey}`;
     const lastMessageId = `perf-message-${conversationKey}-${padded(MESSAGE_COUNT - 1)}`;
     const row = page.locator(`[data-conv-id="${conversationId}"]`);
-    const contentSelector = `[data-message-area] [data-aqbot-msg="${lastMessageId}"]`;
+    const contentSelector = `[data-message-area] [data-rustudio-msg="${lastMessageId}"]`;
 
     const sample = await measureClick(row, `conversation-first-content-${index}`, {
       contentSelector,

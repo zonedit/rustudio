@@ -1,5 +1,5 @@
 #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
-use aqbot_core::types::SelectionToolbarSettings;
+use rustudio_core::types::SelectionToolbarSettings;
 #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
 use tokio::sync::{mpsc::UnboundedSender, watch};
 

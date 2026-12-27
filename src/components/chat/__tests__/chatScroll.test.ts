@@ -140,9 +140,9 @@ describe('chat scroll helpers', () => {
     const hidden = document.createElement('span');
     const visible = document.createElement('span');
     const later = document.createElement('span');
-    hidden.dataset.aqbotMsg = 'message-hidden';
-    visible.dataset.aqbotMsg = 'message-visible';
-    later.dataset.aqbotMsg = 'message-later';
+    hidden.dataset.rustudioMsg = 'message-hidden';
+    visible.dataset.rustudioMsg = 'message-visible';
+    later.dataset.rustudioMsg = 'message-later';
     scrollBox.append(hidden, visible, later);
     Object.defineProperty(scrollBox, 'scrollTop', { value: 500, writable: true });
     vi.spyOn(scrollBox, 'getBoundingClientRect').mockReturnValue({ top: 100, bottom: 500 } as DOMRect);
@@ -167,8 +167,8 @@ describe('chat scroll helpers', () => {
     const nextMarker = document.createElement('span');
     tallBubble.className = 'ant-bubble-content';
     nextBubble.className = 'ant-bubble-content';
-    marker.dataset.aqbotMsg = 'message-tall';
-    nextMarker.dataset.aqbotMsg = 'message-next';
+    marker.dataset.rustudioMsg = 'message-tall';
+    nextMarker.dataset.rustudioMsg = 'message-next';
     tallBubble.append(marker);
     nextBubble.append(nextMarker);
     scrollBox.append(tallBubble, nextBubble);

@@ -154,7 +154,7 @@ function mergeComposerRecoveryText(current: string, recovered: string): string {
   return `${current}${current.endsWith('\n') ? '\n' : '\n\n'}${recovered}`;
 }
 
-// Same markstream custom tags as chat (code/links use shared CSS via aqbot-chat-markdown)
+// Same markstream custom tags as chat (code/links use shared CSS via rustudio-chat-markdown)
 setCustomComponents('acp', {
   think: ThinkNode,
   'tool-call': AcpToolCallNode,
@@ -174,7 +174,7 @@ function StreamingDots({ color }: { color?: string }) {
   return (
     <span
       aria-hidden
-      className="aqbot-acp-streaming-dots"
+      className="rustudio-acp-streaming-dots"
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -194,17 +194,17 @@ function StreamingDots({ color }: { color?: string }) {
             borderRadius: '50%',
             background: 'currentColor',
             opacity: 0.35,
-            animation: `aqbot-acp-dot-bounce 1.2s ease-in-out ${i * 0.16}s infinite`,
+            animation: `rustudio-acp-dot-bounce 1.2s ease-in-out ${i * 0.16}s infinite`,
           }}
         />
       ))}
       <style>{`
-        @keyframes aqbot-acp-dot-bounce {
+        @keyframes rustudio-acp-dot-bounce {
           0%, 80%, 100% { transform: translateY(0); opacity: 0.3; }
           40% { transform: translateY(-3px); opacity: 0.85; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .aqbot-acp-streaming-dots i { animation: none !important; }
+          .rustudio-acp-streaming-dots i { animation: none !important; }
         }
       `}</style>
     </span>
@@ -475,8 +475,8 @@ export function AcpConversationPane() {
       resetAttachments();
       requestAnimationFrame(() => textareaRef.current?.focus());
     };
-    window.addEventListener('aqbot:reset-agent-draft', resetDraft);
-    return () => window.removeEventListener('aqbot:reset-agent-draft', resetDraft);
+    window.addEventListener('rustudio:reset-agent-draft', resetDraft);
+    return () => window.removeEventListener('rustudio:reset-agent-draft', resetDraft);
   }, [clearComposerDraft, resetAttachments]);
 
   useLayoutEffect(() => () => {
@@ -832,7 +832,7 @@ export function AcpConversationPane() {
           <div style={{ textAlign: 'right' }}>
             {content ? (
               <div
-                className="aqbot-chat-text"
+                className="rustudio-chat-text"
                 style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
               >
                 {content}
@@ -902,10 +902,10 @@ export function AcpConversationPane() {
                 }
               >
                 {/*
-                  aqbot-chat-markdown applies the same typography / code / link styles
+                  rustudio-chat-markdown applies the same typography / code / link styles
                   as the chat module; customId "acp" scopes tool-call / think nodes.
                 */}
-                <div className="aqbot-chat-markdown">
+                <div className="rustudio-chat-markdown">
                   <ChatMarkdownRenderer
                     content={body}
                     isDark={isDarkMode}
@@ -2165,7 +2165,7 @@ export function AcpConversationPane() {
           <GripHorizontal size={14} style={{ color: token.colorTextQuaternary, opacity: 0.5 }} />
         </div>
         <textarea
-          className="aqbot-input-textarea"
+          className="rustudio-input-textarea"
           ref={textareaRef}
           value={value}
           onChange={handleInput}
@@ -2692,28 +2692,28 @@ export function AcpConversationPane() {
             ) : null}
             {/* Match ChatView bubble + markstream layout constraints (code blocks, overflow) */}
             <style>{`
-              .aqbot-acp-bubble-list .ant-bubble,
-              .aqbot-acp-bubble-list .ant-bubble-content-wrapper,
-              .aqbot-acp-bubble-list .ant-bubble-body {
+              .rustudio-acp-bubble-list .ant-bubble,
+              .rustudio-acp-bubble-list .ant-bubble-content-wrapper,
+              .rustudio-acp-bubble-list .ant-bubble-body {
                 min-width: 0;
                 max-width: 100%;
               }
-              .aqbot-acp-bubble-list .ant-bubble-footer {
+              .rustudio-acp-bubble-list .ant-bubble-footer {
                 margin-block-start: 4px !important;
               }
-              .aqbot-acp-bubble-list .ant-bubble-start .ant-bubble-body {
+              .rustudio-acp-bubble-list .ant-bubble-start .ant-bubble-body {
                 width: 100%;
               }
-              .aqbot-acp-bubble-list .ant-bubble-content {
+              .rustudio-acp-bubble-list .ant-bubble-content {
                 overflow: hidden;
                 min-width: 0;
               }
-              .aqbot-acp-bubble-list .ant-bubble-content .markstream-react {
+              .rustudio-acp-bubble-list .ant-bubble-content .markstream-react {
                 overflow: hidden;
                 min-width: 0;
               }
-              .aqbot-acp-bubble-list .ant-bubble-content .code-block-node,
-              .aqbot-acp-bubble-list .ant-bubble-content .code-block-container {
+              .rustudio-acp-bubble-list .ant-bubble-content .code-block-node,
+              .rustudio-acp-bubble-list .ant-bubble-content .code-block-container {
                 overflow-x: auto;
                 max-width: 100%;
                 min-width: 0 !important;
@@ -2721,24 +2721,24 @@ export function AcpConversationPane() {
                 box-sizing: border-box;
               }
               /* Plan cards occupy the full message content width */
-              .aqbot-acp-bubble-list .ant-bubble-content [data-type="acp-plan"],
-              .aqbot-acp-bubble-list .ant-bubble-content .acp-plan-node,
-              .aqbot-acp-bubble-list .ant-bubble-start .ant-bubble-content {
+              .rustudio-acp-bubble-list .ant-bubble-content [data-type="acp-plan"],
+              .rustudio-acp-bubble-list .ant-bubble-content .acp-plan-node,
+              .rustudio-acp-bubble-list .ant-bubble-start .ant-bubble-content {
                 max-width: 100%;
               }
-              .aqbot-acp-bubble-list .ant-bubble-start.ant-bubble-role-plan .ant-bubble-content,
-              .aqbot-acp-bubble-list .ant-bubble-start.ant-bubble-role-plan .ant-bubble-content-wrapper {
+              .rustudio-acp-bubble-list .ant-bubble-start.ant-bubble-role-plan .ant-bubble-content,
+              .rustudio-acp-bubble-list .ant-bubble-start.ant-bubble-role-plan .ant-bubble-content-wrapper {
                 width: 100%;
                 max-width: 100%;
               }
               /* Match ChatView conversation bubble styles */
-              .aqbot-acp-bubble-list.bubble-compact .ant-bubble {
+              .rustudio-acp-bubble-list.bubble-compact .ant-bubble {
                 margin-bottom: 4px;
               }
-              .aqbot-acp-bubble-list.bubble-compact .ant-bubble-content {
+              .rustudio-acp-bubble-list.bubble-compact .ant-bubble-content {
                 padding: 6px 10px;
               }
-              .aqbot-acp-bubble-list.bubble-minimal .ant-bubble-content {
+              .rustudio-acp-bubble-list.bubble-minimal .ant-bubble-content {
                 background: transparent !important;
                 box-shadow: none !important;
                 border: none !important;
@@ -2747,7 +2747,7 @@ export function AcpConversationPane() {
             `}</style>
             <Bubble.List
               ref={bubbleListRef}
-              className={`aqbot-acp-bubble-list bubble-${bubbleStyle}`}
+              className={`rustudio-acp-bubble-list bubble-${bubbleStyle}`}
               items={bubbleItems}
               autoScroll={false}
               onScroll={handleBubbleListScroll}

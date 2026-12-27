@@ -7,7 +7,8 @@ import { useConversationTabsStore } from '@/stores/conversationTabsStore';
 import { EMPTY_CONVERSATION_TABS } from '@/lib/conversationTabs';
 import { ConversationTabBar } from '../ConversationTabBar';
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({
     t: (key: string) => key,
     i18n: { language: 'en-US', dir: () => 'ltr' },
@@ -177,12 +178,12 @@ describe('ConversationTabBar', () => {
 
   it('requests a new conversation from the plus button without marking the strip as undraggable', () => {
     const onNew = vi.fn();
-    window.addEventListener('aqbot:new-conversation', onNew);
+    window.addEventListener('rustudio:new-conversation', onNew);
     const { container } = renderBar();
     const plus = screen.getByRole('button', { name: 'titlebar.newConversation' });
     fireEvent.click(plus);
     expect(onNew).toHaveBeenCalledTimes(1);
-    window.removeEventListener('aqbot:new-conversation', onNew);
+    window.removeEventListener('rustudio:new-conversation', onNew);
 
     expect(container.querySelector('.conversation-tab-bar')).not.toHaveClass('title-bar-nodrag');
     expect(plus).toHaveClass('title-bar-nodrag');

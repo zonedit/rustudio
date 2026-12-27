@@ -50,8 +50,8 @@ describe('ChatView sidebar collapse control', () => {
   it('constrains long active conversation titles in the top bar', () => {
     const source = readSource();
 
-    expect(source).toContain('aqbot-chat-title-shell');
-    expect(source).toContain('aqbot-chat-title-text');
+    expect(source).toContain('rustudio-chat-title-shell');
+    expect(source).toContain('rustudio-chat-title-text');
     expect(source).toContain('ellipsis={{ tooltip: activeConversation.title }}');
   });
 });

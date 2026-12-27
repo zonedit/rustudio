@@ -85,7 +85,7 @@ export default function S3Sync() {
   const [config, setConfig] = useState<S3Config>({
     bucket: '',
     region: 'us-east-1',
-    prefix: 'aqbot/',
+    prefix: 'rustudio/',
     endpointUrl: null,
     forcePathStyle: false,
     useDefaultCredentials: false,
@@ -165,7 +165,7 @@ export default function S3Sync() {
   const buildConfigFromValues = (values: Record<string, any>): S3Config => ({
     bucket: values.bucket,
     region: values.region || 'us-east-1',
-    prefix: values.prefix || 'aqbot/',
+    prefix: values.prefix || 'rustudio/',
     endpointUrl: values.endpointUrl || null,
     forcePathStyle: values.forcePathStyle || false,
     useDefaultCredentials: values.useDefaultCredentials || false,
@@ -460,7 +460,7 @@ export default function S3Sync() {
               className="flex-1"
               rules={[{ required: true, message: t('backup.s3.bucketRequired') }]}
             >
-              <Input placeholder="my-aqbot-backups" />
+              <Input placeholder="my-rustudio-backups" />
             </Form.Item>
             <Form.Item
               name="region"
@@ -477,7 +477,7 @@ export default function S3Sync() {
               label={t('backup.s3.prefix')}
               className="flex-1"
             >
-              <Input placeholder="aqbot/" />
+              <Input placeholder="rustudio/" />
             </Form.Item>
             <Form.Item
               name="endpointUrl"

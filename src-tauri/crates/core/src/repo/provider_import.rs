@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use crate::crypto::{decrypt_key, encrypt_key};
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::repo::provider;
 use crate::types::{
     infer_model_type_and_capabilities, CreateProviderInput, Model, ModelParamOverrides,
@@ -64,39 +64,39 @@ struct CcSwitchRow {
 }
 
 pub async fn scan_cc_switch_provider_imports(
-    aqbot_db: &DatabaseConnection,
+    rustudio_db: &DatabaseConnection,
     master_key: &[u8; 32],
 ) -> Result<Vec<ProviderImportCandidate>> {
     let path = default_cc_switch_db_path()?;
-    scan_cc_switch_provider_imports_from_path(aqbot_db, master_key, &path).await
+    scan_cc_switch_provider_imports_from_path(rustudio_db, master_key, &path).await
 }
 
 pub async fn import_cc_switch_provider_configs(
-    aqbot_db: &DatabaseConnection,
+    rustudio_db: &DatabaseConnection,
     master_key: &[u8; 32],
     candidate_ids: Vec<String>,
 ) -> Result<ProviderImportBatchResult> {
     let path = default_cc_switch_db_path()?;
-    import_cc_switch_provider_configs_from_path(aqbot_db, master_key, &path, candidate_ids).await
+    import_cc_switch_provider_configs_from_path(rustudio_db, master_key, &path, candidate_ids).await
 }
 
 pub async fn scan_cc_switch_provider_imports_from_path(
-    aqbot_db: &DatabaseConnection,
+    rustudio_db: &DatabaseConnection,
     master_key: &[u8; 32],
     path: &Path,
 ) -> Result<Vec<ProviderImportCandidate>> {
-    let raw = scan_raw_candidates_from_path(aqbot_db, master_key, path).await?;
+    let raw = scan_raw_candidates_from_path(rustudio_db, master_key, path).await?;
     Ok(raw.into_iter().map(|candidate| candidate.public).collect())
 }
 
 pub async fn import_cc_switch_provider_configs_from_path(
-    aqbot_db: &DatabaseConnection,
+    rustudio_db: &DatabaseConnection,
     master_key: &[u8; 32],
     path: &Path,
     candidate_ids: Vec<String>,
 ) -> Result<ProviderImportBatchResult> {
     let selected: HashSet<String> = candidate_ids.into_iter().collect();
-    let candidates = scan_raw_candidates_from_path(aqbot_db, master_key, path).await?;
+    let candidates = scan_raw_candidates_from_path(rustudio_db, master_key, path).await?;
     let mut result = ProviderImportBatchResult::default();
 
     for candidate in candidates {
@@ -113,7 +113,7 @@ pub async fn import_cc_switch_provider_configs_from_path(
             continue;
         };
 
-        match import_candidate(aqbot_db, master_key, &candidate.public, raw_key).await? {
+        match import_candidate(rustudio_db, master_key, &candidate.public, raw_key).await? {
             ImportOutcome::Created(provider_id) => {
                 result.created_count += 1;
                 push_unique(&mut result.provider_ids, provider_id);
@@ -261,7 +261,7 @@ fn empty_param_overrides_for_import(provider_type: &ProviderType) -> Option<Mode
 }
 
 async fn scan_raw_candidates_from_path(
-    aqbot_db: &DatabaseConnection,
+    rustudio_db: &DatabaseConnection,
     master_key: &[u8; 32],
     path: &Path,
 ) -> Result<Vec<RawProviderImportCandidate>> {
@@ -288,7 +288,7 @@ async fn scan_raw_candidates_from_path(
         let mut public = raw.public;
         if !raw.unsupported {
             public.status =
-                classify_candidate(aqbot_db, master_key, &public, raw.raw_key.as_deref()).await?;
+                classify_candidate(rustudio_db, master_key, &public, raw.raw_key.as_deref()).await?;
         }
         if seen.insert(public.id.clone()) {
             candidates.push(RawProviderImportCandidate {
@@ -308,7 +308,7 @@ async fn connect_readonly_sqlite(path: &Path) -> Result<DatabaseConnection> {
     options.max_connections(1).sqlx_logging(false);
     Database::connect(options)
         .await
-        .map_err(AQBotError::Database)
+        .map_err(RustudioError::Database)
 }
 
 async fn table_exists(db: &DatabaseConnection, table: &str) -> Result<bool> {
@@ -852,7 +852,7 @@ fn hash_id(parts: &[&str]) -> String {
 fn default_cc_switch_db_path() -> Result<PathBuf> {
     let home = std::env::var("HOME")
         .or_else(|_| std::env::var("USERPROFILE"))
-        .map_err(|_| AQBotError::NotFound("Could not determine home directory".into()))?;
+        .map_err(|_| RustudioError::NotFound("Could not determine home directory".into()))?;
     Ok(PathBuf::from(home).join(".cc-switch").join("cc-switch.db"))
 }
 

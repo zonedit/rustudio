@@ -456,10 +456,10 @@ fn validate_prompt_content_blocks(
                 anyhow::bail!("ACP agent does not advertise image prompt capability");
             }
             ContentBlock::Audio(_) => {
-                anyhow::bail!("AQBot ACP audio prompts are not supported");
+                anyhow::bail!("Rustudio ACP audio prompts are not supported");
             }
             ContentBlock::Resource(_) => {
-                anyhow::bail!("AQBot ACP embedded resource prompts are not supported");
+                anyhow::bail!("Rustudio ACP embedded resource prompts are not supported");
             }
             _ => {}
         }

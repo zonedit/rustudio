@@ -26,7 +26,7 @@ const MAX_LINE_CHARS: usize = 300;
 pub(crate) struct StartupOutput(Arc<Mutex<VecDeque<String>>>);
 
 impl StartupOutput {
-    /// Record one line seen on the Agent's stdio. Requests AQBot sends and
+    /// Record one line seen on the Agent's stdio. Requests Rustudio sends and
     /// JSON-RPC traffic are ignored; everything else is diagnostic output.
     pub(crate) fn record(&self, line: &str, direction: LineDirection) {
         let keep = match direction {

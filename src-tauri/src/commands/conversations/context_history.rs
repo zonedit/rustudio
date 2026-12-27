@@ -149,7 +149,7 @@ async fn load_continuation_summary(
         return Ok(None);
     }
 
-    aqbot_core::repo::conversation::get_summary(db, conversation_id)
+    rustudio_core::repo::conversation::get_summary(db, conversation_id)
         .await
         .map_err(|error| format!("Failed to load context summary: {error}"))
 }
@@ -261,12 +261,12 @@ fn extract_mcp_display_tool_call_ids(content: &str) -> HashSet<String> {
 }
 
 fn visible_history_chat_message(
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     message: &Message,
     document_attachment_reading_enabled: bool,
     model_context_window: Option<u32>,
     preserve_user_search_context: bool,
-) -> aqbot_core::error::Result<ChatMessage> {
+) -> rustudio_core::error::Result<ChatMessage> {
     let mut chat_message = chat_message_from_message(
         file_store,
         message,
@@ -284,13 +284,13 @@ fn visible_history_chat_message(
 }
 
 fn complete_tool_call_group_messages(
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     assistant_message: &Message,
     tool_messages_by_parent: &HashMap<&str, Vec<&Message>>,
     allowed_tool_call_ids: Option<&HashSet<String>>,
     document_attachment_reading_enabled: bool,
     model_context_window: Option<u32>,
-) -> aqbot_core::error::Result<Option<Vec<ChatMessage>>> {
+) -> rustudio_core::error::Result<Option<Vec<ChatMessage>>> {
     if assistant_message.role != MessageRole::Assistant
         || assistant_message.version_index != -1
         || assistant_message.is_active
@@ -360,13 +360,13 @@ fn complete_tool_call_group_messages(
 
 #[cfg(test)]
 fn build_provider_context_messages(
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     db_messages: &[Message],
     document_attachment_reading_enabled: bool,
     model_context_window: Option<u32>,
     current_user_message_id: Option<&str>,
     stop_after_message_id: Option<&str>,
-) -> aqbot_core::error::Result<Vec<ChatMessage>> {
+) -> rustudio_core::error::Result<Vec<ChatMessage>> {
     let effective_start = legacy_context_start_index(db_messages, stop_after_message_id);
     build_provider_context_messages_from_index(
         file_store,
@@ -422,7 +422,7 @@ struct AutoSummaryContextParams<'a> {
     settings: &'a AppSettings,
     strategy: ContextStrategy,
     db_messages: &'a [Message],
-    file_store: &'a aqbot_core::file_store::FileStore,
+    file_store: &'a rustudio_core::file_store::FileStore,
     history: ProviderHistoryWithSources,
     base_messages: &'a [ChatMessage],
     current_user_message_id: &'a str,
@@ -449,14 +449,14 @@ struct AutoCompressionBoundary {
 }
 
 fn build_provider_context_messages_from_index(
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     db_messages: &[Message],
     effective_start: usize,
     document_attachment_reading_enabled: bool,
     model_context_window: Option<u32>,
     current_user_message_id: Option<&str>,
     stop_after_message_id: Option<&str>,
-) -> aqbot_core::error::Result<Vec<ChatMessage>> {
+) -> rustudio_core::error::Result<Vec<ChatMessage>> {
     Ok(build_provider_context_messages_with_sources_from_index(
         file_store,
         db_messages,
@@ -470,14 +470,14 @@ fn build_provider_context_messages_from_index(
 }
 
 fn build_provider_context_messages_with_sources_from_index(
-    file_store: &aqbot_core::file_store::FileStore,
+    file_store: &rustudio_core::file_store::FileStore,
     db_messages: &[Message],
     effective_start: usize,
     document_attachment_reading_enabled: bool,
     model_context_window: Option<u32>,
     current_user_message_id: Option<&str>,
     stop_after_message_id: Option<&str>,
-) -> aqbot_core::error::Result<ProviderHistoryWithSources> {
+) -> rustudio_core::error::Result<ProviderHistoryWithSources> {
     let mut tool_assistants_by_parent: HashMap<&str, Vec<&Message>> = HashMap::new();
     let mut tool_messages_by_parent: HashMap<&str, Vec<&Message>> = HashMap::new();
     let mut active_tool_call_ids_by_parent: HashMap<&str, HashSet<String>> = HashMap::new();

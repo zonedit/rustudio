@@ -102,14 +102,14 @@ describe('ChatView assistant display policy', () => {
   it('routes plain text and markdown messages through chat typography classes', () => {
     const source = readFileSync(resolve(process.cwd(), 'src/components/chat/ChatAssistantMarkdown.tsx'), 'utf8');
 
-    expect(source).toContain('className="aqbot-chat-text"');
-    expect(source).toContain('className="aqbot-chat-markdown"');
+    expect(source).toContain('className="rustudio-chat-text"');
+    expect(source).toContain('className="rustudio-chat-markdown"');
   });
 
   it('defines chat typography CSS without overriding code font settings', () => {
     const source = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
-    const chatBlock = source.match(/\.aqbot-chat-text,[\s\S]*?\.aqbot-chat-markdown \.markdown-renderer \{[\s\S]*?\}/)?.[0] ?? '';
-    const codeBlock = source.match(/\.aqbot-chat-markdown (?:pre|code)[\s\S]*?\}/)?.[0] ?? '';
+    const chatBlock = source.match(/\.rustudio-chat-text,[\s\S]*?\.rustudio-chat-markdown \.markdown-renderer \{[\s\S]*?\}/)?.[0] ?? '';
+    const codeBlock = source.match(/\.rustudio-chat-markdown (?:pre|code)[\s\S]*?\}/)?.[0] ?? '';
 
     expect(chatBlock).toContain('font-family: var(--chat-font-family');
     expect(chatBlock).toContain('font-size: var(--chat-font-size');
@@ -126,10 +126,10 @@ describe('ChatView assistant display policy', () => {
       'utf8',
     );
     const linkThemeBlock = source.match(
-      /\.aqbot-chat-markdown \.link-node,[\s\S]*?\.aqbot-chat-markdown \.link-loading \{[\s\S]*?\}/,
+      /\.rustudio-chat-markdown \.link-node,[\s\S]*?\.rustudio-chat-markdown \.link-loading \{[\s\S]*?\}/,
     )?.[0] ?? '';
 
-    expect(acpSource).toContain('className="aqbot-chat-markdown"');
+    expect(acpSource).toContain('className="rustudio-chat-markdown"');
     expect(linkThemeBlock).toContain('color: var(--color-primary, #1677ff);');
   });
 
@@ -191,7 +191,7 @@ describe('ChatView assistant display policy', () => {
     expect(minimapScrollTo).toContain('loadMessagesAround');
     expect(minimapScrollTo).toContain('MINIMAP_JUMP_BEFORE_LIMIT');
     expect(minimapScrollTo).toContain('MINIMAP_JUMP_AFTER_LIMIT');
-    expect(minimapScrollTo).toContain('data-aqbot-msg="${messageId}"');
+    expect(minimapScrollTo).toContain('data-rustudio-msg="${messageId}"');
     expect(minimapScrollTo).toContain('requestAnimationFrame');
   });
 
@@ -267,7 +267,7 @@ describe('ChatView assistant display policy', () => {
     const user = makeMessage({
       id: 'user-1',
       role: 'user',
-      content: '<!-- search:{"sources":[{"title":"A","url":"https://example.com"}],"query":"AQBot 下载"} -->\nsearch\n---\n\n用户问题',
+      content: '<!-- search:{"sources":[{"title":"A","url":"https://example.com"}],"query":"Rustudio 下载"} -->\nsearch\n---\n\n用户问题',
     });
     const assistant = makeMessage({
       id: 'assistant-1',
@@ -277,8 +277,8 @@ describe('ChatView assistant display policy', () => {
 
     const content = buildAssistantDisplayContent(assistant, [user, assistant]);
 
-    expect(content).toContain('<web-search status="done" data-aqbot="1"');
-    expect(content).toContain('query="AQBot 下载"');
+    expect(content).toContain('<web-search status="done" data-rustudio="1"');
+    expect(content).toContain('query="Rustudio 下载"');
     expect(content).toContain('final answer');
   });
 
@@ -286,19 +286,19 @@ describe('ChatView assistant display policy', () => {
     const user = makeMessage({
       id: 'user-1',
       role: 'user',
-      content: '<!-- search:{"sources":[{"title":"A","url":"https://example.com"}],"query":"AQBot 下载"} -->\nsearch\n---\n\n用户问题',
+      content: '<!-- search:{"sources":[{"title":"A","url":"https://example.com"}],"query":"Rustudio 下载"} -->\nsearch\n---\n\n用户问题',
     });
     const assistant = makeMessage({
       id: 'assistant-1',
       parent_message_id: 'user-1',
-      content: '<think data-aqbot="1">\n正在分析搜索结果',
+      content: '<think data-rustudio="1">\n正在分析搜索结果',
       status: 'partial',
     });
 
     const content = buildAssistantDisplayContent(assistant, [user, assistant]);
 
-    expect(content).toContain('<web-search status="done" data-aqbot="1"');
-    expect(content).toContain('<think data-aqbot="1">');
+    expect(content).toContain('<web-search status="done" data-rustudio="1"');
+    expect(content).toContain('<think data-rustudio="1">');
   });
 
   it('does not inject a web-search display card into assistant error text', () => {
@@ -322,17 +322,17 @@ describe('ChatView assistant display policy', () => {
 
   it('splits display-only prefixes away from assistant error messages', () => {
     const display = splitAssistantErrorDisplayContent(
-      '<web-search status="done" data-aqbot="1">[{"title":"A"}]</web-search>\n\n模型首包超时',
+      '<web-search status="done" data-rustudio="1">[{"title":"A"}]</web-search>\n\n模型首包超时',
     );
 
-    expect(display.prefix).toContain('<web-search status="done" data-aqbot="1">');
+    expect(display.prefix).toContain('<web-search status="done" data-rustudio="1">');
     expect(display.message).toBe('模型首包超时');
     expect(display.message).not.toContain('[{"title":"A"}]');
   });
 
   it('splits partial streamed content away from stream error messages', () => {
     const display = splitAssistantErrorDisplayContent(
-      '已生成的前半段\n\n<!-- aqbot-stream-error -->\n模型响应空闲超时',
+      '已生成的前半段\n\n<!-- rustudio-stream-error -->\n模型响应空闲超时',
     );
 
     expect(display.prefix).toBe('已生成的前半段');

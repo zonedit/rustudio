@@ -10,7 +10,7 @@ use crate::crypto::{decrypt_key, encrypt_key};
 use crate::entity::{
     conversations, import_jobs, messages, models, provider_keys, providers, roles, stored_files,
 };
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::file_store::FileStore;
 use crate::repo::settings::get_settings;
 use crate::types::{
@@ -507,7 +507,7 @@ pub async fn import_cherry_studio_backup_from_path_with_root(
                     completion_tokens: Set(materialized.completion_tokens),
                     attachments: Set(serde_json::to_string(&materialized.attachments).map_err(
                         |e| {
-                            AQBotError::Validation(format!(
+                            RustudioError::Validation(format!(
                                 "Failed to serialize Cherry attachments: {e}"
                             ))
                         },
@@ -544,7 +544,7 @@ pub async fn import_cherry_studio_backup_from_path_with_root(
         .insert(&txn)
         .await?;
 
-        Ok::<(), AQBotError>(())
+        Ok::<(), RustudioError>(())
     }
     .await;
     if let Err(error) = operation {
@@ -586,7 +586,7 @@ fn parse_cherry_backup(path: &Path) -> Result<ParsedBackup> {
 fn parse_cherry_backup_zip(path: &Path) -> Result<ParsedBackup> {
     let file = File::open(path)?;
     let mut archive = zip::ZipArchive::new(file)
-        .map_err(|e| AQBotError::Validation(format!("Invalid Cherry Studio zip backup: {e}")))?;
+        .map_err(|e| RustudioError::Validation(format!("Invalid Cherry Studio zip backup: {e}")))?;
 
     if let Some(bytes) = read_zip_entry_bytes(&mut archive, "data.json")? {
         return parse_data_json_bytes(&bytes);
@@ -597,7 +597,7 @@ fn parse_cherry_backup_zip(path: &Path) -> Result<ParsedBackup> {
         return parse_full_backup_from_zip(&mut archive);
     }
 
-    Err(AQBotError::Validation(
+    Err(RustudioError::Validation(
         "Cherry Studio backup is missing data.json. \
          Use Settings → Data Settings → Export Data, or a full backup zip that includes Local Storage."
             .into(),
@@ -606,7 +606,7 @@ fn parse_cherry_backup_zip(path: &Path) -> Result<ParsedBackup> {
 
 fn parse_data_json_bytes(bytes: &[u8]) -> Result<ParsedBackup> {
     let backup = serde_json::from_slice::<CherryBackup>(bytes).map_err(|e| {
-        AQBotError::Validation(format!("Invalid Cherry Studio backup data.json: {e}"))
+        RustudioError::Validation(format!("Invalid Cherry Studio backup data.json: {e}"))
     })?;
     let mut warnings = Vec::new();
     collect_block_warnings(&backup, &mut warnings);
@@ -624,7 +624,7 @@ fn read_zip_entry_bytes(
             Ok(Some(data))
         }
         Err(zip::result::ZipError::FileNotFound) => Ok(None),
-        Err(e) => Err(AQBotError::Validation(format!(
+        Err(e) => Err(RustudioError::Validation(format!(
             "Invalid Cherry Studio zip backup: {e}"
         ))),
     }
@@ -652,7 +652,7 @@ fn parse_full_backup_from_zip(archive: &mut zip::ZipArchive<File>) -> Result<Par
     let mut leveldb_blobs = Vec::new();
     for i in 0..archive.len() {
         let mut entry = archive.by_index(i).map_err(|e| {
-            AQBotError::Validation(format!("Invalid Cherry Studio zip backup: {e}"))
+            RustudioError::Validation(format!("Invalid Cherry Studio zip backup: {e}"))
         })?;
         let name = entry.name().replace('\\', "/");
         if is_local_storage_leveldb_file(&name) {
@@ -674,7 +674,7 @@ fn parse_full_backup_from_dir(dir: &Path) -> Result<ParsedBackup> {
     let ls_dir = dir.join("Local Storage").join("leveldb");
     if !ls_dir.is_dir() {
         // Also accept a directory that is already the unzipped full backup root
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Not a recognized Cherry Studio backup. Expected data.json or a full backup \
              folder containing Local Storage/leveldb (from Settings → Backup)."
                 .into(),
@@ -721,7 +721,7 @@ fn build_backup_from_local_storage_blobs(
     is_full_backup: bool,
 ) -> Result<ParsedBackup> {
     let Some(persist_root) = extract_largest_persist_root(&blobs) else {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Could not read Cherry Studio assistants from full backup Local Storage. \
              Try Settings → Data Settings → Export Data (data.json) instead."
                 .into(),
@@ -1587,7 +1587,7 @@ where
         .then_some(backup_path.to_path_buf());
     let mut archive = match zip_path {
         Some(path) => Some(zip::ZipArchive::new(File::open(path)?).map_err(|e| {
-            AQBotError::Validation(format!("Invalid Cherry Studio zip backup: {e}"))
+            RustudioError::Validation(format!("Invalid Cherry Studio zip backup: {e}"))
         })?),
         None => None,
     };
@@ -1691,14 +1691,14 @@ async fn cleanup_import_created_paths(
 }
 
 fn import_failure(
-    primary: AQBotError,
+    primary: RustudioError,
     rollback: Option<sea_orm::DbErr>,
     cleanup: Vec<String>,
-) -> AQBotError {
+) -> RustudioError {
     if rollback.is_none() && cleanup.is_empty() {
         return primary;
     }
-    AQBotError::Validation(format!(
+    RustudioError::Validation(format!(
         "{primary}; rollback error: {}; cleanup errors: {}",
         rollback
             .map(|error| error.to_string())
@@ -2288,7 +2288,7 @@ mod tests {
     async fn import_cherry_studio_zip_materializes_readable_history_files_and_providers() {
         let dir = tempdir().unwrap();
         let zip_path = dir.path().join("cherry.zip");
-        let docs_root = dir.path().join("aqbot-docs");
+        let docs_root = dir.path().join("rustudio-docs");
         write_cherry_zip(
             &zip_path,
             sample_backup_json(),
@@ -2448,7 +2448,7 @@ mod tests {
     async fn import_failure_rolls_back_rows_and_removes_new_physical_files() {
         let dir = tempdir().unwrap();
         let zip_path = dir.path().join("cherry.zip");
-        let docs_root = dir.path().join("aqbot-docs");
+        let docs_root = dir.path().join("rustudio-docs");
         write_cherry_zip(
             &zip_path,
             sample_backup_json(),

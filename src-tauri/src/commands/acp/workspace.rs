@@ -3,12 +3,12 @@
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AcpRecentThreadReceipt {
-    project: aqbot_core::entity::acp_projects::Model,
-    thread: aqbot_core::entity::acp_threads::Model,
+    project: rustudio_core::entity::acp_projects::Model,
+    thread: rustudio_core::entity::acp_threads::Model,
 }
 
 fn allocate_recent_workspace_path(settings: &AppSettings) -> Result<(PathBuf, String), String> {
-    let workspace_id = aqbot_core::utils::gen_id();
+    let workspace_id = rustudio_core::utils::gen_id();
     let created_at = chrono::Utc::now().timestamp();
     let workspace_dir =
         super::agent::resolve_agent_workspace_dir_for(settings, &workspace_id, created_at);
@@ -24,7 +24,7 @@ async fn create_recent_workspace_project(
     settings: &AppSettings,
     title: &str,
     draft: bool,
-) -> Result<aqbot_core::entity::acp_projects::Model, String> {
+) -> Result<rustudio_core::entity::acp_projects::Model, String> {
     let (workspace_dir, root_path) = allocate_recent_workspace_path(settings)?;
     let project = if draft {
         acp_repo::create_recent_draft_workspace(&state.sea_db, title, &root_path).await
@@ -49,7 +49,7 @@ async fn create_recent_workspace_project(
 /// folder so `session/new` does not fail on a missing cwd. User projects keep
 /// pointing at their real path and surface the agent's own error.
 fn managed_workspace_cwd(
-    project: &aqbot_core::entity::acp_projects::Model,
+    project: &rustudio_core::entity::acp_projects::Model,
 ) -> Result<PathBuf, String> {
     let cwd = PathBuf::from(&project.root_path);
     if matches!(project.kind.as_str(), "recent" | "recent_draft") && !cwd.is_dir() {
@@ -61,7 +61,7 @@ fn managed_workspace_cwd(
 
 async fn reusable_recent_draft(
     db: &sea_orm::DatabaseConnection,
-) -> Result<Option<aqbot_core::entity::acp_projects::Model>, String> {
+) -> Result<Option<rustudio_core::entity::acp_projects::Model>, String> {
     let occupied_projects = acp_repo::list_all_threads(db)
         .await
         .map_err(|error| error.to_string())?
@@ -81,7 +81,7 @@ mod recent_draft_tests {
 
     #[tokio::test]
     async fn only_an_explicit_unoccupied_recent_draft_is_reusable() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let residual = acp_repo::create_recent_workspace(&db, "Deleted conversation", "/tmp/old")
             .await
             .unwrap();
@@ -108,7 +108,7 @@ mod recent_draft_tests {
 #[tauri::command]
 pub async fn acp_list_projects(
     state: State<'_, AppState>,
-) -> Result<Vec<aqbot_core::entity::acp_projects::Model>, String> {
+) -> Result<Vec<rustudio_core::entity::acp_projects::Model>, String> {
     acp_repo::list_projects(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
@@ -128,7 +128,7 @@ pub async fn acp_reorder_projects(
 #[tauri::command]
 pub async fn acp_list_all_threads(
     state: State<'_, AppState>,
-) -> Result<Vec<aqbot_core::entity::acp_threads::Model>, String> {
+) -> Result<Vec<rustudio_core::entity::acp_threads::Model>, String> {
     acp_repo::list_all_threads(&state.sea_db)
         .await
         .map_err(|e| e.to_string())
@@ -139,7 +139,7 @@ pub async fn acp_create_project(
     state: State<'_, AppState>,
     name: String,
     root_path: String,
-) -> Result<aqbot_core::entity::acp_projects::Model, String> {
+) -> Result<rustudio_core::entity::acp_projects::Model, String> {
     let path = PathBuf::from(&root_path);
     if !path.is_dir() {
         return Err(format!("path is not a directory: {root_path}"));
@@ -155,7 +155,7 @@ pub async fn acp_create_project(
 #[tauri::command]
 pub async fn acp_ensure_recent_draft(
     state: State<'_, AppState>,
-) -> Result<aqbot_core::entity::acp_projects::Model, String> {
+) -> Result<rustudio_core::entity::acp_projects::Model, String> {
     let _guard = ACP_RECENT_DRAFT_LOCK
         .get_or_init(|| Mutex::new(()))
         .lock()
@@ -166,11 +166,11 @@ pub async fn acp_ensure_recent_draft(
         return Ok(project);
     }
 
-    let mut settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let mut settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| error.to_string())?;
     settings.agent_workspace_root =
-        aqbot_core::path_vars::decode_path_opt(&settings.agent_workspace_root);
+        rustudio_core::path_vars::decode_path_opt(&settings.agent_workspace_root);
     create_recent_workspace_project(&state, &settings, "New conversation", true).await
 }
 
@@ -211,7 +211,7 @@ pub async fn acp_update_project(
     project_id: String,
     name: Option<String>,
     root_path: Option<String>,
-) -> Result<aqbot_core::entity::acp_projects::Model, String> {
+) -> Result<rustudio_core::entity::acp_projects::Model, String> {
     if let Some(ref path) = root_path {
         let pb = PathBuf::from(path);
         if !pb.is_dir() {
@@ -233,7 +233,7 @@ pub async fn acp_update_project(
 pub async fn acp_list_threads(
     state: State<'_, AppState>,
     project_id: String,
-) -> Result<Vec<aqbot_core::entity::acp_threads::Model>, String> {
+) -> Result<Vec<rustudio_core::entity::acp_threads::Model>, String> {
     let _ = acp_repo::touch_project(&state.sea_db, &project_id).await;
     acp_repo::list_threads_for_project(&state.sea_db, &project_id)
         .await
@@ -246,7 +246,7 @@ pub async fn acp_create_thread(
     project_id: String,
     agent_id: String,
     title: Option<String>,
-) -> Result<aqbot_core::entity::acp_threads::Model, String> {
+) -> Result<rustudio_core::entity::acp_threads::Model, String> {
     let file = load_agents_file().map_err(|e| e.to_string())?;
     if !file
         .agents
@@ -335,11 +335,11 @@ pub async fn acp_create_recent_thread(
         .lock()
         .await;
 
-    let mut settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let mut settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .map_err(|error| error.to_string())?;
     settings.agent_workspace_root =
-        aqbot_core::path_vars::decode_path_opt(&settings.agent_workspace_root);
+        rustudio_core::path_vars::decode_path_opt(&settings.agent_workspace_root);
 
     let title = title
         .filter(|value| !value.trim().is_empty())
@@ -436,7 +436,7 @@ for line in sys.stdin:
             "error": {"code": -32000, "message": "forced close rejection"}
         }), flush=True)
 "#;
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let project = acp_repo::create_project(&db, "Project", "/tmp/project")
             .await
             .unwrap();
@@ -503,7 +503,7 @@ pub async fn acp_rename_thread(
     state: State<'_, AppState>,
     thread_id: String,
     title: String,
-) -> Result<aqbot_core::entity::acp_threads::Model, String> {
+) -> Result<rustudio_core::entity::acp_threads::Model, String> {
     acp_repo::update_thread_title(&state.sea_db, &thread_id, &title)
         .await
         .map_err(|e| e.to_string())?
@@ -514,7 +514,7 @@ pub async fn acp_rename_thread(
 pub async fn acp_toggle_thread_pin(
     state: State<'_, AppState>,
     thread_id: String,
-) -> Result<aqbot_core::entity::acp_threads::Model, String> {
+) -> Result<rustudio_core::entity::acp_threads::Model, String> {
     acp_repo::toggle_thread_pin(&state.sea_db, &thread_id)
         .await
         .map_err(|e| e.to_string())?
@@ -537,7 +537,7 @@ pub async fn acp_duplicate_thread(
     state: State<'_, AppState>,
     thread_id: String,
     title_suffix: Option<String>,
-) -> Result<aqbot_core::entity::acp_threads::Model, String> {
+) -> Result<rustudio_core::entity::acp_threads::Model, String> {
     let suffix = title_suffix.unwrap_or_else(|| " (copy)".into());
     acp_repo::duplicate_thread(&state.sea_db, &thread_id, &suffix)
         .await

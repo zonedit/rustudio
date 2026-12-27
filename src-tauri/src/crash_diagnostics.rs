@@ -38,15 +38,15 @@ pub struct CrashDiagnosticsState {
 
 impl CrashDiagnosticsState {
     pub fn initialize(
-        aqbot_home: &Path,
+        rustudio_home: &Path,
         app_version: String,
         bundle_id: String,
         log_path: PathBuf,
     ) -> Self {
-        match Self::initialize_at(aqbot_home, app_version, bundle_id, log_path, Utc::now()) {
+        match Self::initialize_at(rustudio_home, app_version, bundle_id, log_path, Utc::now()) {
             Ok(state) => state,
             Err(error) => {
-                tracing::error!(%error, "Could not initialize AQBot crash diagnostics");
+                tracing::error!(%error, "Could not initialize Rustudio crash diagnostics");
                 Self {
                     pending: Mutex::new(None),
                     pending_path: None,
@@ -99,13 +99,13 @@ impl CrashDiagnosticsState {
     }
 
     fn initialize_at(
-        aqbot_home: &Path,
+        rustudio_home: &Path,
         app_version: String,
         bundle_id: String,
         log_path: PathBuf,
         now: DateTime<Utc>,
     ) -> Result<Self, String> {
-        let directory = aqbot_home.join("diagnostics");
+        let directory = rustudio_home.join("diagnostics");
         fs::create_dir_all(&directory).map_err(|error| {
             format!(
                 "Could not create crash diagnostics directory '{}': {error}",
@@ -134,7 +134,7 @@ impl CrashDiagnosticsState {
         tracing::info!(
             session_id = %current.session_id,
             marker = %current_path.display(),
-            "AQBot crash session marker created"
+            "Rustudio crash session marker created"
         );
 
         Ok(Self {
@@ -181,7 +181,7 @@ fn report_for_session(
             app_version: session.app_version.clone(),
             bundle_id: session.bundle_id.clone(),
             signal: None,
-            reason: "Previous AQBot session did not reach a clean shutdown".to_string(),
+            reason: "Previous Rustudio session did not reach a clean shutdown".to_string(),
             summary: "No matching macOS DiagnosticReports entry was available.".to_string(),
             log_path: session.log_path.clone(),
             system_report_path: None,
@@ -279,8 +279,8 @@ mod tests {
         let first = CrashDiagnosticsState::initialize_at(
             directory.path(),
             "1.0.0".into(),
-            "top.aqbot.test".into(),
-            directory.path().join("aqbot.log"),
+            "top.rustudio.test".into(),
+            directory.path().join("rustudio.log"),
             first_time,
         )
         .expect("first session");
@@ -289,8 +289,8 @@ mod tests {
         let second = CrashDiagnosticsState::initialize_at(
             directory.path(),
             "1.0.1".into(),
-            "top.aqbot.test".into(),
-            directory.path().join("aqbot.log"),
+            "top.rustudio.test".into(),
+            directory.path().join("rustudio.log"),
             first_time + chrono::Duration::minutes(1),
         )
         .expect("second session");
@@ -311,8 +311,8 @@ mod tests {
         let state = CrashDiagnosticsState::initialize_at(
             directory.path(),
             "1.0.0".into(),
-            "top.aqbot.clean".into(),
-            directory.path().join("aqbot.log"),
+            "top.rustudio.clean".into(),
+            directory.path().join("rustudio.log"),
             Utc::now(),
         )
         .expect("session");
@@ -321,8 +321,8 @@ mod tests {
         let next = CrashDiagnosticsState::initialize_at(
             directory.path(),
             "1.0.1".into(),
-            "top.aqbot.clean".into(),
-            directory.path().join("aqbot.log"),
+            "top.rustudio.clean".into(),
+            directory.path().join("rustudio.log"),
             Utc::now(),
         )
         .expect("next session");

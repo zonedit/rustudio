@@ -13,7 +13,7 @@ use super::{
 pub(super) async fn capture(app: &AppHandle) -> Result<Option<CapturedScreenshot>, CaptureError> {
     request_permission(app).await?;
     let directory = tempfile::Builder::new()
-        .prefix("aqbot-capture-")
+        .prefix("rustudio-capture-")
         .tempdir()
         .map_err(CaptureError::failed)?;
     let path = directory.path().join("capture.png");
@@ -74,7 +74,7 @@ async fn request_permission(app: &AppHandle) -> Result<(), CaptureError> {
     if !receiver.await.map_err(CaptureError::failed)? {
         return Err(CaptureError::new(
             "capture_permission_required",
-            "Allow AQBot in macOS Screen Recording settings, then try again",
+            "Allow Rustudio in macOS Screen Recording settings, then try again",
         ));
     }
     Ok(())

@@ -137,7 +137,7 @@ pub async fn open_devtools(webview_window: tauri::WebviewWindow) -> Result<(), S
     tracing::info!(
         window = webview_window.label(),
         devtools_context_menu_enabled = crate::startup_diagnostics::devtools_context_menu_enabled(),
-        "Opening AQBot WebView devtools"
+        "Opening Rustudio WebView devtools"
     );
     webview_window.open_devtools();
     Ok(())
@@ -147,11 +147,11 @@ pub async fn open_devtools(webview_window: tauri::WebviewWindow) -> Result<(), S
 pub async fn write_diagnostic_log(level: String, message: String) -> Result<(), String> {
     let message = truncate_diagnostic_message(&message);
     match level.trim().to_ascii_lowercase().as_str() {
-        "trace" => tracing::trace!(target: "aqbot_frontend", "{}", message),
-        "debug" => tracing::debug!(target: "aqbot_frontend", "{}", message),
-        "warn" | "warning" => tracing::warn!(target: "aqbot_frontend", "{}", message),
-        "error" => tracing::error!(target: "aqbot_frontend", "{}", message),
-        _ => tracing::info!(target: "aqbot_frontend", "{}", message),
+        "trace" => tracing::trace!(target: "rustudio_frontend", "{}", message),
+        "debug" => tracing::debug!(target: "rustudio_frontend", "{}", message),
+        "warn" | "warning" => tracing::warn!(target: "rustudio_frontend", "{}", message),
+        "error" => tracing::error!(target: "rustudio_frontend", "{}", message),
+        _ => tracing::info!(target: "rustudio_frontend", "{}", message),
     }
     Ok(())
 }

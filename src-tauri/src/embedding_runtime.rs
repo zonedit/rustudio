@@ -1,9 +1,9 @@
 use std::sync::{Mutex, OnceLock};
 
-use aqbot_core::embedding::{
+use rustudio_core::embedding::{
     artifact_file_path, inspect_artifact, mean_pool_l2, MULTILINGUAL_E5_SMALL_INT8,
 };
-use aqbot_core::error::{coded_error, Result};
+use rustudio_core::error::{coded_error, Result};
 use ndarray::Array2;
 use ort::session::Session;
 use ort::value::TensorRef;
@@ -14,7 +14,7 @@ use tokenizers::{
 };
 
 use crate::commands::embedding_artifact::ensure_runtime_files;
-use crate::paths::aqbot_home;
+use crate::paths::rustudio_home;
 
 const INFER_BATCH: usize = 8;
 
@@ -37,7 +37,7 @@ pub fn unload() {
     }
 }
 
-fn infer_error(reason: impl ToString) -> aqbot_core::error::AQBotError {
+fn infer_error(reason: impl ToString) -> rustudio_core::error::RustudioError {
     coded_error(
         "EMBEDDING_INFERENCE_FAILED",
         serde_json::json!({ "reason": reason.to_string() }),
@@ -45,7 +45,7 @@ fn infer_error(reason: impl ToString) -> aqbot_core::error::AQBotError {
 }
 
 fn load_engine() -> Result<BuiltinEngine> {
-    let home = aqbot_home();
+    let home = rustudio_home();
     let status = inspect_artifact(&home);
     if status.status != "installed" {
         return Err(coded_error(
@@ -182,7 +182,7 @@ pub async fn embed_prefixed(texts: Vec<String>) -> Result<Vec<Vec<f32>>> {
     }
     ensure_runtime_files()
         .await
-        .map_err(aqbot_core::error::AQBotError::Coded)?;
+        .map_err(rustudio_core::error::RustudioError::Coded)?;
     tokio::task::spawn_blocking(move || {
         let mut guard = engine_lock()
             .lock()
@@ -209,7 +209,7 @@ mod tests {
 
     #[tokio::test]
     async fn embeds_with_installed_artifact() {
-        let home = crate::paths::aqbot_home();
+        let home = crate::paths::rustudio_home();
         if inspect_artifact(&home).status != "installed" {
             return;
         }

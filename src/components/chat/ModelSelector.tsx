@@ -13,7 +13,7 @@ import { RoleModelCandidates } from './RoleModelCandidates';
 import { ConversationModelIcon } from './ConversationModelIcon';
 import { usePageSuspendCleanup } from '@/components/layout/PageLifecycle';
 
-const PINNED_MODELS_KEY = 'aqbot_pinned_models';
+const PINNED_MODELS_KEY = 'rustudio_pinned_models';
 
 const CAPABILITY_COLORS: Record<ModelCapability, string> = {
   TextChat: 'blue', Vision: 'green', FunctionCalling: 'purple', Reasoning: 'orange', RealtimeVoice: 'red',
@@ -245,9 +245,9 @@ export function ModelSelector({ style, onSelect, overrideCurrentModel, children,
     // Bubble-action instances (onSelect) and multi-select (multiSelect) should not.
     if (multiSelect || onSelect) return;
     const onToggle = () => setOpen(!open);
-    window.addEventListener('aqbot:toggle-model-selector', onToggle);
+    window.addEventListener('rustudio:toggle-model-selector', onToggle);
     return () => {
-      window.removeEventListener('aqbot:toggle-model-selector', onToggle);
+      window.removeEventListener('rustudio:toggle-model-selector', onToggle);
     };
   }, [open, setOpen, multiSelect, onSelect]);
 

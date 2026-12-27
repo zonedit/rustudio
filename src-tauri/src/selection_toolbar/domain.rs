@@ -1,4 +1,4 @@
-use aqbot_core::types::SelectionToolbarPlacement;
+use rustudio_core::types::SelectionToolbarPlacement;
 use serde::{Deserialize, Serialize};
 
 pub const TOOLBAR_WIDTH: f64 = 320.0;

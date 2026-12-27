@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { OverlayScrollbars } from 'overlayscrollbars';
 import type { Message, MultiModelDisplayMode } from '@/types';
 import { CopyButton } from '@/components/common/CopyButton';
-import { stripAqbotTags } from '@/lib/chatMarkdown';
+import { stripRustudioTags } from '@/lib/chatMarkdown';
 import { useChatChrome } from '@/lib/chatChrome';
 import { getMessageVersionGroupKey, selectDisplayVersionsByModel } from '@/lib/chatMultiModel';
 import { openConversationPopout } from '@/lib/conversationPopout';
@@ -281,7 +281,7 @@ function MultiModelDisplayInner({
 
     const inst = OverlayScrollbars(el, {
       scrollbars: {
-        theme: 'os-theme-aqbot',
+        theme: 'os-theme-rustudio',
         autoHide: 'never',
         clickScroll: true,
       },
@@ -331,9 +331,9 @@ function MultiModelDisplayInner({
   };
 
   return (
-    <div ref={scrollRef} style={containerStyle} className={mode === 'side-by-side' ? 'aqbot-multi-model-scroll' : undefined}>
+    <div ref={scrollRef} style={containerStyle} className={mode === 'side-by-side' ? 'rustudio-multi-model-scroll' : undefined}>
       <div
-        className={mode === 'side-by-side' && enableSideBySideScroll ? 'aqbot-multi-model-track' : undefined}
+        className={mode === 'side-by-side' && enableSideBySideScroll ? 'rustudio-multi-model-track' : undefined}
         style={mode === 'side-by-side'
           ? sideBySideTrackStyle(layoutMode)
           : { display: 'flex', flexDirection: 'column', gap: MULTI_MODEL_COLUMN_GAP_PX }}
@@ -403,7 +403,7 @@ function MultiModelDisplayInner({
                 )}
                 <Typography.Text style={{ fontSize: 13 }}>{modelName}</Typography.Text>
                 {isVersionStreaming && (
-                  <span className="aqbot-streaming-dots" aria-hidden="true" style={{ marginLeft: 4 }}>
+                  <span className="rustudio-streaming-dots" aria-hidden="true" style={{ marginLeft: 4 }}>
                     <span /><span /><span />
                   </span>
                 )}
@@ -596,7 +596,7 @@ function MultiModelCardActions({
   const currentVersionIndex = sameModelVersions.findIndex((version) => version.id === message.id);
   const canUseVersionPagination = Boolean(parentMessageId && sameModelVersions.length > 1 && onDisplayVersionChange);
   const actionsDisabled = isVersionStreaming || message.status === 'partial';
-  const memoryContent = stripAqbotTags(message.content ?? '');
+  const memoryContent = stripRustudioTags(message.content ?? '');
   const memoryActionDisabled = actionsDisabled || !memoryContent.trim();
   const currentModelOverride = message.provider_id && message.model_id
     ? { providerId: message.provider_id, modelId: message.model_id }
@@ -615,7 +615,7 @@ function MultiModelCardActions({
       overflowLabel: t('chat.copy'),
       node: (
         <CopyButton
-          text={() => stripAqbotTags(message.content ?? '')}
+          text={() => stripRustudioTags(message.content ?? '')}
           size={13}
           timeout={3000}
         />
@@ -832,10 +832,10 @@ export function LayoutSwitcher({
     if (!parentMessageId) return;
     window.requestAnimationFrame(() => {
       const matchingButton = Array.from(
-        document.querySelectorAll<HTMLButtonElement>('[data-aqbot-layout-parent]'),
+        document.querySelectorAll<HTMLButtonElement>('[data-rustudio-layout-parent]'),
       ).find((button) => (
-        button.dataset.aqbotLayoutParent === parentMessageId
-        && button.dataset.aqbotLayoutMode === mode
+        button.dataset.rustudioLayoutParent === parentMessageId
+        && button.dataset.rustudioLayoutMode === mode
       ));
       matchingButton?.focus();
     });
@@ -870,9 +870,9 @@ export function LayoutSwitcher({
         <Tooltip key={key} title={accessibleLabel} mouseEnterDelay={0.3}>
           <button
             type="button"
-            className="aqbot-layout-mode-button"
-            data-aqbot-layout-parent={parentMessageId}
-            data-aqbot-layout-mode={key}
+            className="rustudio-layout-mode-button"
+            data-rustudio-layout-parent={parentMessageId}
+            data-rustudio-layout-mode={key}
             aria-label={accessibleLabel}
             aria-pressed={currentMode === key}
             onClick={() => handleModeChange(key)}
@@ -906,10 +906,10 @@ export function LayoutSwitcher({
       >
         <button
           type="button"
-          className="aqbot-layout-mode-button"
+          className="rustudio-layout-mode-button"
           data-testid="layout-independent-window"
-          data-aqbot-layout-parent={parentMessageId}
-          data-aqbot-layout-mode="independent-window"
+          data-rustudio-layout-parent={parentMessageId}
+          data-rustudio-layout-mode="independent-window"
           aria-label={independentWindowOpening
             ? t('chat.multiModel.independentWindowOpening')
             : t('chat.multiModel.openIndependentWindow')}

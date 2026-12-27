@@ -1,5 +1,5 @@
 use crate::AppState;
-use aqbot_core::repo::cherry_import::{
+use rustudio_core::repo::cherry_import::{
     CherryStudioImportOptions, CherryStudioImportResult, CherryStudioImportSummary,
     CherryStudioImportWarning,
 };
@@ -11,7 +11,7 @@ pub async fn scan_cherry_studio_import(
     state: State<'_, AppState>,
     path: String,
 ) -> Result<CherryStudioImportSummary, String> {
-    aqbot_core::repo::cherry_import::scan_cherry_studio_import_from_path(
+    rustudio_core::repo::cherry_import::scan_cherry_studio_import_from_path(
         &state.sea_db,
         &PathBuf::from(path),
     )
@@ -27,7 +27,7 @@ pub async fn import_cherry_studio_backup(
 ) -> Result<CherryStudioImportResult, String> {
     let before = super::import_media::pending_snapshot(&state.sea_db).await?;
     let provider_models = super::providers::provider_model_inventory(state.inner()).await?;
-    let mut result = aqbot_core::repo::cherry_import::import_cherry_studio_backup_from_path(
+    let mut result = rustudio_core::repo::cherry_import::import_cherry_studio_backup_from_path(
         &state.sea_db,
         &state.master_key,
         &PathBuf::from(path),

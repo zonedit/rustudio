@@ -80,7 +80,7 @@ vi.mock('@/lib/invoke', () => ({
 }));
 
 vi.mock('../ModelSelect', () => ({
-  MODEL_SELECT_CLASS: 'aqbot-model-select',
+  MODEL_SELECT_CLASS: 'rustudio-model-select',
   parseModelValue: (value: string) => {
     const [providerId, modelId] = value.split('::');
     return providerId && modelId ? { providerId, modelId } : null;
@@ -156,7 +156,7 @@ describe('EmbeddingModelSelect', () => {
         style={{ width: 280 }}
       />,
     );
-    const wrap = container.querySelector('.aqbot-embedding-select');
+    const wrap = container.querySelector('.rustudio-embedding-select');
     expect(wrap).toHaveStyle({ width: '280px' });
     expect(screen.getByText('settings.localRetrieval.notInstalledShort')).toBeInTheDocument();
   });

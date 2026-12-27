@@ -16,7 +16,7 @@ export const CHAT_CUSTOM_HTML_TAGS = [
   'img',
 ] as const;
 
-const AQBOT_DISPLAY_TAGS = new Set([
+const RUSTUDIO_DISPLAY_TAGS = new Set([
   'web-search-query',
   'web-search',
   'knowledge-retrieval',
@@ -27,7 +27,7 @@ const AQBOT_DISPLAY_TAGS = new Set([
 const LONG_CONTENT_PLAIN_TEXT_THRESHOLD = 100_000;
 const UNBALANCED_HTML_TAG_THRESHOLD = 20;
 
-export type StripAqbotTagsOptions = {
+export type StripRustudioTagsOptions = {
   stripThink?: boolean;
 };
 
@@ -96,8 +96,8 @@ function parseHtmlLikeTag(content: string, startIndex: number) {
   };
 }
 
-function hasAqbotDataAttr(openTag: string) {
-  return /\bdata-aqbot\s*=\s*(?:"1"|'1'|1)(?=\s|\/|>)/i.test(openTag);
+function hasRustudioDataAttr(openTag: string) {
+  return /\bdata-rustudio\s*=\s*(?:"1"|'1'|1)(?=\s|\/|>)/i.test(openTag);
 }
 
 function findClosingTagEnd(content: string, tagName: string, fromIndex: number) {
@@ -124,7 +124,7 @@ function consumeTrailingWhitespace(content: string, fromIndex: number) {
   return index;
 }
 
-function stripCompleteAqbotHtmlTags(content: string, options: StripAqbotTagsOptions) {
+function stripCompleteRustudioHtmlTags(content: string, options: StripRustudioTagsOptions) {
   const stripThink = options.stripThink ?? true;
   let output = '';
   let cursor = 0;
@@ -145,7 +145,7 @@ function stripCompleteAqbotHtmlTags(content: string, options: StripAqbotTagsOpti
 
     const shouldStrip = tag.name === 'think'
       ? stripThink
-      : AQBOT_DISPLAY_TAGS.has(tag.name) && hasAqbotDataAttr(tag.raw);
+      : RUSTUDIO_DISPLAY_TAGS.has(tag.name) && hasRustudioDataAttr(tag.raw);
     if (!shouldStrip) {
       output += content.slice(cursor, tag.end + 1);
       cursor = tag.end + 1;
@@ -252,15 +252,15 @@ function plainTextNodes(content: string): ChatMarkdownNode[] {
 }
 
 /**
- * Strip all aqbot-injected custom tags (with `data-aqbot="1"` attribute) and
+ * Strip all rustudio-injected custom tags (with `data-rustudio="1"` attribute) and
  * MCP tool call fenced blocks (`:::mcp ... :::`) from content.
  * Used when copying message text so display-only tags don't pollute the clipboard.
  */
-export function stripAqbotTags(
+export function stripRustudioTags(
   content: string,
-  options: StripAqbotTagsOptions = {},
+  options: StripRustudioTagsOptions = {},
 ): string {
-  return stripCompleteMcpFences(stripCompleteAqbotHtmlTags(content, options)).trim();
+  return stripCompleteMcpFences(stripCompleteRustudioHtmlTags(content, options)).trim();
 }
 
 export function shouldUsePlainTextChatContent(
@@ -275,7 +275,7 @@ export function shouldUsePlainTextChatContent(
   return openCount - closeCount >= UNBALANCED_HTML_TAG_THRESHOLD;
 }
 
-const chatMarkdown = getMarkdown('aqbot-chat', {
+const chatMarkdown = getMarkdown('rustudio-chat', {
   customHtmlTags: CHAT_CUSTOM_HTML_TAGS,
 });
 

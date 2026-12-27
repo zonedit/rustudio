@@ -23,7 +23,7 @@ def markdown_href(loc: Locale, path: str) -> str:
 
 
 def with_brand(title: str) -> str:
-    return title if "AQBot" in title else f"{title} | AQBot"
+    return title if "Rustudio" in title else f"{title} | Rustudio"
 
 
 def clip(text: str, limit: int) -> str:

@@ -288,7 +288,7 @@ describe('acpStore prompt ordering', () => {
   it('rehydrates plan documents from persisted acp-plan markers on loadMessages', async () => {
     const planBody = '## Plan\n1. Inspect\n2. Ship';
     const marker = [
-      '<acp-plan data-aqbot="1" id="plan-1" message="assistant-1" status="approved" title="Plan review">',
+      '<acp-plan data-rustudio="1" id="plan-1" message="assistant-1" status="approved" title="Plan review">',
       planBody
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -512,8 +512,8 @@ describe('acpStore prompt ordering', () => {
     useAcpStore.setState({
       projects: [{
         id: 'project-1',
-        name: 'AQBot',
-        root_path: '/tmp/aqbot',
+        name: 'Rustudio',
+        root_path: '/tmp/rustudio',
         kind: 'project',
         sort_order: 0,
         created_at: '2026-08-08T00:00:00Z',
@@ -589,8 +589,8 @@ describe('acpStore prompt ordering', () => {
     useAcpStore.setState({
       projects: [{
         id: 'project-1',
-        name: 'AQBot',
-        root_path: '/tmp/aqbot',
+        name: 'Rustudio',
+        root_path: '/tmp/rustudio',
         kind: 'project',
         sort_order: 0,
         created_at: '2026-08-08T00:00:00Z',
@@ -917,14 +917,14 @@ describe('acpStore prompt ordering', () => {
     });
     expect(
       useAcpStore.getState().toolCalls['thread-1:assistant-1:tool-questionnaire-secret']?.output,
-    ).toBe('aqbot:questionnaire:accepted');
+    ).toBe('rustudio:questionnaire:accepted');
   });
 
   it('hydrates chronological tool results from persisted assistant metadata', async () => {
     const persisted = message(
       'assistant-history',
       'assistant',
-      '<tool-call data-aqbot="1" id="tool-7" message="assistant-history" name="terminal">ls</tool-call>',
+      '<tool-call data-rustudio="1" id="tool-7" message="assistant-history" name="terminal">ls</tool-call>',
       'done',
     );
     persisted.meta_json = JSON.stringify({
@@ -940,7 +940,7 @@ describe('acpStore prompt ordering', () => {
     const later = message(
       'assistant-later',
       'assistant',
-      '<tool-call data-aqbot="1" id="tool-7" message="assistant-later" name="terminal">pwd</tool-call>',
+      '<tool-call data-rustudio="1" id="tool-7" message="assistant-later" name="terminal">pwd</tool-call>',
       'done',
     );
     later.meta_json = JSON.stringify({
@@ -1117,7 +1117,7 @@ describe('acpStore prompt ordering', () => {
 
   it.each([
     ['an existing answer', 'Earlier answer', '', 'Earlier answer'],
-    ['no existing answer', undefined, '', 'aqbot:questionnaire:skip_interview'],
+    ['no existing answer', undefined, '', 'rustudio:questionnaire:skip_interview'],
     ['an Agent result', 'Canonical Agent result', 'SQLite', 'Canonical Agent result'],
   ])(
     'preserves %s when the interaction closes',
@@ -1181,7 +1181,7 @@ describe('acpStore prompt ordering', () => {
           toolCallId: 'tool-question',
           toolName: 'ask_user_question',
           status: 'queued',
-          output: 'aqbot:questionnaire:skip_interview',
+          output: 'rustudio:questionnaire:skip_interview',
         },
       },
     });
@@ -1567,7 +1567,7 @@ describe('acpStore prompt ordering', () => {
     });
 
     await useAcpStore.getState().sendPrompt('thread-1', 'hello');
-    const retryStatus = 'aqbot:grok-retry:{"attempt":2,"maximum":5,"detail":"timeout"}';
+    const retryStatus = 'rustudio:grok-retry:{"attempt":2,"maximum":5,"detail":"timeout"}';
     eventHandlers.get('acp-status')?.({
       payload: {
         threadId: 'thread-1',
@@ -1581,15 +1581,15 @@ describe('acpStore prompt ordering', () => {
   });
 
   it.each([
-    'aqbot:cancel-restarting',
-    'aqbot:using-shared-agent',
-    'aqbot:launching-agent',
-    'aqbot:agent-ready',
-    'aqbot:restoring-session',
-    'aqbot:saved-session-expired',
-    'aqbot:creating-session',
-    'aqbot:sending-prompt',
-    'aqbot:session-expired',
+    'rustudio:cancel-restarting',
+    'rustudio:using-shared-agent',
+    'rustudio:launching-agent',
+    'rustudio:agent-ready',
+    'rustudio:restoring-session',
+    'rustudio:saved-session-expired',
+    'rustudio:creating-session',
+    'rustudio:sending-prompt',
+    'rustudio:session-expired',
   ])('keeps runtime-owned status code %s stable', async (message) => {
     invokeMock.mockResolvedValue(undefined);
     const { useAcpStore } = await import('../acpStore');
@@ -1629,7 +1629,7 @@ describe('acpStore prompt ordering', () => {
     useAcpStore.setState((state) => ({
       statusByThread: {
         ...state.statusByThread,
-        'thread-1': 'aqbot:sending-prompt',
+        'thread-1': 'rustudio:sending-prompt',
       },
     }));
     await vi.advanceTimersByTimeAsync(12_000);

@@ -21,7 +21,7 @@ const PAGE_SCROLL_SCOPE_SELECTOR = '[data-page-scroll-scope]';
 
 const OS_OPTIONS: Parameters<typeof OverlayScrollbars>[1] = {
   scrollbars: {
-    theme: 'os-theme-aqbot',
+    theme: 'os-theme-rustudio',
     autoHide: 'scroll',
     autoHideDelay: 600,
     autoHideSuspend: true,

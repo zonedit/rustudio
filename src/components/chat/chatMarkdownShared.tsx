@@ -268,7 +268,7 @@ export function ThinkNode(props: NodeComponentProps<{
       title={title}
       blink={isStreaming}
       loading={isStreaming ? (
-        <SyncOutlined style={{ fontSize: 12, animation: 'aqbot-think-spin 1s linear infinite' }} />
+        <SyncOutlined style={{ fontSize: 12, animation: 'rustudio-think-spin 1s linear infinite' }} />
       ) : false}
       icon={<Brain size={14} />}
       expanded={expanded}

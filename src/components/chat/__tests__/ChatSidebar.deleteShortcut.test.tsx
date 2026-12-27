@@ -398,7 +398,7 @@ describe('ChatSidebar direct delete shortcut', () => {
     render(<ChatSidebar />);
 
     const title = screen.getByText(longTitle);
-    expect(title).toHaveClass('aqbot-chat-conversation-title');
+    expect(title).toHaveClass('rustudio-chat-conversation-title');
     expect(title).toHaveAttribute('title', longTitle);
     expect(title).toHaveStyle({
       overflow: 'hidden',
@@ -437,13 +437,13 @@ describe('ChatSidebar direct delete shortcut', () => {
 
   it('opens global conversation search when the search button is clicked', () => {
     const openSearch = vi.fn();
-    window.addEventListener('aqbot:open-conversation-search', openSearch);
+    window.addEventListener('rustudio:open-conversation-search', openSearch);
 
     render(<ChatSidebar />);
     fireEvent.click(within(screen.getByTitle('搜索对话...')).getByRole('button'));
 
     expect(openSearch).toHaveBeenCalledTimes(1);
-    window.removeEventListener('aqbot:open-conversation-search', openSearch);
+    window.removeEventListener('rustudio:open-conversation-search', openSearch);
   });
 
   it('reveals a child conversation only after its parent toggle is clicked', () => {
@@ -597,7 +597,7 @@ describe('ChatSidebar direct delete shortcut', () => {
     render(<ChatSidebar />);
 
     const title = screen.getByText(longTitle);
-    expect(title).toHaveClass('aqbot-chat-conversation-title');
+    expect(title).toHaveClass('rustudio-chat-conversation-title');
     expect(title).toHaveAttribute('title', longTitle);
   });
 
@@ -607,7 +607,7 @@ describe('ChatSidebar direct delete shortcut', () => {
     render(<ChatSidebar />);
 
     const status = screen.getByRole('status', { name: '正在生成标题' });
-    expect(status).toHaveClass('aqbot-chat-conversation-title-generating');
+    expect(status).toHaveClass('rustudio-chat-conversation-title-generating');
   });
 
   it('keeps long title truncation separate from the title generation loading indicator', () => {
@@ -618,7 +618,7 @@ describe('ChatSidebar direct delete shortcut', () => {
     render(<ChatSidebar />);
 
     const title = screen.getByText(longTitle);
-    expect(title).toHaveClass('aqbot-chat-conversation-title');
+    expect(title).toHaveClass('rustudio-chat-conversation-title');
     expect(title).toHaveAttribute('title', longTitle);
     expect(title).not.toHaveTextContent('正在生成标题');
     expect(screen.getByRole('status', { name: '正在生成标题' })).toBeInTheDocument();

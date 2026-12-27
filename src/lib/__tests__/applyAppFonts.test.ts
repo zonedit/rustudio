@@ -6,8 +6,8 @@ describe('applyAppFonts', () => {
   afterEach(() => {
     document.documentElement.style.cssText = '';
     delete document.documentElement.dataset.fontSmoothing;
-    document.getElementById('aqbot-ui-font-faces')?.remove();
-    document.getElementById('aqbot-chat-font-faces')?.remove();
+    document.getElementById('rustudio-ui-font-faces')?.remove();
+    document.getElementById('rustudio-chat-font-faces')?.remove();
   });
 
   it('quotes families with digits so the CSS font-family property is valid', () => {
@@ -56,7 +56,7 @@ describe('applyAppFonts', () => {
       chatLineHeight: 1.7,
     });
 
-    const css = document.getElementById('aqbot-ui-font-faces')?.textContent ?? '';
+    const css = document.getElementById('rustudio-ui-font-faces')?.textContent ?? '';
     expect(css).toContain('local("Alibaba PuHuiTi 3.0 65 Medium")');
     expect(css).toContain('font-weight: 500;');
   });
@@ -110,7 +110,7 @@ describe('applyAppFonts', () => {
     });
 
     expect(document.documentElement.style.getPropertyValue('--font-family')).toBe('');
-    expect(document.getElementById('aqbot-ui-font-faces')).toBeNull();
+    expect(document.getElementById('rustudio-ui-font-faces')).toBeNull();
     expect(document.documentElement.style.getPropertyValue('--chat-font-family')).toBe(
       DEFAULT_UI_FONT_FALLBACK,
     );

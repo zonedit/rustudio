@@ -154,10 +154,10 @@ describe('resolveChatModeForConversation', () => {
 
   it('aborts metadata sync before writing other keys when the binding cannot be saved', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation((key: string) => {
-      if (String(key).includes('aqbot_conv_role_')) throw new Error('denied');
+      if (String(key).includes('rustudio_conv_role_')) throw new Error('denied');
     });
     expect(() => syncConversationRoleMetadata('conv-1', makeRole())).toThrow(ConversationRoleStorageError);
-    expect(localStorage.getItem('aqbot_conv_icon_conv-1')).toBeNull();
+    expect(localStorage.getItem('rustudio_conv_icon_conv-1')).toBeNull();
   });
 });
 
@@ -173,7 +173,7 @@ describe('applyRoleWithRollback', () => {
 
   it('restores the previous binding when persist fails', async () => {
     localStorage.setItem(CONV_ROLE_ID_KEY('conv-1'), 'old-role');
-    localStorage.setItem('aqbot_conv_icon_conv-1', JSON.stringify({ type: 'emoji', value: '🤖' }));
+    localStorage.setItem('rustudio_conv_icon_conv-1', JSON.stringify({ type: 'emoji', value: '🤖' }));
 
     await expect(applyRoleWithRollback(
       'conv-1',
@@ -189,7 +189,7 @@ describe('applyRoleWithRollback', () => {
     )).rejects.toThrow('backend down');
 
     expect(localStorage.getItem(CONV_ROLE_ID_KEY('conv-1'))).toBe('old-role');
-    expect(localStorage.getItem('aqbot_conv_icon_conv-1')).toBe(JSON.stringify({ type: 'emoji', value: '🤖' }));
+    expect(localStorage.getItem('rustudio_conv_icon_conv-1')).toBe(JSON.stringify({ type: 'emoji', value: '🤖' }));
   });
 
   it('clears a newly written binding when persist fails and none existed', async () => {

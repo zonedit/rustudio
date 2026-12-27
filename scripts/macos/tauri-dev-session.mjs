@@ -15,7 +15,7 @@ export function clearOwnedSessionMarker(markerPath, pid, warn = console.warn) {
     rmSync(markerPath, { force: true });
     return true;
   } catch (error) {
-    warn(`Could not inspect AQBot Dev session marker: ${error.message}`);
+    warn(`Could not inspect Rustudio Dev session marker: ${error.message}`);
     return false;
   }
 }
@@ -27,12 +27,12 @@ export function matchingExecutablePids(executable) {
     stdio: ["ignore", "pipe", "pipe"],
   });
   if (result.error) {
-    throw new Error(`Could not inspect existing AQBot Dev processes: ${result.error.message}`);
+    throw new Error(`Could not inspect existing Rustudio Dev processes: ${result.error.message}`);
   }
   if (result.status === 1) return [];
   if (result.status !== 0) {
     throw new Error(
-      `Could not inspect existing AQBot Dev processes: ${result.stderr.trim()}`,
+      `Could not inspect existing Rustudio Dev processes: ${result.stderr.trim()}`,
     );
   }
   return result.stdout
@@ -88,9 +88,9 @@ export async function stopExistingApp({
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     );
     if (result.error) {
-      warn(`Could not request AQBot Dev to quit: ${result.error.message}`);
+      warn(`Could not request Rustudio Dev to quit: ${result.error.message}`);
     } else if (result.status !== 0) {
-      warn(`Could not request AQBot Dev to quit: ${result.stderr.trim()}`);
+      warn(`Could not request Rustudio Dev to quit: ${result.stderr.trim()}`);
     }
   } else {
     for (const pid of pids) terminateIfAlive(pid);
@@ -98,7 +98,7 @@ export async function stopExistingApp({
 
   const remaining = await waitForExit(pids, quitTimeoutMs);
   for (const pid of remaining) {
-    warn(`AQBot Dev did not quit within ${quitTimeoutMs}ms; terminating PID ${pid}.`);
+    warn(`Rustudio Dev did not quit within ${quitTimeoutMs}ms; terminating PID ${pid}.`);
     terminateIfAlive(pid);
   }
   return pids;

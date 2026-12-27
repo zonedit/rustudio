@@ -36,11 +36,11 @@ function dispatchChatOnlyEvent(name: string) {
 function dispatchNewConversationForActivePage() {
   const page = useUIStore.getState().activePage;
   if (page === 'chat') {
-    dispatchWindowEvent('aqbot:new-conversation');
+    dispatchWindowEvent('rustudio:new-conversation');
     return;
   }
   if (page === 'agent') {
-    dispatchWindowEvent('aqbot:new-agent-thread');
+    dispatchWindowEvent('rustudio:new-agent-thread');
   }
 }
 
@@ -116,24 +116,24 @@ export async function executeShortcutAction(action: ShortcutAction): Promise<voi
       return;
     case 'toggleModelSelector':
       notifyShortcutTriggered(action);
-      dispatchChatOnlyEvent('aqbot:toggle-model-selector');
+      dispatchChatOnlyEvent('rustudio:toggle-model-selector');
       return;
     case 'toggleChatSidebar':
       notifyShortcutTriggered(action);
       // Chat sidebar collapse only applies on Chat page
-      dispatchChatOnlyEvent('aqbot:toggle-chat-sidebar');
+      dispatchChatOnlyEvent('rustudio:toggle-chat-sidebar');
       return;
     case 'fillLastMessage':
       notifyShortcutTriggered(action);
-      dispatchChatOnlyEvent('aqbot:fill-last-message');
+      dispatchChatOnlyEvent('rustudio:fill-last-message');
       return;
     case 'clearContext':
       notifyShortcutTriggered(action);
-      dispatchChatOnlyEvent('aqbot:clear-context');
+      dispatchChatOnlyEvent('rustudio:clear-context');
       return;
     case 'clearConversationMessages':
       notifyShortcutTriggered(action);
-      dispatchChatOnlyEvent('aqbot:clear-conversation-messages');
+      dispatchChatOnlyEvent('rustudio:clear-conversation-messages');
       return;
     case 'toggleGateway':
       notifyShortcutTriggered(action);
@@ -141,7 +141,7 @@ export async function executeShortcutAction(action: ShortcutAction): Promise<voi
       return;
     case 'toggleMode':
       notifyShortcutTriggered(action);
-      dispatchChatOnlyEvent('aqbot:toggle-mode');
+      dispatchChatOnlyEvent('rustudio:toggle-mode');
       return;
   }
 }

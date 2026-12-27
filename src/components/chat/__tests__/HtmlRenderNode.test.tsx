@@ -159,7 +159,7 @@ describe('HtmlRenderNode', () => {
 
     const content = screen.getByTestId('html-render-content');
     expect(content).toHaveStyle({ colorScheme: 'dark' });
-    expect(content.innerHTML).toContain('var(--aqbot-html-fg)');
+    expect(content.innerHTML).toContain('var(--rustudio-html-fg)');
     expect(content.innerHTML).toContain('rgba(255,255,255,0.06)');
     expect(content.innerHTML).toContain('rgba(255,255,255,0.18)');
   });

@@ -52,7 +52,7 @@ pub(super) struct PhaseSnapshot {
 impl StartupPhase {
     pub fn new(initial: impl Into<String>) -> Self {
         let phase = initial.into();
-        tracing::info!(startup_phase = %phase, "AQBot startup phase started");
+        tracing::info!(startup_phase = %phase, "Rustudio startup phase started");
         let now = Instant::now();
         Self {
             inner: Arc::new(Mutex::new(PhaseState {
@@ -82,7 +82,7 @@ impl StartupPhase {
             }
             Ok(_) => None,
             Err(_) => {
-                tracing::error!("AQBot startup phase lock poisoned");
+                tracing::error!("Rustudio startup phase lock poisoned");
                 None
             }
         };
@@ -92,7 +92,7 @@ impl StartupPhase {
                 previous_phase = %previous,
                 elapsed_ms = elapsed.as_millis() as u64,
                 previous_phase_elapsed_ms = phase_elapsed.as_millis() as u64,
-                "AQBot startup phase changed"
+                "Rustudio startup phase changed"
             );
         }
     }
@@ -121,7 +121,7 @@ impl StartupPhase {
                 startup_phase = %snapshot.phase,
                 elapsed_ms = snapshot.elapsed.as_millis() as u64,
                 phase_elapsed_ms = snapshot.phase_elapsed.as_millis() as u64,
-                "AQBot startup surface presented"
+                "Rustudio startup surface presented"
             );
         }
     }
@@ -135,7 +135,7 @@ impl StartupPhase {
             }
             Ok(_) => false,
             Err(_) => {
-                tracing::error!("AQBot startup phase lock poisoned");
+                tracing::error!("Rustudio startup phase lock poisoned");
                 false
             }
         };
@@ -144,7 +144,7 @@ impl StartupPhase {
                 window = "main",
                 reason = "user_hide_or_close",
                 startup_phase = %self.get(),
-                "AQBot startup presentation monitoring cancelled after user hid or closed the window"
+                "Rustudio startup presentation monitoring cancelled after user hid or closed the window"
             );
         }
     }
@@ -153,7 +153,7 @@ impl StartupPhase {
         match self.inner.lock() {
             Ok(state) => state.presentation_cancelled,
             Err(_) => {
-                tracing::error!("AQBot startup phase lock poisoned");
+                tracing::error!("Rustudio startup phase lock poisoned");
                 false
             }
         }
@@ -174,7 +174,7 @@ impl StartupPhase {
             phase_elapsed_ms,
             during_startup = snapshot.is_some(),
             startup_phase = %self.get(),
-            "AQBot startup failure reported"
+            "Rustudio startup failure reported"
         );
         if snapshot.is_some() {
             #[cfg(target_os = "windows")]
@@ -192,7 +192,7 @@ impl StartupPhase {
                 finished: state.finished,
             }),
             Err(_) => {
-                tracing::error!("AQBot startup phase lock poisoned");
+                tracing::error!("Rustudio startup phase lock poisoned");
                 None
             }
         }
@@ -228,7 +228,7 @@ impl StartupPhase {
             }
             Ok(_) => None,
             Err(_) => {
-                tracing::error!("AQBot startup phase lock poisoned");
+                tracing::error!("Rustudio startup phase lock poisoned");
                 None
             }
         }
@@ -248,7 +248,7 @@ impl StartupPhase {
             }
             Ok(_) => None,
             Err(_) => {
-                tracing::error!("AQBot startup phase lock poisoned");
+                tracing::error!("Rustudio startup phase lock poisoned");
                 None
             }
         }
@@ -257,7 +257,7 @@ impl StartupPhase {
 
 pub fn install_process_startup_phase(phase: StartupPhase) {
     if PROCESS_STARTUP.set(phase).is_err() {
-        tracing::error!("AQBot process startup phase was already installed");
+        tracing::error!("Rustudio process startup phase was already installed");
     }
 }
 

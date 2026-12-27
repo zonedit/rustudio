@@ -10,7 +10,7 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use aqbot_core::error::{coded_error, Result};
+use rustudio_core::error::{coded_error, Result};
 use sha2::{Digest, Sha256};
 
 pub const ORT_VERSION: &str = "1.22.0";
@@ -272,7 +272,7 @@ fn extract_tar_gz(archive: &Path, dest_dir: &Path) -> Result<()> {
     Ok(())
 }
 
-fn io_error(error: impl ToString) -> aqbot_core::error::AQBotError {
+fn io_error(error: impl ToString) -> rustudio_core::error::RustudioError {
     coded_error(
         "ONNXRUNTIME_ARCHIVE_IO",
         serde_json::json!({ "reason": error.to_string() }),
@@ -349,7 +349,7 @@ async fn download_and_extract(config_home: &Path, package: &OrtPackage) -> Resul
 
 async fn download_archive(dest: &Path, package: &OrtPackage) -> Result<()> {
     let client = reqwest::Client::builder()
-        .user_agent("AQBot/1.0")
+        .user_agent("Rustudio/1.0")
         .build()
         .map_err(|error| {
             coded_error(
@@ -589,9 +589,7 @@ mod tests {
         let package = package_for("linux", "x86_64").unwrap();
         assert!(!is_installed(dir.path(), package));
         assert!(primary_lib_path(dir.path(), package)
-            .display()
-            .to_string()
-            .contains("runtime/onnxruntime/1.22.0"));
+            .starts_with(dir.path().join("runtime").join("onnxruntime").join("1.22.0")));
     }
 
     #[test]

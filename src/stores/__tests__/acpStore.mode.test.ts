@@ -133,7 +133,7 @@ describe('acpStore session mode', () => {
         type: 'select',
         currentValue: 'high',
         options: [{ value: 'high', name: 'High' }, { value: 'xhigh', name: 'XHigh' }],
-        _meta: { aqbotSpawnArg: '--reasoning-effort' },
+        _meta: { rustudioSpawnArg: '--reasoning-effort' },
       }],
       agentCapabilities: {},
     };

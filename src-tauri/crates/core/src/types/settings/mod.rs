@@ -801,7 +801,7 @@ pub struct AppSettings {
     pub s3_max_remote_backups: u32,
     pub s3_include_documents: bool,
     pub last_selected_conversation_id: Option<String>,
-    /// Custom documents root directory (overrides ~/Documents/aqbot/).
+    /// Custom documents root directory (overrides ~/Documents/rustudio/).
     pub documents_root_override: Option<String>,
     /// Whether to automatically check for app updates (startup + periodic). Default: true.
     pub auto_check_update: bool,
@@ -840,7 +840,7 @@ pub struct AppSettings {
     pub multi_model_popout_side_by_side_width_mode: MultiModelSideBySideWidthMode,
     /// Render user messages as Markdown (like AI messages). Default: false.
     pub render_user_markdown: bool,
-    /// Agent default workspace root. None uses ~/.aqbot/workspace.
+    /// Agent default workspace root. None uses ~/.rustudio/workspace.
     pub agent_workspace_root: Option<String>,
     /// Agent workspace subdirectory naming strategy.
     pub agent_workspace_name_strategy: String,
@@ -983,7 +983,7 @@ impl Default for AppSettings {
             s3_bucket: None,
             s3_region: Some("us-east-1".to_string()),
             s3_endpoint: None,
-            s3_prefix: Some("aqbot/".to_string()),
+            s3_prefix: Some("rustudio/".to_string()),
             s3_force_path_style: false,
             s3_use_default_credentials: false,
             s3_sync_enabled: false,

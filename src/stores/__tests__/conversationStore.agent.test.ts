@@ -723,7 +723,7 @@ describe('conversationStore agent streaming', () => {
     const visible = useConversationStore.getState().messages;
     emit('agent-stream-thinking', { conversationId: 'conv-1', runId: started.runId, thinking: 'inspect skill' });
     vi.advanceTimersByTime(20);
-    const text = '<tool-call data-aqbot="1" id="skill-1" name="Skill">GFE</tool-call>';
+    const text = '<tool-call data-rustudio="1" id="skill-1" name="Skill">GFE</tool-call>';
     emit('agent-stream-text', { conversationId: 'conv-1', runId: started.runId, text });
     vi.advanceTimersByTime(20);
     const cached = getLoadedMessagesForConversation(useConversationStore.getState(), 'conv-1');
@@ -810,7 +810,7 @@ describe('conversationStore agent streaming', () => {
     const started = await startAgentRun(useConversationStore);
     persistedMessages = [
       { ...storedMessage('persisted-user-1', 'hello'), role: 'user', parent_message_id: null },
-      storedMessage('persisted-assistant-1', 'partial answer\n\n<!-- aqbot-stream-error -->\nprovider failed', 'error'),
+      storedMessage('persisted-assistant-1', 'partial answer\n\n<!-- rustudio-stream-error -->\nprovider failed', 'error'),
     ];
     emit('agent-error', {
       conversationId: 'conv-1', runId: started.runId, assistantMessageId: 'persisted-assistant-1',

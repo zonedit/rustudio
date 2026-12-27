@@ -77,7 +77,7 @@ export function MemoryL1Card({ embedded = false }: { embedded?: boolean }) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'aqbot-memory-l1.md';
+    link.download = 'rustudio-memory-l1.md';
     link.click();
     URL.revokeObjectURL(url);
   };

@@ -1,3 +1,4 @@
+import { translateZhCN } from '@/test/i18nTestTranslator';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -33,10 +34,10 @@ const marketplaceSkills: MarketplaceSkill[] = [
 
 const skills: Skill[] = [
   {
-    name: 'aqbot-skill',
-    description: 'AQBot skill',
-    source: 'aqbot',
-    sourcePath: '/Users/test/.aqbot/skills/aqbot-skill/SKILL.md',
+    name: 'rustudio-skill',
+    description: 'Rustudio skill',
+    source: 'rustudio',
+    sourcePath: '/Users/test/.rustudio/skills/rustudio-skill/SKILL.md',
     enabled: true,
     hasUpdate: false,
     userInvocable: true,
@@ -66,7 +67,7 @@ vi.mock('react-i18next', () => ({
         'skills.openDir': 'Open Directory',
         'skills.empty': 'No Skills',
         'skills.emptyDesc': 'No skills yet',
-        'skills.source.aqbot': 'AQBot',
+        'skills.source.rustudio': 'Rustudio',
         'skills.source.codex': 'Codex',
         'skills.source.claude': 'Claude',
         'skills.source.agents': 'Agents',
@@ -74,7 +75,7 @@ vi.mock('react-i18next', () => ({
         'skills.uninstall': 'Uninstall',
         'common.cancel': 'Cancel',
       };
-      return translations[key] ?? key;
+      return translations[key] ?? translateZhCN(key);
     },
   }),
 }));
@@ -134,7 +135,7 @@ describe('SkillsPage Codex source', () => {
     await user.click(screen.getByRole('tab', { name: /Codex/ }));
 
     expect(screen.getByText('codex-skill')).toBeInTheDocument();
-    expect(screen.queryByText('aqbot-skill')).not.toBeInTheDocument();
+    expect(screen.queryByText('rustudio-skill')).not.toBeInTheDocument();
     expect(screen.getByText('~/.codex/skills/')).toBeInTheDocument();
   });
 
@@ -160,7 +161,7 @@ describe('SkillsPage Codex source', () => {
     await user.click(screen.getByRole('button', { name: 'Install from URL' }));
 
     const menu = await screen.findByRole('menu');
-    expect(within(menu).getByTestId('aqbot-icon')).toBeInTheDocument();
+    expect(within(menu).getByTestId('rustudio-icon')).toBeInTheDocument();
     expect(within(menu).getByTestId('codex-icon')).toBeInTheDocument();
     expect(within(menu).getByTestId('claude-icon')).toBeInTheDocument();
     expect(within(menu).getByTestId('agents-icon')).toBeInTheDocument();
@@ -186,12 +187,12 @@ describe('SkillsPage marketplace', () => {
 
     await user.click(screen.getByRole('button', { name: 'Install' }));
     const menu = await screen.findByRole('menu');
-    await user.click(within(menu).getByText('AQBot'));
+    await user.click(within(menu).getByText('Rustudio'));
 
     await waitFor(() => {
       expect(mocks.installSkill).toHaveBeenCalledWith(
         'vercel-labs/agent-skills@frontend-design',
-        'aqbot',
+        'rustudio',
       );
     });
   });

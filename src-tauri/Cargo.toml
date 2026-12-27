@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "crates/core", "crates/providers", "crates/gateway", "crates/migration", "crates/agent", "crates/acp-client", "crates/process"]
+members = [".", "crates/core", "crates/providers", "crates/gateway", "crates/migration", "crates/agent", "crates/acp-client", "crates/process", "vendor/open-agent-sdk"]
 resolver = "2"
 
 [workspace.dependencies]
@@ -17,20 +17,20 @@ sqlite-vec = "0.1.8-alpha.1"
 libsqlite3-sys = "0.30"
 
 [package]
-name = "aqbot"
+name = "rustudio"
 version = "0.0.1"
-description = "AQBot - AI Chat Desktop App"
+description = "Rustudio - AI Chat Desktop App"
 authors = ["you"]
 license = "AGPL-3.0-only"
 edition = "2021"
-default-run = "AQBot"
+default-run = "Rustudio"
 
 [lib]
-name = "aqbot_lib"
+name = "rustudio_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
-name = "AQBot"
+name = "Rustudio"
 path = "src/main.rs"
 
 [build-dependencies]
@@ -47,13 +47,13 @@ tauri-plugin-process = "2"
 tauri-plugin-updater = "2"
 serde = { workspace = true }
 serde_json = { workspace = true }
-aqbot-core = { path = "crates/core" }
-aqbot-providers = { path = "crates/providers" }
-aqbot-agent = { path = "crates/agent" }
-aqbot-acp-client = { path = "crates/acp-client" }
-open-agent-sdk = { path = "crates/open-agent-sdk" }
-aqbot-gateway = { path = "crates/gateway" }
-aqbot-process = { path = "crates/process" }
+rustudio-core = { path = "crates/core" }
+rustudio-providers = { path = "crates/providers" }
+rustudio-agent = { path = "crates/agent" }
+rustudio-acp-client = { path = "crates/acp-client" }
+open-agent-sdk = { path = "vendor/open-agent-sdk" }
+rustudio-gateway = { path = "crates/gateway" }
+rustudio-process = { path = "crates/process" }
 tokio = { workspace = true, features = ["test-util"] }
 uuid = { workspace = true }
 sea-orm = { workspace = true }

@@ -19,7 +19,7 @@ pub struct SavedFile {
 }
 
 impl FileStore {
-    /// Creates a FileStore rooted at `~/Documents/aqbot/`.
+    /// Creates a FileStore rooted at `~/Documents/rustudio/`.
     pub fn new() -> Self {
         Self {
             base_dir: crate::storage_paths::documents_root(),
@@ -52,7 +52,7 @@ impl FileStore {
         let created = if abs_path.exists() {
             let existing = std::fs::read(&abs_path)?;
             if Self::hash_bytes(&existing) != hash {
-                return Err(crate::error::AQBotError::Validation(format!(
+                return Err(crate::error::RustudioError::Validation(format!(
                     "Stored file hash mismatch at {}",
                     relative_path
                 )));
@@ -86,7 +86,7 @@ impl FileStore {
                     }
                     let existing = std::fs::read(&abs_path)?;
                     if Self::hash_bytes(&existing) != hash {
-                        return Err(crate::error::AQBotError::Validation(format!(
+                        return Err(crate::error::RustudioError::Validation(format!(
                             "Stored file hash mismatch at {}",
                             relative_path
                         )));
@@ -134,7 +134,7 @@ impl FileStore {
                 staging.write_all(&buffer[..read])?;
                 hasher.update(&buffer[..read]);
                 size_bytes = size_bytes.checked_add(read as i64).ok_or_else(|| {
-                    crate::error::AQBotError::Validation("Stored file is too large".to_string())
+                    crate::error::RustudioError::Validation("Stored file is too large".to_string())
                 })?;
             }
             staging.sync_all()?;
@@ -146,7 +146,7 @@ impl FileStore {
             let final_path = self.base_dir.join(&relative_path);
             let created = if final_path.exists() {
                 if Self::hash_reader(std::fs::File::open(&final_path)?)? != hash {
-                    return Err(crate::error::AQBotError::Validation(format!(
+                    return Err(crate::error::RustudioError::Validation(format!(
                         "Stored file hash mismatch at {relative_path}"
                     )));
                 }
@@ -175,7 +175,7 @@ impl FileStore {
     pub fn read_file(&self, storage_path: &str) -> Result<Vec<u8>> {
         let path = self.validated_path(storage_path)?;
         if !path.exists() {
-            return Err(crate::error::AQBotError::NotFound(format!(
+            return Err(crate::error::RustudioError::NotFound(format!(
                 "File not found: {}",
                 storage_path
             )));
@@ -199,7 +199,7 @@ impl FileStore {
     pub fn validated_path(&self, storage_path: &str) -> Result<PathBuf> {
         let relative = Path::new(storage_path);
         if relative.is_absolute() {
-            return Err(crate::error::AQBotError::Validation(
+            return Err(crate::error::RustudioError::Validation(
                 "Stored file path must be relative".to_string(),
             ));
         }
@@ -214,7 +214,7 @@ impl FileStore {
                 .iter()
                 .any(|component| !matches!(component, Component::Normal(_)))
         {
-            return Err(crate::error::AQBotError::Validation(
+            return Err(crate::error::RustudioError::Validation(
                 "Stored file path must be a direct child of images/ or files/".to_string(),
             ));
         }
@@ -224,7 +224,7 @@ impl FileStore {
             let canonical_root = std::fs::canonicalize(&self.base_dir)?;
             let canonical_path = std::fs::canonicalize(&path)?;
             if !canonical_path.starts_with(&canonical_root) {
-                return Err(crate::error::AQBotError::Validation(
+                return Err(crate::error::RustudioError::Validation(
                     "Stored file path escapes the documents root".to_string(),
                 ));
             }

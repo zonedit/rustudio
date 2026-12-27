@@ -88,7 +88,7 @@ export const MultiModelLaneWorkspace = React.memo(function MultiModelLaneWorkspa
 
     const inst = OverlayScrollbars(host, {
       scrollbars: {
-        theme: 'os-theme-aqbot',
+        theme: 'os-theme-rustudio',
         autoHide: 'never',
         clickScroll: true,
       },
@@ -157,7 +157,7 @@ export const MultiModelLaneWorkspace = React.memo(function MultiModelLaneWorkspa
     >
       <div
         ref={scrollRef}
-        className="aqbot-multi-model-lane-scroll"
+        className="rustudio-multi-model-lane-scroll"
         style={{
           height: '100%',
           width: '100%',
@@ -167,7 +167,7 @@ export const MultiModelLaneWorkspace = React.memo(function MultiModelLaneWorkspa
         }}
       >
         <div
-          className="aqbot-multi-model-lane-track"
+          className="rustudio-multi-model-lane-track"
           style={{
             ...sideBySideTrackStyle(layoutMode, 0),
             height: '100%',

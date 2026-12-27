@@ -119,8 +119,10 @@ function localizeOptions(
 }
 
 function normalizeGptImageSettings(settings: DrawingSettings): DrawingSettings {
+  const validSize = settings.modelId !== 'gpt-image-2' || isValidGptImage2Size(settings.size);
   return {
     ...settings,
+    size: validSize ? settings.size : 'auto',
     background: isGptImageTransparentBackgroundSupported(settings.modelId) || settings.background !== 'transparent'
       ? settings.background
       : 'auto',
@@ -128,6 +130,19 @@ function normalizeGptImageSettings(settings: DrawingSettings): DrawingSettings {
       ? settings.outputCompression
       : undefined,
   };
+}
+
+function isValidGptImage2Size(size: string): boolean {
+  if (size === 'auto') return true;
+  const match = /^(\d+)x(\d+)$/.exec(size);
+  if (!match) return false;
+  const width = Number(match[1]);
+  const height = Number(match[2]);
+  const shorter = Math.min(width, height);
+  const longer = Math.max(width, height);
+  return shorter > 0 && width % 16 === 0 && height % 16 === 0
+    && longer <= 3840 && longer <= shorter * 3
+    && width * height >= 655360 && width * height <= 8294400;
 }
 
 const basicFields: DrawingParamField[] = [

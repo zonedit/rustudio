@@ -1,14 +1,14 @@
 import type { Message } from '@/types';
-import { stripAqbotTags } from '@/lib/chatMarkdown';
+import { stripRustudioTags } from '@/lib/chatMarkdown';
 import { buildSearchQueryTag, buildSearchTag, parseSearchContent } from '@/lib/searchUtils';
-import { splitLeadingAqbotDisplayContent } from './chatStreaming';
+import { splitLeadingRustudioDisplayContent } from './chatStreaming';
 import { splitStreamErrorContent } from '@/lib/streamStatus';
 
 const MCP_RENDER_BLOCK_CHAR_LIMIT = 20_000;
 const MCP_RENDER_TRUNCATED_NOTICE = 'MCP output truncated for rendering';
 
 function hasPersistedDisplayTag(content: string): boolean {
-  return /<(?:web-search-query|web-search|knowledge-retrieval|memory-retrieval)\b[^>]*data-aqbot=["']1["'][^>]*>/i.test(content);
+  return /<(?:web-search-query|web-search|knowledge-retrieval|memory-retrieval)\b[^>]*data-rustudio=["']1["'][^>]*>/i.test(content);
 }
 
 function sliceCodePoints(content: string, limit: number): string {
@@ -103,13 +103,13 @@ export function splitAssistantErrorDisplayContent(content: string): { prefix: st
   if (streamError) {
     return {
       prefix: streamError.prefix,
-      message: stripAqbotTags(streamError.error).trim() || streamError.error,
+      message: stripRustudioTags(streamError.error).trim() || streamError.error,
     };
   }
 
-  const split = splitLeadingAqbotDisplayContent(content);
-  const cleanBody = stripAqbotTags(split.body).trim();
-  const cleanFullContent = stripAqbotTags(content).trim();
+  const split = splitLeadingRustudioDisplayContent(content);
+  const cleanBody = stripRustudioTags(split.body).trim();
+  const cleanFullContent = stripRustudioTags(content).trim();
 
   return {
     prefix: split.prefix,

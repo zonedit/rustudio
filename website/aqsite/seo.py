@@ -184,7 +184,7 @@ def sitemap(entries: list[dict]) -> str:
 
 
 def robots() -> str:
-    lines = ["# AQBot website — all crawlers, including AI search and assistants, are welcome.", ""]
+    lines = ["# Rustudio website — all crawlers, including AI search and assistants, are welcome.", ""]
     for bot in AI_CRAWLERS:
         lines += [f"User-agent: {bot}", "Allow: /", ""]
     lines += ["User-agent: *", "Allow: /", "", f"Sitemap: {SITE_URL}/sitemap.xml", ""]

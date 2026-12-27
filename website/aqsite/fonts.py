@@ -43,7 +43,7 @@ def ensure_source(src: FontSource) -> Path | None:
     tmp = path.with_suffix(".part")
     try:
         print(f"[fonts] downloading {src.file}")
-        req = urllib.request.Request(src.url, headers={"User-Agent": "aqbot-website-build"})
+        req = urllib.request.Request(src.url, headers={"User-Agent": "rustudio-website-build"})
         with urllib.request.urlopen(req, timeout=180) as resp, tmp.open("wb") as fh:
             shutil.copyfileobj(resp, fh)
         tmp.replace(path)

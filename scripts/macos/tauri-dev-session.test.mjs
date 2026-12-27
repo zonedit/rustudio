@@ -34,13 +34,13 @@ async function waitForExit(pid) {
 }
 
 test("intentional Dev App replacement clears the exact process session marker", async () => {
-  const tempRoot = mkdtempSync(path.join(os.tmpdir(), "aqbot-dev-session-"));
+  const tempRoot = mkdtempSync(path.join(os.tmpdir(), "rustudio-dev-session-"));
   const executable = path.join(
     tempRoot,
-    "AQBot Dev.app",
+    "Rustudio Dev.app",
     "Contents",
     "MacOS",
-    "AQBot",
+    "Rustudio",
   );
   const markerPath = path.join(tempRoot, "current-session.json");
   mkdirSync(path.dirname(executable), { recursive: true });
@@ -68,7 +68,7 @@ test("intentional Dev App replacement clears the exact process session marker", 
 });
 
 test("session cleanup never removes a marker owned by another PID", () => {
-  const tempRoot = mkdtempSync(path.join(os.tmpdir(), "aqbot-dev-session-"));
+  const tempRoot = mkdtempSync(path.join(os.tmpdir(), "rustudio-dev-session-"));
   const markerPath = path.join(tempRoot, "current-session.json");
 
   try {

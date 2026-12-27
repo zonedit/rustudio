@@ -7,7 +7,7 @@ use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
 use zip::write::SimpleFileOptions;
 
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 
 // === Types ===
 
@@ -65,7 +65,7 @@ impl WebDavClient {
             .danger_accept_invalid_certs(config.accept_invalid_certs)
             .timeout(std::time::Duration::from_secs(300))
             .build()
-            .map_err(|e| AQBotError::Gateway(format!("Failed to create HTTP client: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("Failed to create HTTP client: {}", e)))?;
         Ok(Self { client, config })
     }
 
@@ -87,7 +87,7 @@ impl WebDavClient {
     pub async fn check_connection(&self) -> Result<bool> {
         let url = self.base_url();
         let method = Method::from_bytes(b"PROPFIND")
-            .map_err(|e| AQBotError::Gateway(format!("Invalid method: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("Invalid method: {}", e)))?;
 
         let response = self
             .client
@@ -96,7 +96,7 @@ impl WebDavClient {
             .header("Depth", "0")
             .send()
             .await
-            .map_err(|e| AQBotError::Gateway(format!("WebDAV connection failed: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("WebDAV connection failed: {}", e)))?;
 
         match response.status() {
             StatusCode::MULTI_STATUS | StatusCode::OK => Ok(true),
@@ -104,10 +104,10 @@ impl WebDavClient {
                 self.mkdir().await?;
                 Ok(true)
             }
-            StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN => Err(AQBotError::Gateway(
+            StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN => Err(RustudioError::Gateway(
                 "WebDAV authentication failed".to_string(),
             )),
-            status => Err(AQBotError::Gateway(format!(
+            status => Err(RustudioError::Gateway(format!(
                 "WebDAV error: HTTP {}",
                 status
             ))),
@@ -134,7 +134,7 @@ impl WebDavClient {
 
             let url = format!("{}/{}/", host, current);
             let method = Method::from_bytes(b"MKCOL")
-                .map_err(|e| AQBotError::Gateway(format!("Invalid method: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("Invalid method: {}", e)))?;
 
             let response = self
                 .client
@@ -142,13 +142,13 @@ impl WebDavClient {
                 .basic_auth(&self.config.username, Some(&self.config.password))
                 .send()
                 .await
-                .map_err(|e| AQBotError::Gateway(format!("WebDAV MKCOL failed: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("WebDAV MKCOL failed: {}", e)))?;
 
             // CREATED=success, METHOD_NOT_ALLOWED=already exists
             match response.status() {
                 StatusCode::CREATED | StatusCode::OK | StatusCode::METHOD_NOT_ALLOWED => {}
                 status => {
-                    return Err(AQBotError::Gateway(format!(
+                    return Err(RustudioError::Gateway(format!(
                         "WebDAV mkdir failed for '{}': HTTP {}",
                         current, status
                     )));
@@ -158,14 +158,14 @@ impl WebDavClient {
         Ok(())
     }
 
-    /// List aqbot backup .zip files in the remote directory.
+    /// List rustudio backup .zip files in the remote directory.
     pub async fn list_files(&self) -> Result<Vec<WebDavFileInfo>> {
         run_after_directory_ready(
             || self.check_connection(),
             || async {
                 let url = self.base_url();
                 let method = Method::from_bytes(b"PROPFIND")
-                    .map_err(|e| AQBotError::Gateway(format!("Invalid method: {}", e)))?;
+                    .map_err(|e| RustudioError::Gateway(format!("Invalid method: {}", e)))?;
 
                 let body = r#"<?xml version="1.0" encoding="utf-8"?>
 <D:propfind xmlns:D="DAV:">
@@ -185,11 +185,11 @@ impl WebDavClient {
                     .body(body)
                     .send()
                     .await
-                    .map_err(|e| AQBotError::Gateway(format!("WebDAV PROPFIND failed: {}", e)))?;
+                    .map_err(|e| RustudioError::Gateway(format!("WebDAV PROPFIND failed: {}", e)))?;
 
                 if response.status() != StatusCode::MULTI_STATUS && !response.status().is_success()
                 {
-                    return Err(AQBotError::Gateway(format!(
+                    return Err(RustudioError::Gateway(format!(
                         "WebDAV list failed: HTTP {}",
                         response.status()
                     )));
@@ -198,7 +198,7 @@ impl WebDavClient {
                 let text = response
                     .text()
                     .await
-                    .map_err(|e| AQBotError::Gateway(format!("Failed to read response: {}", e)))?;
+                    .map_err(|e| RustudioError::Gateway(format!("Failed to read response: {}", e)))?;
 
                 parse_propfind_response(&text)
             },
@@ -212,7 +212,7 @@ impl WebDavClient {
             || self.check_connection(),
             || async {
                 let data = std::fs::read(local_path)
-                    .map_err(|e| AQBotError::Gateway(format!("Failed to read file: {}", e)))?;
+                    .map_err(|e| RustudioError::Gateway(format!("Failed to read file: {}", e)))?;
                 let url = self.file_url(filename);
 
                 let response = self
@@ -223,11 +223,11 @@ impl WebDavClient {
                     .body(data)
                     .send()
                     .await
-                    .map_err(|e| AQBotError::Gateway(format!("WebDAV upload failed: {}", e)))?;
+                    .map_err(|e| RustudioError::Gateway(format!("WebDAV upload failed: {}", e)))?;
 
                 match response.status() {
                     StatusCode::CREATED | StatusCode::OK | StatusCode::NO_CONTENT => Ok(()),
-                    status => Err(AQBotError::Gateway(format!(
+                    status => Err(RustudioError::Gateway(format!(
                         "WebDAV upload failed: HTTP {}",
                         status
                     ))),
@@ -247,10 +247,10 @@ impl WebDavClient {
             .basic_auth(&self.config.username, Some(&self.config.password))
             .send()
             .await
-            .map_err(|e| AQBotError::Gateway(format!("WebDAV download failed: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("WebDAV download failed: {}", e)))?;
 
         if !response.status().is_success() {
-            return Err(AQBotError::Gateway(format!(
+            return Err(RustudioError::Gateway(format!(
                 "WebDAV download failed: HTTP {}",
                 response.status()
             )));
@@ -259,10 +259,10 @@ impl WebDavClient {
         let data = response
             .bytes()
             .await
-            .map_err(|e| AQBotError::Gateway(format!("Failed to read download: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("Failed to read download: {}", e)))?;
 
         std::fs::write(local_path, &data)
-            .map_err(|e| AQBotError::Gateway(format!("Failed to write file: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("Failed to write file: {}", e)))?;
         Ok(())
     }
 
@@ -276,11 +276,11 @@ impl WebDavClient {
             .basic_auth(&self.config.username, Some(&self.config.password))
             .send()
             .await
-            .map_err(|e| AQBotError::Gateway(format!("WebDAV delete failed: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("WebDAV delete failed: {}", e)))?;
 
         match response.status() {
             StatusCode::OK | StatusCode::NO_CONTENT | StatusCode::NOT_FOUND => Ok(()),
-            status => Err(AQBotError::Gateway(format!(
+            status => Err(RustudioError::Gateway(format!(
                 "WebDAV delete failed: HTTP {}",
                 status
             ))),
@@ -304,19 +304,19 @@ pub fn create_backup_zip(
 ) -> Result<()> {
     let required_media = collect_required_media(required_documents_root, required_media)?;
     let file = std::fs::File::create(dest_zip)
-        .map_err(|e| AQBotError::Gateway(format!("Failed to create ZIP file: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("Failed to create ZIP file: {}", e)))?;
     let mut zip = zip::ZipWriter::new(file);
     let options = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
 
-    // aqbot.db
+    // rustudio.db
     let db_data = std::fs::read(db_path)
-        .map_err(|e| AQBotError::Gateway(format!("Failed to read database: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("Failed to read database: {}", e)))?;
     let db_checksum = format!("{:x}", Sha256::digest(&db_data));
 
-    zip.start_file("aqbot.db", options)
-        .map_err(|e| AQBotError::Gateway(format!("ZIP error: {}", e)))?;
+    zip.start_file("rustudio.db", options)
+        .map_err(|e| RustudioError::Gateway(format!("ZIP error: {}", e)))?;
     zip.write_all(&db_data)
-        .map_err(|e| AQBotError::Gateway(format!("ZIP write error: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("ZIP write error: {}", e)))?;
 
     // metadata.json
     let media_manifest = required_media
@@ -344,22 +344,22 @@ pub fn create_backup_zip(
         "media_files": media_manifest,
     });
     let metadata_json = serde_json::to_string_pretty(&metadata)
-        .map_err(|e| AQBotError::Gateway(format!("JSON error: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("JSON error: {}", e)))?;
 
     zip.start_file("metadata.json", SimpleFileOptions::default())
-        .map_err(|e| AQBotError::Gateway(format!("ZIP error: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("ZIP error: {}", e)))?;
     zip.write_all(metadata_json.as_bytes())
-        .map_err(|e| AQBotError::Gateway(format!("ZIP write error: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("ZIP write error: {}", e)))?;
 
     // Optional: master.key for cross-device restore
     if let Some(key_path) = master_key_path {
         if key_path.exists() {
             let key_data = std::fs::read(key_path)
-                .map_err(|e| AQBotError::Gateway(format!("Failed to read master.key: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("Failed to read master.key: {}", e)))?;
             zip.start_file("master.key", options)
-                .map_err(|e| AQBotError::Gateway(format!("ZIP error: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("ZIP error: {}", e)))?;
             zip.write_all(&key_data)
-                .map_err(|e| AQBotError::Gateway(format!("ZIP write error: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("ZIP write error: {}", e)))?;
         }
     }
 
@@ -371,15 +371,15 @@ pub fn create_backup_zip(
     } else {
         for media in &required_media {
             zip.start_file(format!("documents/{}", media.storage_path), options)
-                .map_err(|e| AQBotError::Gateway(format!("ZIP error: {e}")))?;
+                .map_err(|e| RustudioError::Gateway(format!("ZIP error: {e}")))?;
             let data = std::fs::read(&media.absolute_path).map_err(|e| {
-                AQBotError::Gateway(format!(
+                RustudioError::Gateway(format!(
                     "Failed to read required media {}: {e}",
                     media.storage_path
                 ))
             })?;
             zip.write_all(&data)
-                .map_err(|e| AQBotError::Gateway(format!("ZIP write error: {e}")))?;
+                .map_err(|e| RustudioError::Gateway(format!("ZIP write error: {e}")))?;
         }
     }
 
@@ -391,19 +391,19 @@ pub fn create_backup_zip(
     }
 
     zip.finish()
-        .map_err(|e| AQBotError::Gateway(format!("ZIP finalize error: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("ZIP finalize error: {}", e)))?;
     Ok(())
 }
 
 /// Extract a backup ZIP and return its contents.
 pub fn extract_backup_zip(zip_path: &Path, dest_dir: &Path) -> Result<BackupZipContents> {
     let file = std::fs::File::open(zip_path)
-        .map_err(|e| AQBotError::Gateway(format!("Failed to open ZIP: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("Failed to open ZIP: {}", e)))?;
     let mut archive = zip::ZipArchive::new(file)
-        .map_err(|e| AQBotError::Gateway(format!("Invalid ZIP file: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("Invalid ZIP file: {}", e)))?;
 
     std::fs::create_dir_all(dest_dir)
-        .map_err(|e| AQBotError::Gateway(format!("Failed to create temp dir: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("Failed to create temp dir: {}", e)))?;
 
     let mut db_path = None;
     let mut metadata = None;
@@ -415,85 +415,85 @@ pub fn extract_backup_zip(zip_path: &Path, dest_dir: &Path) -> Result<BackupZipC
     for i in 0..archive.len() {
         let mut entry = archive
             .by_index(i)
-            .map_err(|e| AQBotError::Gateway(format!("ZIP read error: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("ZIP read error: {}", e)))?;
         let raw_name = entry.name().to_string();
         if raw_name.contains('\\') {
-            return Err(AQBotError::Gateway(format!(
+            return Err(RustudioError::Gateway(format!(
                 "Unsafe ZIP entry path: {raw_name}"
             )));
         }
         let enclosed = entry
             .enclosed_name()
-            .ok_or_else(|| AQBotError::Gateway(format!("Unsafe ZIP entry path: {raw_name}")))?;
+            .ok_or_else(|| RustudioError::Gateway(format!("Unsafe ZIP entry path: {raw_name}")))?;
         if enclosed
             .components()
             .any(|component| !matches!(component, Component::Normal(_)))
         {
-            return Err(AQBotError::Gateway(format!(
+            return Err(RustudioError::Gateway(format!(
                 "Unsafe ZIP entry path: {raw_name}"
             )));
         }
         if !extracted_paths.insert(enclosed.clone()) {
-            return Err(AQBotError::Gateway(format!(
+            return Err(RustudioError::Gateway(format!(
                 "Duplicate ZIP entry path: {raw_name}"
             )));
         }
         let name = enclosed.to_string_lossy();
 
-        if name == "aqbot.db" {
-            let path = dest_dir.join("aqbot.db");
+        if name == "rustudio.db" {
+            let path = dest_dir.join("rustudio.db");
             let mut outfile = std::fs::File::create(&path)
-                .map_err(|e| AQBotError::Gateway(format!("Failed to extract db: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("Failed to extract db: {}", e)))?;
             std::io::copy(&mut entry, &mut outfile)
-                .map_err(|e| AQBotError::Gateway(format!("Failed to extract db: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("Failed to extract db: {}", e)))?;
             db_path = Some(path);
         } else if name == "metadata.json" {
             let mut contents = String::new();
             entry
                 .read_to_string(&mut contents)
-                .map_err(|e| AQBotError::Gateway(format!("Failed to read metadata: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("Failed to read metadata: {}", e)))?;
             metadata = Some(
                 serde_json::from_str::<serde_json::Value>(&contents)
-                    .map_err(|e| AQBotError::Gateway(format!("Invalid metadata JSON: {}", e)))?,
+                    .map_err(|e| RustudioError::Gateway(format!("Invalid metadata JSON: {}", e)))?,
             );
         } else if name == "master.key" {
             let path = dest_dir.join("master.key");
             let mut outfile = std::fs::File::create(&path)
-                .map_err(|e| AQBotError::Gateway(format!("Failed to extract master.key: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("Failed to extract master.key: {}", e)))?;
             std::io::copy(&mut entry, &mut outfile)
-                .map_err(|e| AQBotError::Gateway(format!("Failed to extract master.key: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("Failed to extract master.key: {}", e)))?;
             master_key_path = Some(path);
         } else if name.starts_with("documents/") && !entry.is_dir() {
             has_documents = true;
             let path = dest_dir.join(&enclosed);
             if let Some(parent) = path.parent() {
                 std::fs::create_dir_all(parent).map_err(|e| {
-                    AQBotError::Gateway(format!("Failed to create extraction directory: {e}"))
+                    RustudioError::Gateway(format!("Failed to create extraction directory: {e}"))
                 })?;
             }
             let mut outfile = std::fs::File::create(&path)
-                .map_err(|e| AQBotError::Gateway(format!("Failed to extract file: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("Failed to extract file: {}", e)))?;
             std::io::copy(&mut entry, &mut outfile)
-                .map_err(|e| AQBotError::Gateway(format!("Failed to extract file: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("Failed to extract file: {}", e)))?;
         } else if name.starts_with("workspace/") && !entry.is_dir() {
             has_workspace = true;
             let path = dest_dir.join(&enclosed);
             if let Some(parent) = path.parent() {
                 std::fs::create_dir_all(parent).map_err(|e| {
-                    AQBotError::Gateway(format!("Failed to create extraction directory: {e}"))
+                    RustudioError::Gateway(format!("Failed to create extraction directory: {e}"))
                 })?;
             }
             let mut outfile = std::fs::File::create(&path)
-                .map_err(|e| AQBotError::Gateway(format!("Failed to extract file: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("Failed to extract file: {}", e)))?;
             std::io::copy(&mut entry, &mut outfile)
-                .map_err(|e| AQBotError::Gateway(format!("Failed to extract file: {}", e)))?;
+                .map_err(|e| RustudioError::Gateway(format!("Failed to extract file: {}", e)))?;
         }
     }
 
     Ok(BackupZipContents {
-        db_path: db_path.ok_or_else(|| AQBotError::Gateway("No aqbot.db in backup ZIP".into()))?,
+        db_path: db_path.ok_or_else(|| RustudioError::Gateway("No rustudio.db in backup ZIP".into()))?,
         metadata: metadata
-            .ok_or_else(|| AQBotError::Gateway("No metadata.json in backup ZIP".into()))?,
+            .ok_or_else(|| RustudioError::Gateway("No metadata.json in backup ZIP".into()))?,
         has_documents,
         has_workspace,
         master_key_path,
@@ -525,27 +525,27 @@ fn collect_required_media(
         .into_iter()
         .map(|requirement| {
             if !seen_paths.insert(requirement.storage_path.clone()) {
-                return Err(AQBotError::Validation(format!(
+                return Err(RustudioError::Validation(format!(
                     "Stored-file metadata disagrees for backup path: {}",
                     requirement.storage_path
                 )));
             }
             let absolute_path = file_store.validated_path(&requirement.storage_path)?;
             if !absolute_path.is_file() {
-                return Err(AQBotError::NotFound(format!(
+                return Err(RustudioError::NotFound(format!(
                     "Required backup media is missing: {}",
                     requirement.storage_path
                 )));
             }
             let data = std::fs::read(&absolute_path).map_err(|error| {
-                AQBotError::Gateway(format!(
+                RustudioError::Gateway(format!(
                     "Failed to read required backup media {}: {error}",
                     requirement.storage_path
                 ))
             })?;
             let actual_hash = format!("{:x}", Sha256::digest(&data));
             if data.len() as u64 != requirement.size || actual_hash != requirement.sha256 {
-                return Err(AQBotError::Validation(format!(
+                return Err(RustudioError::Validation(format!(
                     "Required backup media does not match stored-file metadata: {}",
                     requirement.storage_path
                 )));
@@ -563,7 +563,7 @@ fn collect_required_media(
 /// Verify the checksum of an extracted database against metadata.
 pub fn verify_db_checksum(db_path: &Path, expected_checksum: &str) -> Result<bool> {
     let data = std::fs::read(db_path)
-        .map_err(|e| AQBotError::Gateway(format!("Failed to read db for checksum: {}", e)))?;
+        .map_err(|e| RustudioError::Gateway(format!("Failed to read db for checksum: {}", e)))?;
     let actual = format!("{:x}", Sha256::digest(&data));
     Ok(actual == expected_checksum)
 }
@@ -582,7 +582,7 @@ pub fn verify_backup_media_manifest(
         .unwrap_or(1);
     let Some(manifest) = contents.metadata.get("media_files") else {
         if version >= 2 {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Backup media manifest is missing".to_string(),
             ));
         }
@@ -590,33 +590,33 @@ pub fn verify_backup_media_manifest(
     };
     let entries: Vec<BackupMediaManifestEntry> =
         serde_json::from_value(manifest.clone()).map_err(|error| {
-            AQBotError::Validation(format!("Backup media manifest is invalid: {error}"))
+            RustudioError::Validation(format!("Backup media manifest is invalid: {error}"))
         })?;
     let documents_root = extraction_root.join("documents");
     let file_store = crate::file_store::FileStore::with_root(documents_root);
     let mut seen_paths = HashSet::new();
     for entry in entries {
         if !seen_paths.insert(entry.path.clone()) {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Backup media manifest contains duplicate path: {}",
                 entry.path
             )));
         }
         let path = file_store.validated_path(&entry.path)?;
         let metadata = std::fs::metadata(&path).map_err(|error| {
-            AQBotError::Validation(format!(
+            RustudioError::Validation(format!(
                 "Backup media is missing or unreadable ({}): {error}",
                 entry.path
             ))
         })?;
         if !metadata.is_file() || metadata.len() != entry.size {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Backup media size mismatch: {}",
                 entry.path
             )));
         }
         let mut file = std::fs::File::open(&path).map_err(|error| {
-            AQBotError::Gateway(format!(
+            RustudioError::Gateway(format!(
                 "Failed to read backup media {}: {error}",
                 entry.path
             ))
@@ -625,7 +625,7 @@ pub fn verify_backup_media_manifest(
         let mut buffer = [0_u8; 64 * 1024];
         loop {
             let read = file.read(&mut buffer).map_err(|error| {
-                AQBotError::Gateway(format!(
+                RustudioError::Gateway(format!(
                     "Failed to hash backup media {}: {error}",
                     entry.path
                 ))
@@ -636,7 +636,7 @@ pub fn verify_backup_media_manifest(
             hasher.update(&buffer[..read]);
         }
         if format!("{:x}", hasher.finalize()) != entry.sha256 {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Backup media checksum mismatch: {}",
                 entry.path
             )));
@@ -649,14 +649,14 @@ pub fn verify_backup_media_manifest(
 pub fn generate_backup_filename() -> String {
     let timestamp = chrono::Local::now().format("%Y%m%d_%H%M%S");
     let hostname = get_hostname();
-    format!("aqbot-backup-{}.{}.zip", timestamp, hostname)
+    format!("rustudio-backup-{}.{}.zip", timestamp, hostname)
 }
 
 /// Parse hostname from a backup filename.
 pub fn parse_hostname_from_filename(filename: &str) -> String {
-    // Format: aqbot-backup-YYYYMMDD_HHMMSS.hostname.zip
+    // Format: rustudio-backup-YYYYMMDD_HHMMSS.hostname.zip
     let name = filename.trim_end_matches(".zip");
-    if let Some(rest) = name.strip_prefix("aqbot-backup-") {
+    if let Some(rest) = name.strip_prefix("rustudio-backup-") {
         // rest = "YYYYMMDD_HHMMSS.hostname"
         if let Some(dot_pos) = rest.find('.') {
             return rest[dot_pos + 1..].to_string();
@@ -721,15 +721,15 @@ fn add_directory_to_zip<W: Write + std::io::Seek>(
     for file_path in files {
         let rel = file_path
             .strip_prefix(dir)
-            .map_err(|e| AQBotError::Gateway(format!("Path error: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("Path error: {}", e)))?;
         let zip_path = format!("{}/{}", prefix, rel.to_string_lossy());
 
         zip.start_file(&zip_path, options)
-            .map_err(|e| AQBotError::Gateway(format!("ZIP error: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("ZIP error: {}", e)))?;
         let data = std::fs::read(&file_path)
-            .map_err(|e| AQBotError::Gateway(format!("Read error: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("Read error: {}", e)))?;
         zip.write_all(&data)
-            .map_err(|e| AQBotError::Gateway(format!("ZIP write error: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("ZIP write error: {}", e)))?;
     }
     Ok(())
 }
@@ -738,17 +738,17 @@ fn collect_files(dir: &Path, files: &mut Vec<std::path::PathBuf>) -> Result<()> 
     if !dir.is_dir() {
         return Ok(());
     }
-    if dir.file_name().and_then(|name| name.to_str()) == Some(".aqbot-skills-runtime") {
+    if dir.file_name().and_then(|name| name.to_str()) == Some(".rustudio-skills-runtime") {
         return Ok(());
     }
     for entry in std::fs::read_dir(dir)
-        .map_err(|e| AQBotError::Gateway(format!("Failed to read directory: {}", e)))?
+        .map_err(|e| RustudioError::Gateway(format!("Failed to read directory: {}", e)))?
     {
-        let entry = entry.map_err(|e| AQBotError::Gateway(format!("Dir entry error: {}", e)))?;
+        let entry = entry.map_err(|e| RustudioError::Gateway(format!("Dir entry error: {}", e)))?;
         let path = entry.path();
         let file_type = entry
             .file_type()
-            .map_err(|e| AQBotError::Gateway(format!("Dir entry error: {}", e)))?;
+            .map_err(|e| RustudioError::Gateway(format!("Dir entry error: {}", e)))?;
         if file_type.is_symlink() {
             continue;
         }
@@ -782,7 +782,7 @@ fn parse_propfind_response(xml: &str) -> Result<Vec<WebDavFileInfo>> {
             continue;
         }
 
-        if !file_name.starts_with("aqbot-backup-") {
+        if !file_name.starts_with("rustudio-backup-") {
             continue;
         }
 
@@ -911,7 +911,7 @@ mod tests {
             },
             move || async move {
                 action_events.lock().unwrap().push("action");
-                Ok::<_, AQBotError>("done")
+                Ok::<_, RustudioError>("done")
             },
         )
         .await;
@@ -929,7 +929,7 @@ mod tests {
         let result: Result<&'static str> = run_after_directory_ready(
             move || async move {
                 check_events.lock().unwrap().push("check");
-                Err(AQBotError::Gateway("probe failed".into()))
+                Err(RustudioError::Gateway("probe failed".into()))
             },
             move || async move {
                 action_events.lock().unwrap().push("action");
@@ -966,7 +966,7 @@ mod tests {
         std::fs::create_dir_all(media_path.parent().unwrap()).unwrap();
         std::fs::write(&media_path, b"expected").unwrap();
         let contents = BackupZipContents {
-            db_path: temp.path().join("aqbot.db"),
+            db_path: temp.path().join("rustudio.db"),
             metadata: serde_json::json!({
                 "version": 2,
                 "media_files": [{
@@ -991,7 +991,7 @@ mod tests {
     fn version_two_backup_requires_a_media_manifest() {
         let temp = tempfile::tempdir().unwrap();
         let contents = BackupZipContents {
-            db_path: temp.path().join("aqbot.db"),
+            db_path: temp.path().join("rustudio.db"),
             metadata: serde_json::json!({ "version": 2 }),
             has_documents: false,
             has_workspace: false,
@@ -1026,14 +1026,14 @@ mod tests {
         let xml = r#"<?xml version="1.0"?>
 <d:multistatus xmlns:d="DAV:">
   <d:response>
-    <d:href>/dav/aqbot/</d:href>
+    <d:href>/dav/rustudio/</d:href>
     <d:propstat>
       <d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop>
       <d:status>HTTP/1.1 200 OK</d:status>
     </d:propstat>
   </d:response>
   <d:response>
-    <d:href>/dav/aqbot/aqbot-backup-20240805-host.zip</d:href>
+    <d:href>/dav/rustudio/rustudio-backup-20240805-host.zip</d:href>
     <d:propstat>
       <d:prop>
         <d:getcontentlength>12345</d:getcontentlength>
@@ -1047,7 +1047,7 @@ mod tests {
 
         let files = parse_propfind_response(xml).unwrap();
         assert_eq!(files.len(), 1);
-        assert_eq!(files[0].file_name, "aqbot-backup-20240805-host.zip");
+        assert_eq!(files[0].file_name, "rustudio-backup-20240805-host.zip");
         assert_eq!(files[0].size, 12345);
         assert!(files[0].last_modified.contains("2024"));
     }
@@ -1058,7 +1058,7 @@ mod tests {
         let xml = r#"<?xml version="1.0" encoding="utf-8"?>
 <D:multistatus xmlns:D="DAV:">
   <D:response xmlns:lp1="DAV:" xmlns:lp2="http://apache.org/dav/props/">
-    <D:href>/aqbot/aqbot-backup-20240805-win.zip</D:href>
+    <D:href>/rustudio/rustudio-backup-20240805-win.zip</D:href>
     <D:propstat>
       <D:prop>
         <lp1:resourcetype/>
@@ -1073,7 +1073,7 @@ mod tests {
         let files = parse_propfind_response(xml).unwrap();
         assert_eq!(files.len(), 1);
         assert_eq!(files[0].size, 987654);
-        assert_eq!(files[0].file_name, "aqbot-backup-20240805-win.zip");
+        assert_eq!(files[0].file_name, "rustudio-backup-20240805-win.zip");
     }
 
     #[test]
@@ -1081,7 +1081,7 @@ mod tests {
         let xml = r#"<?xml version="1.0"?>
 <D:multistatus xmlns:D="DAV:">
   <D:response>
-    <D:href>/aqbot/aqbot-backup-20240805-attr.zip</D:href>
+    <D:href>/rustudio/rustudio-backup-20240805-attr.zip</D:href>
     <D:propstat>
       <D:prop>
         <D:getcontentlength xmlns:D="DAV:">555</D:getcontentlength>
@@ -1103,7 +1103,7 @@ mod tests {
         let xml = r#"<?xml version="1.0"?>
 <a:multistatus xmlns:a="DAV:">
   <a:response>
-    <a:href>/aqbot/aqbot-backup-20240805-iis.zip</a:href>
+    <a:href>/rustudio/rustudio-backup-20240805-iis.zip</a:href>
     <a:propstat>
       <a:prop>
         <a:getcontentlength>4242</a:getcontentlength>
@@ -1118,7 +1118,7 @@ mod tests {
         let files = parse_propfind_response(xml).unwrap();
         assert_eq!(files.len(), 1);
         assert_eq!(files[0].size, 4242);
-        assert_eq!(files[0].file_name, "aqbot-backup-20240805-iis.zip");
+        assert_eq!(files[0].file_name, "rustudio-backup-20240805-iis.zip");
     }
 
     #[test]
@@ -1126,19 +1126,19 @@ mod tests {
         let xml = r#"<?xml version="1.0"?>
 <d:multistatus xmlns:d="DAV:">
   <d:response>
-    <d:href>/dav/aqbot/notes.txt</d:href>
+    <d:href>/dav/rustudio/notes.txt</d:href>
     <d:propstat>
       <d:prop><d:getcontentlength>10</d:getcontentlength></d:prop>
     </d:propstat>
   </d:response>
   <d:response>
-    <d:href>/dav/aqbot/other-backup.zip</d:href>
+    <d:href>/dav/rustudio/other-backup.zip</d:href>
     <d:propstat>
       <d:prop><d:getcontentlength>20</d:getcontentlength></d:prop>
     </d:propstat>
   </d:response>
   <d:response>
-    <d:href>/dav/aqbot/subdir/</d:href>
+    <d:href>/dav/rustudio/subdir/</d:href>
     <d:propstat>
       <d:prop>
         <d:resourcetype><d:collection/></d:resourcetype>
@@ -1147,7 +1147,7 @@ mod tests {
     </d:propstat>
   </d:response>
   <d:response>
-    <d:href>/dav/aqbot/aqbot-backup-20240805-keep.zip</d:href>
+    <d:href>/dav/rustudio/rustudio-backup-20240805-keep.zip</d:href>
     <d:propstat>
       <d:prop><d:getcontentlength>100</d:getcontentlength></d:prop>
     </d:propstat>
@@ -1156,7 +1156,7 @@ mod tests {
 
         let files = parse_propfind_response(xml).unwrap();
         assert_eq!(files.len(), 1);
-        assert_eq!(files[0].file_name, "aqbot-backup-20240805-keep.zip");
+        assert_eq!(files[0].file_name, "rustudio-backup-20240805-keep.zip");
         assert_eq!(files[0].size, 100);
     }
 
@@ -1165,7 +1165,7 @@ mod tests {
         let xml = r#"<?xml version="1.0"?>
 <d:multistatus xmlns:d="DAV:">
   <d:response>
-    <d:href>/dav/aqbot/aqbot-backup-20240805-emptyfirst.zip</d:href>
+    <d:href>/dav/rustudio/rustudio-backup-20240805-emptyfirst.zip</d:href>
     <d:propstat>
       <d:prop><d:getcontentlength></d:getcontentlength></d:prop>
       <d:status>HTTP/1.1 404 Not Found</d:status>
@@ -1186,7 +1186,7 @@ mod tests {
     fn collect_files_skips_skill_runtime_directory() {
         let root = tempfile::tempdir().unwrap();
         std::fs::write(root.path().join("keep.txt"), "ok").unwrap();
-        let runtime = root.path().join(".aqbot-skills-runtime/session");
+        let runtime = root.path().join(".rustudio-skills-runtime/session");
         std::fs::create_dir_all(&runtime).unwrap();
         std::fs::write(runtime.join("skill.md"), "secret").unwrap();
         let mut files = Vec::new();

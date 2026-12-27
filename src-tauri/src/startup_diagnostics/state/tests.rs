@@ -99,7 +99,7 @@ fn later_error_is_logged_without_reopening_startup_or_accepting_app_again() {
     let output = std::fs::read_to_string(log.path()).unwrap();
     let presentations: Vec<_> = output
         .lines()
-        .filter(|line| line.contains("AQBot startup surface presented"))
+        .filter(|line| line.contains("Rustudio startup surface presented"))
         .collect();
     assert_eq!(presentations.len(), 2, "{output}");
     assert!(presentations[0].contains("surface=\"app\""), "{output}");
@@ -131,7 +131,7 @@ fn cancelled_presentation_stops_monitoring_without_surface_or_native_failure() {
     let output = std::fs::read_to_string(log.path()).unwrap();
     assert_eq!(output.matches("user_hide_or_close").count(), 1, "{output}");
     assert!(
-        !output.contains("AQBot startup surface presented"),
+        !output.contains("Rustudio startup surface presented"),
         "{output}"
     );
     assert!(output.contains("during_startup=false"), "{output}");

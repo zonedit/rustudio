@@ -1,7 +1,7 @@
 import { invoke, isTauri } from '@/lib/invoke';
 
 const STORED_FILE_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
-const STORED_MEDIA_REFERENCE_PATTERN = /(?:aqbot-media:\/\/stored|https?:\/\/aqbot-media\.localhost\/stored)\/([A-Za-z0-9_-]{1,128})(?![A-Za-z0-9_-])/gi;
+const STORED_MEDIA_REFERENCE_PATTERN = /(?:rustudio-media:\/\/stored|https?:\/\/rustudio-media\.localhost\/stored)\/([A-Za-z0-9_-]{1,128})(?![A-Za-z0-9_-])/gi;
 const MAX_BROWSER_MEDIA_ENTRIES = 128;
 const MAX_BROWSER_MEDIA_BYTES = 32 * 1024 * 1024;
 const previewRequests = new Map<string, Promise<string>>();
@@ -21,8 +21,8 @@ export function buildStoredMediaUrl(storedFileId: string, windows = isWindowsWeb
   }
   const encodedId = encodeURIComponent(storedFileId);
   return windows
-    ? `http://aqbot-media.localhost/stored/${encodedId}`
-    : `aqbot-media://stored/${encodedId}`;
+    ? `http://rustudio-media.localhost/stored/${encodedId}`
+    : `rustudio-media://stored/${encodedId}`;
 }
 
 function collectFencedCodeRanges(content: string): ProtectedRange[] {
@@ -119,7 +119,7 @@ export function normalizeStoredMediaUrlsForPlatform(
   windows = isWindowsWebView(),
 ): string {
   const lowerContent = content.toLowerCase();
-  if (!lowerContent.includes('aqbot-media') || !lowerContent.includes('/stored/')) return content;
+  if (!lowerContent.includes('rustudio-media') || !lowerContent.includes('/stored/')) return content;
 
   const fencedRanges = collectFencedCodeRanges(content);
   const nonFencedRanges = invertProtectedRanges(content.length, fencedRanges);

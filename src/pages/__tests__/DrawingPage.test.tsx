@@ -1,3 +1,4 @@
+import { translateZhCN } from '@/test/i18nTestTranslator';
 import { act, createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ContentArea } from '@/components/layout/ContentArea';
@@ -14,13 +15,32 @@ vi.mock('@/pages/FilesPage', () => ({ FilesPage: () => <div>files</div> }));
 vi.mock('@/pages/SettingsPage', () => ({ SettingsPage: () => <div>settings</div> }));
 vi.mock('@/pages/SkillsPage', () => ({ SkillsPage: () => <div>skills</div> }));
 vi.mock('@/pages/RolesPage', () => ({ RolesPage: () => <div>roles</div> }));
+vi.mock('@/components/drawing/DrawingMaskEditor', () => ({
+  DrawingMaskEditor: ({
+    open, image, onApply, onClose,
+  }: {
+    open: boolean;
+    image: DrawingImage | null;
+    onApply: (image: DrawingImage, mask: { id: string }, preview: string) => void;
+    onClose: () => void;
+  }) => open && image ? (
+    <div role="dialog">
+      <span>{translateZhCN('drawing.maskEdit')}</span>
+      <button onClick={() => {
+        onApply(image, { id: 'mask-file' }, 'data:image/png;base64,mask');
+        onClose();
+      }}>{translateZhCN('drawing.submitMaskEdit')}</button>
+    </div>
+  ) : null,
+}));
 vi.mock('@/lib/providerIcons', () => ({
   SmartProviderIcon: () => <span>provider-icon</span>,
 }));
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({
-    t: (key: string, fallback?: string) => fallback ?? key,
+    t: translateZhCN,
   }),
 }));
 
@@ -160,7 +180,7 @@ describe('DrawingPage routing', () => {
     expect(screen.queryByText('绘画设置')).toBeNull();
     expect(screen.getByTestId('drawing-generation-list')).toBeDefined();
     expect(screen.getByTestId('drawing-composer')).toBeDefined();
-    expect(screen.getAllByText('Auto').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('自动').length).toBeGreaterThanOrEqual(1);
     const drawingPageRoot = screen.getByTestId('drawing-history-frame').closest('main')?.parentElement;
     expect(drawingPageRoot).toHaveStyle({ background: '#0f172a' });
     expect(screen.queryByRole('button', { name: '参考图' })).toBeNull();
@@ -169,7 +189,7 @@ describe('DrawingPage routing', () => {
     expect(composer.style.backgroundColor).toBe('rgb(255, 255, 255)');
     expect(composer.style.border).toBe('1px solid var(--border-color)');
     expect(composer.style.borderRadius).toBe('16px');
-    expect(composer.querySelector('textarea')).toHaveClass('aqbot-input-textarea');
+    expect(composer.querySelector('textarea')).toHaveClass('rustudio-input-textarea');
     const historyFrame = screen.getByTestId('drawing-history-frame');
     const historyScroller = screen.getByTestId('drawing-history-scroll');
     expect(historyFrame).toHaveClass('absolute');
@@ -660,7 +680,7 @@ describe('DrawingPage routing', () => {
     rerender(<ContentArea activePage="drawing" />);
 
     expect(screen.getByText('2048x2048')).toBeDefined();
-    expect(screen.getByText('High')).toBeDefined();
+    expect(screen.getByText('高')).toBeDefined();
     expect(screen.getByRole('spinbutton')).toHaveValue('4');
   });
 
@@ -714,26 +734,6 @@ describe('DrawingPage routing', () => {
   });
 
   it('opens mask editor without entering composer edit mode until the mask is submitted', async () => {
-    const getContextSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ({
-      clearRect: vi.fn(),
-      fillRect: vi.fn(),
-      beginPath: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      drawImage: vi.fn(),
-      save: vi.fn(),
-      restore: vi.fn(),
-      getImageData: vi.fn(() => ({ data: new Uint8ClampedArray([0, 0, 0, 107]) })),
-      createImageData: vi.fn(() => ({ data: new Uint8ClampedArray(4) })),
-      putImageData: vi.fn(),
-      set fillStyle(_value: string) {},
-      set globalCompositeOperation(_value: string) {},
-      set globalAlpha(_value: number) {},
-    } as unknown as CanvasRenderingContext2D));
-    const toDataUrlSpy = vi
-      .spyOn(HTMLCanvasElement.prototype, 'toDataURL')
-      .mockReturnValue('data:image/png;base64,mask-data');
-
     render(<ContentArea activePage="drawing" />);
 
     act(() => {
@@ -765,7 +765,5 @@ describe('DrawingPage routing', () => {
         || useDrawingStore.getState().editPreviewUrl?.startsWith('data:'),
     ).toBe(true);
 
-    getContextSpy.mockRestore();
-    toDataUrlSpy.mockRestore();
   });
 });

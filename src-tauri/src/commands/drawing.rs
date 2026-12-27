@@ -1,14 +1,14 @@
 use crate::AppState;
-use aqbot_core::file_store::FileStore;
-use aqbot_core::repo::drawing::{DrawingGeneration, DrawingImage, NewDrawingGeneration};
-use aqbot_core::repo::stored_file::StoredFile;
-use aqbot_core::types::{Model, ModelType, ProviderConfig, ProviderProxyConfig, ProviderType};
-use aqbot_providers::image_adapters::{
+use rustudio_core::file_store::FileStore;
+use rustudio_core::repo::drawing::{DrawingGeneration, DrawingImage, NewDrawingGeneration};
+use rustudio_core::repo::stored_file::StoredFile;
+use rustudio_core::types::{Model, ModelType, ProviderConfig, ProviderProxyConfig, ProviderType};
+use rustudio_providers::image_adapters::{
     ImageAdapter, ImageAdapterConfig, ImageAdapterRegistry, ImageAdapterRequest, ImageApiMode,
     ImageModelDescriptor, ImageOperation, ImagePollResult, ImageSubmission, PendingImageSubmission,
 };
-use aqbot_providers::openai_images::ImageUpload;
-use aqbot_providers::{resolve_base_url_for_type, ProviderRequestContext};
+use rustudio_providers::openai_images::ImageUpload;
+use rustudio_providers::{resolve_base_url_for_type, ProviderRequestContext};
 use base64::Engine;
 use image::GenericImageView;
 use sea_orm::prelude::Expr;
@@ -181,7 +181,7 @@ pub async fn list_drawing_generations(
     cursor: Option<String>,
 ) -> Result<Vec<DrawingGeneration>, String> {
     let parsed_cursor = cursor.and_then(|value| value.parse::<i64>().ok());
-    aqbot_core::repo::drawing::list_generations(&state.sea_db, limit.unwrap_or(30), parsed_cursor)
+    rustudio_core::repo::drawing::list_generations(&state.sea_db, limit.unwrap_or(30), parsed_cursor)
         .await
         .map_err(|e| e.to_string())
 }
@@ -192,16 +192,16 @@ pub async fn cancel_drawing_generation(
     state: State<'_, AppState>,
     id: String,
 ) -> Result<DrawingGeneration, String> {
-    let generation = aqbot_core::repo::drawing::get_generation(&state.sea_db, &id)
+    let generation = rustudio_core::repo::drawing::get_generation(&state.sea_db, &id)
         .await
         .map_err(|error| error.to_string())?;
     if generation.status != "running" {
         return Ok(generation);
     }
-    aqbot_core::repo::drawing::mark_generation_cancelled(&state.sea_db, &id)
+    rustudio_core::repo::drawing::mark_generation_cancelled(&state.sea_db, &id)
         .await
         .map_err(|error| error.to_string())?;
-    let cancelled = aqbot_core::repo::drawing::get_generation(&state.sea_db, &id)
+    let cancelled = rustudio_core::repo::drawing::get_generation(&state.sea_db, &id)
         .await
         .map_err(|error| error.to_string())?;
     let _ = app.emit("drawing-generation-updated", cancelled.clone());
@@ -270,7 +270,7 @@ fn operation_from_action(action: &str) -> ImageOperation {
 }
 
 pub async fn recover_drawing_generations(app: tauri::AppHandle, state: AppState) {
-    let generations = match aqbot_core::repo::drawing::list_running_generations(&state.sea_db).await
+    let generations = match rustudio_core::repo::drawing::list_running_generations(&state.sea_db).await
     {
         Ok(generations) => generations,
         Err(error) => {
@@ -384,14 +384,14 @@ async fn fail_unrecoverable_generation(
     generation_id: &str,
     message: &str,
 ) {
-    let _ = aqbot_core::repo::drawing::mark_generation_failed(
+    let _ = rustudio_core::repo::drawing::mark_generation_failed(
         &state.sea_db,
         generation_id,
         message.to_string(),
     )
     .await;
     if let Ok(generation) =
-        aqbot_core::repo::drawing::get_generation(&state.sea_db, generation_id).await
+        rustudio_core::repo::drawing::get_generation(&state.sea_db, generation_id).await
     {
         let _ = app.emit("drawing-generation-updated", generation);
     }
@@ -401,7 +401,7 @@ async fn fail_unrecoverable_generation(
 pub async fn list_drawing_targets(
     state: State<'_, AppState>,
 ) -> Result<DrawingTargetCatalog, String> {
-    let providers = aqbot_core::repo::provider::list_providers_merged(&state.sea_db)
+    let providers = rustudio_core::repo::provider::list_providers_merged(&state.sea_db)
         .await
         .map_err(|error| error.to_string())?;
     let mut targets = Vec::new();
@@ -472,8 +472,8 @@ pub async fn upload_drawing_reference(
     state: State<'_, AppState>,
     input: DrawingUploadInput,
 ) -> Result<DrawingStoredFile, String> {
-    if aqbot_core::inline_media::contains_inline_image_data(&input.file_name)
-        || aqbot_core::inline_media::contains_inline_image_data(&input.mime_type)
+    if rustudio_core::inline_media::contains_inline_image_data(&input.file_name)
+        || rustudio_core::inline_media::contains_inline_image_data(&input.mime_type)
     {
         return Err("Drawing file metadata contains inline image data".to_string());
     }
@@ -482,7 +482,7 @@ pub async fn upload_drawing_reference(
         .map_err(|e| format!("Invalid base64: {}", e))?;
     validate_upload_image(&bytes, &input.mime_type)?;
 
-    aqbot_core::storage_paths::ensure_documents_dirs()
+    rustudio_core::storage_paths::ensure_documents_dirs()
         .map_err(|e| format!("Failed to ensure documents dirs: {}", e))?;
     save_drawing_reference_file(&state, &bytes, &input.file_name, &input.mime_type).await
 }
@@ -625,7 +625,7 @@ pub async fn edit_drawing_image(
         &validation_request,
         input.reference_file_ids.len() + 1,
     )?;
-    let source = aqbot_core::repo::drawing::get_image(&state.sea_db, &input.source_image_id)
+    let source = rustudio_core::repo::drawing::get_image(&state.sea_db, &input.source_image_id)
         .await
         .map_err(|e| e.to_string())?;
     let generation = create_running_generation(
@@ -703,15 +703,15 @@ pub async fn edit_drawing_image_with_mask(
         &validation_request,
         input.reference_file_ids.len() + 1,
     )?;
-    let source = aqbot_core::repo::drawing::get_image(&state.sea_db, &input.source_image_id)
+    let source = rustudio_core::repo::drawing::get_image(&state.sea_db, &input.source_image_id)
         .await
         .map_err(|e| e.to_string())?;
     let source_file =
-        aqbot_core::repo::stored_file::get_stored_file(&state.sea_db, &source.stored_file_id)
+        rustudio_core::repo::stored_file::get_stored_file(&state.sea_db, &source.stored_file_id)
             .await
             .map_err(|e| e.to_string())?;
     let mask_file =
-        aqbot_core::repo::stored_file::get_stored_file(&state.sea_db, &input.mask_file_id)
+        rustudio_core::repo::stored_file::get_stored_file(&state.sea_db, &input.mask_file_id)
             .await
             .map_err(|e| e.to_string())?;
     validate_mask_file(&source_file, &mask_file)?;
@@ -780,24 +780,24 @@ async fn delete_drawing_generation_using(
     id: &str,
     delete_resources: bool,
 ) -> Result<(), String> {
-    let _file_reference_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let _file_reference_guard = rustudio_core::repo::stored_file::lock_file_references().await;
     let txn = db.begin().await.map_err(|e| e.to_string())?;
     let operation = async {
-        aqbot_core::entity::drawing_generations::Entity::find_by_id(id)
+        rustudio_core::entity::drawing_generations::Entity::find_by_id(id)
             .one(&txn)
             .await?
             .ok_or_else(|| {
-                aqbot_core::error::AQBotError::NotFound(format!(
+                rustudio_core::error::RustudioError::NotFound(format!(
                     "DrawingGeneration {id}"
                 ))
             })?;
-        let images = aqbot_core::entity::drawing_images::Entity::find()
-            .filter(aqbot_core::entity::drawing_images::Column::GenerationId.eq(id))
+        let images = rustudio_core::entity::drawing_images::Entity::find()
+            .filter(rustudio_core::entity::drawing_images::Column::GenerationId.eq(id))
             .all(&txn)
             .await?;
         let dependencies = drawing_generation_dependencies(&txn, id, &images).await?;
         if !dependencies.is_empty() {
-            return Err(aqbot_core::error::AQBotError::Validation(format!(
+            return Err(rustudio_core::error::RustudioError::Validation(format!(
                 "Drawing generation {id} is still referenced by {}; delete dependent generations first",
                 dependencies.join(", ")
             )));
@@ -809,26 +809,26 @@ async fn delete_drawing_generation_using(
             .collect::<Vec<_>>();
         stored_file_ids.sort();
         stored_file_ids.dedup();
-        aqbot_core::entity::drawing_images::Entity::delete_many()
-            .filter(aqbot_core::entity::drawing_images::Column::GenerationId.eq(id))
+        rustudio_core::entity::drawing_images::Entity::delete_many()
+            .filter(rustudio_core::entity::drawing_images::Column::GenerationId.eq(id))
             .exec(&txn)
             .await?;
-        let deleted = aqbot_core::entity::drawing_generations::Entity::delete_by_id(id)
+        let deleted = rustudio_core::entity::drawing_generations::Entity::delete_by_id(id)
             .exec(&txn)
             .await?;
         if deleted.rows_affected == 0 {
-            return Err(aqbot_core::error::AQBotError::NotFound(format!(
+            return Err(rustudio_core::error::RustudioError::NotFound(format!(
                 "DrawingGeneration {id}"
             )));
         }
         let resource_paths = if delete_resources {
             let candidates = stored_file_ids.into_iter().collect::<std::collections::HashSet<_>>();
-            aqbot_core::repo::stored_file::delete_unreferenced_candidates(&txn, &candidates)
+            rustudio_core::repo::stored_file::delete_unreferenced_candidates(&txn, &candidates)
                 .await?
         } else {
             Vec::new()
         };
-        Ok::<_, aqbot_core::error::AQBotError>(resource_paths)
+        Ok::<_, rustudio_core::error::RustudioError>(resource_paths)
     }
     .await;
     let resource_paths = match operation {
@@ -865,8 +865,8 @@ async fn delete_drawing_generation_using(
 async fn drawing_generation_dependencies(
     txn: &sea_orm::DatabaseTransaction,
     target_generation_id: &str,
-    target_images: &[aqbot_core::entity::drawing_images::Model],
-) -> aqbot_core::error::Result<Vec<String>> {
+    target_images: &[rustudio_core::entity::drawing_images::Model],
+) -> rustudio_core::error::Result<Vec<String>> {
     let target_image_ids = target_images
         .iter()
         .map(|image| image.id.as_str())
@@ -875,12 +875,12 @@ async fn drawing_generation_dependencies(
         .iter()
         .map(|image| image.stored_file_id.as_str())
         .collect::<std::collections::HashSet<_>>();
-    let generations = aqbot_core::entity::drawing_generations::Entity::find()
-        .filter(aqbot_core::entity::drawing_generations::Column::Id.ne(target_generation_id))
+    let generations = rustudio_core::entity::drawing_generations::Entity::find()
+        .filter(rustudio_core::entity::drawing_generations::Column::Id.ne(target_generation_id))
         .all(txn)
         .await?;
-    let other_images = aqbot_core::entity::drawing_images::Entity::find()
-        .filter(aqbot_core::entity::drawing_images::Column::GenerationId.ne(target_generation_id))
+    let other_images = rustudio_core::entity::drawing_images::Entity::find()
+        .filter(rustudio_core::entity::drawing_images::Column::GenerationId.ne(target_generation_id))
         .all(txn)
         .await?;
     let mut dependencies = std::collections::BTreeSet::new();
@@ -932,9 +932,9 @@ fn parse_drawing_dependency_ids(
     raw: &str,
     generation_id: &str,
     field: &str,
-) -> aqbot_core::error::Result<Vec<String>> {
+) -> rustudio_core::error::Result<Vec<String>> {
     serde_json::from_str(raw).map_err(|error| {
-        aqbot_core::error::AQBotError::Validation(format!(
+        rustudio_core::error::RustudioError::Validation(format!(
             "Drawing generation {generation_id} has invalid {field}: {error}"
         ))
     })
@@ -1038,10 +1038,10 @@ async fn load_image_target_base(
     model_id: &str,
 ) -> Result<(ProviderConfig, Model, ProviderRequestContext, String), String> {
     let real_provider_id =
-        aqbot_core::repo::provider::resolve_provider_id(&state.sea_db, provider_id)
+        rustudio_core::repo::provider::resolve_provider_id(&state.sea_db, provider_id)
             .await
             .map_err(|e| e.to_string())?;
-    let provider = aqbot_core::repo::provider::get_provider(&state.sea_db, &real_provider_id)
+    let provider = rustudio_core::repo::provider::get_provider(&state.sea_db, &real_provider_id)
         .await
         .map_err(|e| e.to_string())?;
     if !provider.enabled {
@@ -1050,18 +1050,18 @@ async fn load_image_target_base(
     if provider.provider_type == ProviderType::Bedrock {
         return Err("AWS Bedrock image generation is not supported".to_string());
     }
-    let model = aqbot_core::repo::provider::get_model(&state.sea_db, &real_provider_id, model_id)
+    let model = rustudio_core::repo::provider::get_model(&state.sea_db, &real_provider_id, model_id)
         .await
         .map_err(|_| "The selected image model does not belong to this provider".to_string())?;
     if !model.enabled || model.model_type != ModelType::Image || model.provider_id != provider.id {
         return Err("The selected model is disabled or is not an Image model".to_string());
     }
-    let key = aqbot_core::repo::provider::get_active_key(&state.sea_db, &real_provider_id)
+    let key = rustudio_core::repo::provider::get_active_key(&state.sea_db, &real_provider_id)
         .await
         .map_err(|_| "Please configure an active API key first".to_string())?;
-    let decrypted = aqbot_core::crypto::decrypt_key(&key.key_encrypted, &state.master_key)
+    let decrypted = rustudio_core::crypto::decrypt_key(&key.key_encrypted, &state.master_key)
         .map_err(|e| e.to_string())?;
-    let settings = aqbot_core::repo::settings::get_settings(&state.sea_db)
+    let settings = rustudio_core::repo::settings::get_settings(&state.sea_db)
         .await
         .unwrap_or_default();
     let proxy = ProviderProxyConfig::resolve(&provider.proxy_config, &settings);
@@ -1220,15 +1220,15 @@ fn adapter_request_from_generate(
 ) -> ImageAdapterRequest {
     let mut parameters = input.parameters.clone();
     parameters.insert(
-        "_aqbot_reference_mode".into(),
+        "_rustudio_reference_mode".into(),
         serde_json::json!(input.reference_image_mode),
     );
     parameters.insert(
-        "_aqbot_reference_format".into(),
+        "_rustudio_reference_format".into(),
         serde_json::json!(input.reference_image_format),
     );
     parameters.insert(
-        "_aqbot_reference_param".into(),
+        "_rustudio_reference_param".into(),
         input.reference_image_param_name.clone().into(),
     );
     ImageAdapterRequest {
@@ -1255,15 +1255,15 @@ fn adapter_request_from_edit(
 ) -> ImageAdapterRequest {
     let mut parameters = input.parameters.clone();
     parameters.insert(
-        "_aqbot_reference_mode".into(),
+        "_rustudio_reference_mode".into(),
         serde_json::json!(input.reference_image_mode),
     );
     parameters.insert(
-        "_aqbot_reference_format".into(),
+        "_rustudio_reference_format".into(),
         serde_json::json!(input.reference_image_format),
     );
     parameters.insert(
-        "_aqbot_reference_param".into(),
+        "_rustudio_reference_param".into(),
         input.reference_image_param_name.clone().into(),
     );
     ImageAdapterRequest {
@@ -1289,15 +1289,15 @@ fn adapter_request_from_mask_edit(
 ) -> ImageAdapterRequest {
     let mut parameters = input.parameters.clone();
     parameters.insert(
-        "_aqbot_reference_mode".into(),
+        "_rustudio_reference_mode".into(),
         serde_json::json!(input.reference_image_mode),
     );
     parameters.insert(
-        "_aqbot_reference_format".into(),
+        "_rustudio_reference_format".into(),
         serde_json::json!(input.reference_image_format),
     );
     parameters.insert(
-        "_aqbot_reference_param".into(),
+        "_rustudio_reference_param".into(),
         input.reference_image_param_name.clone().into(),
     );
     ImageAdapterRequest {
@@ -1336,7 +1336,7 @@ async fn create_running_generation<T: Serialize>(
         serde_json::to_string(reference_file_ids).map_err(|e| e.to_string())?;
     let source_image_ids_json =
         serde_json::to_string(source_image_ids).map_err(|e| e.to_string())?;
-    let _file_reference_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let _file_reference_guard = rustudio_core::repo::stored_file::lock_file_references().await;
     validate_drawing_generation_references(
         &state.sea_db,
         reference_file_ids,
@@ -1345,7 +1345,7 @@ async fn create_running_generation<T: Serialize>(
         mask_file_id.as_deref(),
     )
     .await?;
-    let generation = aqbot_core::repo::drawing::create_generation(
+    let generation = rustudio_core::repo::drawing::create_generation(
         &state.sea_db,
         NewDrawingGeneration {
             parent_generation_id,
@@ -1363,7 +1363,7 @@ async fn create_running_generation<T: Serialize>(
                 serde_json::to_string(adapter_config).map_err(|error| error.to_string())?,
             ),
             deadline_at: Some(
-                aqbot_core::utils::now_ts() + adapter_config.normalized_timeout() as i64,
+                rustudio_core::utils::now_ts() + adapter_config.normalized_timeout() as i64,
             ),
         },
     )
@@ -1392,19 +1392,19 @@ async fn validate_drawing_generation_references(
         .map(String::as_str)
         .chain(mask_file_id)
     {
-        aqbot_core::entity::stored_files::Entity::find_by_id(file_id)
+        rustudio_core::entity::stored_files::Entity::find_by_id(file_id)
             .one(db)
             .await
             .map_err(|error| error.to_string())?
             .ok_or_else(|| format!("StoredFile {file_id} not found"))?;
     }
     for image_id in source_image_ids {
-        let image = aqbot_core::entity::drawing_images::Entity::find_by_id(image_id)
+        let image = rustudio_core::entity::drawing_images::Entity::find_by_id(image_id)
             .one(db)
             .await
             .map_err(|error| error.to_string())?
             .ok_or_else(|| format!("DrawingImage {image_id} not found"))?;
-        aqbot_core::entity::stored_files::Entity::find_by_id(&image.stored_file_id)
+        rustudio_core::entity::stored_files::Entity::find_by_id(&image.stored_file_id)
             .one(db)
             .await
             .map_err(|error| error.to_string())?
@@ -1416,7 +1416,7 @@ async fn validate_drawing_generation_references(
             })?;
     }
     if let Some(parent_generation_id) = parent_generation_id {
-        aqbot_core::entity::drawing_generations::Entity::find_by_id(parent_generation_id)
+        rustudio_core::entity::drawing_generations::Entity::find_by_id(parent_generation_id)
             .one(db)
             .await
             .map_err(|error| error.to_string())?
@@ -1428,7 +1428,7 @@ async fn validate_drawing_generation_references(
 async fn persist_api_result(
     state: &AppState,
     generation: DrawingGeneration,
-    result: aqbot_core::error::Result<aqbot_providers::openai_images::ImageApiOutput>,
+    result: rustudio_core::error::Result<rustudio_providers::openai_images::ImageApiOutput>,
     output_format: &str,
     provider: &ProviderConfig,
 ) -> Result<DrawingGeneration, String> {
@@ -1448,13 +1448,13 @@ async fn persist_api_result_using(
     db: &sea_orm::DatabaseConnection,
     file_store: &FileStore,
     generation: DrawingGeneration,
-    result: aqbot_core::error::Result<aqbot_providers::openai_images::ImageApiOutput>,
+    result: rustudio_core::error::Result<rustudio_providers::openai_images::ImageApiOutput>,
     output_format: &str,
     provider: &ProviderConfig,
 ) -> Result<DrawingGeneration, String> {
     match result {
         Ok(output) => {
-            let _file_reference_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+            let _file_reference_guard = rustudio_core::repo::stored_file::lock_file_references().await;
             let requested_mime_type = output_format_to_mime(output_format);
             let txn = db.begin().await.map_err(|e| e.to_string())?;
             let mut created_paths = Vec::new();
@@ -1462,22 +1462,22 @@ async fn persist_api_result_using(
             let usage_json = output.usage_json;
             let operation = async {
                 if output.images.is_empty() {
-                    return Err(aqbot_core::error::AQBotError::Validation(
+                    return Err(rustudio_core::error::RustudioError::Validation(
                         "Image API response contained no images".into(),
                     ));
                 }
                 let generation_row =
-                    aqbot_core::entity::drawing_generations::Entity::find_by_id(&generation.id)
+                    rustudio_core::entity::drawing_generations::Entity::find_by_id(&generation.id)
                         .one(&txn)
                         .await?
                         .ok_or_else(|| {
-                            aqbot_core::error::AQBotError::NotFound(format!(
+                            rustudio_core::error::RustudioError::NotFound(format!(
                                 "DrawingGeneration {}",
                                 generation.id
                             ))
                         })?;
                 if generation_row.status != "running" {
-                    return Err(aqbot_core::error::AQBotError::Validation(
+                    return Err(rustudio_core::error::RustudioError::Validation(
                         "Drawing generation is no longer running".into(),
                     ));
                 }
@@ -1485,7 +1485,7 @@ async fn persist_api_result_using(
                 for (index, image) in output.images.into_iter().enumerate() {
                     let metadata =
                         inspect_generated_image(&image.bytes, image.declared_mime_type.as_deref())
-                            .map_err(aqbot_core::error::AQBotError::Validation)?;
+                            .map_err(rustudio_core::error::RustudioError::Validation)?;
                     if requested_mime_type != metadata.mime_type {
                         tracing::warn!(
                             generation_id = %generation.id,
@@ -1507,8 +1507,8 @@ async fn persist_api_result_using(
                     if saved.created {
                         created_paths.push(saved.storage_path.clone());
                     }
-                    let stored_file_id = aqbot_core::utils::gen_id();
-                    aqbot_core::entity::stored_files::ActiveModel {
+                    let stored_file_id = rustudio_core::utils::gen_id();
+                    rustudio_core::entity::stored_files::ActiveModel {
                         id: Set(stored_file_id.clone()),
                         hash: Set(saved.hash),
                         original_name: Set(file_name.clone()),
@@ -1520,9 +1520,9 @@ async fn persist_api_result_using(
                     }
                     .insert(&txn)
                     .await?;
-                    let image_id = aqbot_core::utils::gen_id();
-                    let created_at = aqbot_core::utils::now_ts();
-                    aqbot_core::entity::drawing_images::ActiveModel {
+                    let image_id = rustudio_core::utils::gen_id();
+                    let created_at = rustudio_core::utils::now_ts();
+                    rustudio_core::entity::drawing_images::ActiveModel {
                         id: Set(image_id.clone()),
                         generation_id: Set(generation.id.clone()),
                         stored_file_id: Set(stored_file_id.clone()),
@@ -1548,34 +1548,34 @@ async fn persist_api_result_using(
                     });
                 }
 
-                let completed_at = aqbot_core::utils::now_ts();
-                let update = aqbot_core::entity::drawing_generations::Entity::update_many()
+                let completed_at = rustudio_core::utils::now_ts();
+                let update = rustudio_core::entity::drawing_generations::Entity::update_many()
                     .col_expr(
-                        aqbot_core::entity::drawing_generations::Column::Status,
+                        rustudio_core::entity::drawing_generations::Column::Status,
                         Expr::value("succeeded"),
                     )
                     .col_expr(
-                        aqbot_core::entity::drawing_generations::Column::ErrorMessage,
+                        rustudio_core::entity::drawing_generations::Column::ErrorMessage,
                         Expr::value(Option::<String>::None),
                     )
                     .col_expr(
-                        aqbot_core::entity::drawing_generations::Column::ResponseId,
+                        rustudio_core::entity::drawing_generations::Column::ResponseId,
                         Expr::value(response_id.clone()),
                     )
                     .col_expr(
-                        aqbot_core::entity::drawing_generations::Column::UsageJson,
+                        rustudio_core::entity::drawing_generations::Column::UsageJson,
                         Expr::value(usage_json.clone()),
                     )
                     .col_expr(
-                        aqbot_core::entity::drawing_generations::Column::CompletedAt,
+                        rustudio_core::entity::drawing_generations::Column::CompletedAt,
                         Expr::value(Some(completed_at)),
                     )
-                    .filter(aqbot_core::entity::drawing_generations::Column::Id.eq(&generation.id))
-                    .filter(aqbot_core::entity::drawing_generations::Column::Status.eq("running"))
+                    .filter(rustudio_core::entity::drawing_generations::Column::Id.eq(&generation.id))
+                    .filter(rustudio_core::entity::drawing_generations::Column::Status.eq("running"))
                     .exec(&txn)
                     .await?;
                 if update.rows_affected == 0 {
-                    return Err(aqbot_core::error::AQBotError::Validation(
+                    return Err(rustudio_core::error::RustudioError::Validation(
                         "Drawing generation is no longer running".into(),
                     ));
                 }
@@ -1587,7 +1587,7 @@ async fn persist_api_result_using(
                 persisted_generation.usage_json = usage_json;
                 persisted_generation.completed_at = Some(completed_at);
                 persisted_generation.images = persisted_images;
-                Ok::<DrawingGeneration, aqbot_core::error::AQBotError>(persisted_generation)
+                Ok::<DrawingGeneration, rustudio_core::error::RustudioError>(persisted_generation)
             }
             .await;
 
@@ -1609,7 +1609,7 @@ async fn persist_api_result_using(
                             cleanup_errors.join(", ")
                         }
                     );
-                    let _ = aqbot_core::repo::drawing::mark_generation_failed(
+                    let _ = rustudio_core::repo::drawing::mark_generation_failed(
                         db,
                         &generation.id,
                         failure.clone(),
@@ -1635,7 +1635,7 @@ async fn persist_api_result_using(
         }
         Err(err) => {
             let sanitized = sanitize_error(&err.to_string(), provider);
-            let _ = aqbot_core::repo::drawing::mark_generation_failed(
+            let _ = rustudio_core::repo::drawing::mark_generation_failed(
                 db,
                 &generation.id,
                 sanitized.clone(),
@@ -1653,11 +1653,11 @@ async fn emit_generation_outcome(
     outcome: Result<DrawingGeneration, String>,
 ) {
     if let Err(error) = outcome {
-        let cancelled = aqbot_core::repo::drawing::get_generation(&state.sea_db, generation_id)
+        let cancelled = rustudio_core::repo::drawing::get_generation(&state.sea_db, generation_id)
             .await
             .is_ok_and(|generation| matches!(generation.status.as_str(), "cancelled" | "stopped"));
         if !cancelled {
-            let _ = aqbot_core::repo::drawing::mark_generation_failed(
+            let _ = rustudio_core::repo::drawing::mark_generation_failed(
                 &state.sea_db,
                 generation_id,
                 error,
@@ -1665,7 +1665,7 @@ async fn emit_generation_outcome(
             .await;
         }
     }
-    match aqbot_core::repo::drawing::get_generation(&state.sea_db, generation_id).await {
+    match rustudio_core::repo::drawing::get_generation(&state.sea_db, generation_id).await {
         Ok(generation) => {
             let _ = app.emit("drawing-generation-updated", generation);
         }
@@ -1687,24 +1687,24 @@ async fn execute_adapter_request(
         mut request,
         output_format,
     } = execution;
-    if target.provider.provider_type == aqbot_core::types::ProviderType::OpenAI {
+    if target.provider.provider_type == rustudio_core::types::ProviderType::OpenAI {
         request
             .parameters
-            .insert("_aqbot_reference_mode".into(), serde_json::json!("base64"));
+            .insert("_rustudio_reference_mode".into(), serde_json::json!("base64"));
         request.parameters.insert(
-            "_aqbot_reference_format".into(),
+            "_rustudio_reference_format".into(),
             serde_json::json!("object"),
         );
         request
             .parameters
-            .insert("_aqbot_reference_param".into(), serde_json::json!("images"));
+            .insert("_rustudio_reference_param".into(), serde_json::json!("images"));
     }
     validate_target_request(&target, &request, request.images.len())?;
     let result = target
         .adapter
         .submit(&target.ctx, request, &target.config)
         .await;
-    let current = aqbot_core::repo::drawing::get_generation(&state.sea_db, &generation.id)
+    let current = rustudio_core::repo::drawing::get_generation(&state.sea_db, &generation.id)
         .await
         .map_err(|error| error.to_string())?;
     if matches!(current.status.as_str(), "cancelled" | "stopped") {
@@ -1748,7 +1748,7 @@ async fn persist_pending(
         remote_status = pending.remote_status.as_deref().unwrap_or("pending"),
         "Drawing generation is pending remotely"
     );
-    aqbot_core::repo::drawing::mark_generation_pending(
+    rustudio_core::repo::drawing::mark_generation_pending(
         &state.sea_db,
         generation_id,
         pending.remote_task_id.clone(),
@@ -1771,14 +1771,14 @@ async fn poll_adapter_request(
     let deadline = execution
         .generation
         .deadline_at
-        .unwrap_or_else(|| aqbot_core::utils::now_ts() + 60 * 60);
+        .unwrap_or_else(|| rustudio_core::utils::now_ts() + 60 * 60);
     let mut poll_count = execution.generation.poll_count;
     let mut consecutive_errors = execution.generation.consecutive_errors;
     loop {
-        if aqbot_core::utils::now_ts() >= deadline {
+        if rustudio_core::utils::now_ts() >= deadline {
             return Err("Image generation timed out".into());
         }
-        let current = aqbot_core::repo::drawing::get_generation(&state.sea_db, &generation_id)
+        let current = rustudio_core::repo::drawing::get_generation(&state.sea_db, &generation_id)
             .await
             .map_err(|error| error.to_string())?;
         if matches!(current.status.as_str(), "cancelled" | "stopped") {
@@ -1786,7 +1786,7 @@ async fn poll_adapter_request(
         }
         let delay = poll_delay(&execution.target.config, consecutive_errors);
         tokio::time::sleep(std::time::Duration::from_secs(delay)).await;
-        let current = aqbot_core::repo::drawing::get_generation(&state.sea_db, &generation_id)
+        let current = rustudio_core::repo::drawing::get_generation(&state.sea_db, &generation_id)
             .await
             .map_err(|error| error.to_string())?;
         if matches!(current.status.as_str(), "cancelled" | "stopped") {
@@ -1854,7 +1854,7 @@ async fn update_poll_state(
         consecutive_errors,
         "Updated drawing generation polling state"
     );
-    aqbot_core::repo::drawing::update_generation_poll(
+    rustudio_core::repo::drawing::update_generation_poll(
         &state.sea_db,
         generation_id,
         pending.remote_status.clone(),
@@ -1881,12 +1881,12 @@ fn poll_delay(config: &ImageAdapterConfig, consecutive_errors: i32) -> u64 {
 async fn cleanup_unregistered_drawing_file(
     db: &sea_orm::DatabaseConnection,
     file_store: &FileStore,
-    saved: &aqbot_core::file_store::SavedFile,
+    saved: &rustudio_core::file_store::SavedFile,
 ) -> String {
     if !saved.created {
         return "none".to_string();
     }
-    match aqbot_core::repo::stored_file::count_stored_files_with_storage_path(
+    match rustudio_core::repo::stored_file::count_stored_files_with_storage_path(
         db,
         &saved.storage_path,
     )
@@ -1912,7 +1912,7 @@ async fn cleanup_created_drawing_paths(
     unique_paths.dedup();
     let mut errors = Vec::new();
     for path in unique_paths {
-        match aqbot_core::repo::stored_file::count_stored_files_with_storage_path(db, &path).await {
+        match rustudio_core::repo::stored_file::count_stored_files_with_storage_path(db, &path).await {
             Ok(0) => {
                 if let Err(error) = file_store.delete_file(&path) {
                     errors.push(format!("failed to delete {path}: {error}"));
@@ -1931,14 +1931,14 @@ async fn save_drawing_reference_file(
     file_name: &str,
     mime_type: &str,
 ) -> Result<DrawingStoredFile, String> {
-    let _file_reference_guard = aqbot_core::repo::stored_file::lock_file_references().await;
+    let _file_reference_guard = rustudio_core::repo::stored_file::lock_file_references().await;
     let file_store = FileStore::new();
     let saved = file_store
         .save_file(bytes, file_name, mime_type)
         .map_err(|e| e.to_string())?;
 
     let existing =
-        match aqbot_core::repo::stored_file::find_by_hash(&state.sea_db, &saved.hash).await {
+        match rustudio_core::repo::stored_file::find_by_hash(&state.sea_db, &saved.hash).await {
             Ok(existing) => existing,
             Err(error) => {
                 let cleanup =
@@ -1951,7 +1951,7 @@ async fn save_drawing_reference_file(
     if let Some(existing) = existing {
         if existing.storage_path != saved.storage_path {
             let references =
-                match aqbot_core::repo::stored_file::count_stored_files_with_storage_path(
+                match rustudio_core::repo::stored_file::count_stored_files_with_storage_path(
                     &state.sea_db,
                     &saved.storage_path,
                 )
@@ -1979,8 +1979,8 @@ async fn save_drawing_reference_file(
             return Ok(drawing_stored_file_from_repo(existing));
         }
 
-        let id = aqbot_core::utils::gen_id();
-        let stored = aqbot_core::repo::stored_file::create_stored_file(
+        let id = rustudio_core::utils::gen_id();
+        let stored = rustudio_core::repo::stored_file::create_stored_file(
             &state.sea_db,
             &id,
             &saved.hash,
@@ -1995,8 +1995,8 @@ async fn save_drawing_reference_file(
         return Ok(drawing_stored_file_from_repo(stored));
     }
 
-    let id = aqbot_core::utils::gen_id();
-    let stored = aqbot_core::repo::stored_file::create_stored_file(
+    let id = rustudio_core::utils::gen_id();
+    let stored = rustudio_core::repo::stored_file::create_stored_file(
         &state.sea_db,
         &id,
         &saved.hash,
@@ -2027,7 +2027,7 @@ async fn load_reference_uploads(
 ) -> Result<Vec<ImageUpload>, String> {
     let mut uploads = Vec::with_capacity(file_ids.len());
     for file_id in file_ids {
-        let file = aqbot_core::repo::stored_file::get_stored_file(&state.sea_db, file_id)
+        let file = rustudio_core::repo::stored_file::get_stored_file(&state.sea_db, file_id)
             .await
             .map_err(|e| e.to_string())?;
         uploads.push(load_stored_file_upload(state, &file).await?);
@@ -2039,7 +2039,7 @@ async fn load_drawing_image_upload(
     state: &AppState,
     image: &DrawingImage,
 ) -> Result<ImageUpload, String> {
-    let file = aqbot_core::repo::stored_file::get_stored_file(&state.sea_db, &image.stored_file_id)
+    let file = rustudio_core::repo::stored_file::get_stored_file(&state.sea_db, &image.stored_file_id)
         .await
         .map_err(|e| e.to_string())?;
     load_stored_file_upload(state, &file).await
@@ -2047,7 +2047,7 @@ async fn load_drawing_image_upload(
 
 async fn load_stored_file_upload(
     _state: &AppState,
-    file: &aqbot_core::repo::stored_file::StoredFile,
+    file: &rustudio_core::repo::stored_file::StoredFile,
 ) -> Result<ImageUpload, String> {
     let bytes = FileStore::new()
         .read_file(&file.storage_path)
@@ -2109,8 +2109,8 @@ fn validate_upload_image(bytes: &[u8], mime_type: &str) -> Result<(), String> {
 }
 
 fn validate_mask_file(
-    source: &aqbot_core::repo::stored_file::StoredFile,
-    mask: &aqbot_core::repo::stored_file::StoredFile,
+    source: &rustudio_core::repo::stored_file::StoredFile,
+    mask: &rustudio_core::repo::stored_file::StoredFile,
 ) -> Result<(), String> {
     let store = FileStore::new();
     let source_bytes = store
@@ -2228,7 +2228,7 @@ fn sanitize_error(raw: &str, provider: &ProviderConfig) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aqbot_core::repo::drawing::{NewDrawingGeneration, NewDrawingImage};
+    use rustudio_core::repo::drawing::{NewDrawingGeneration, NewDrawingImage};
     use std::io::Cursor;
     use tempfile::tempdir;
 
@@ -2279,7 +2279,7 @@ mod tests {
 
     #[tokio::test]
     async fn persistence_uses_detected_png_for_jpeg_and_webp_requests() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap();
+        let db = rustudio_core::db::create_test_pool().await.unwrap();
         let dir = tempdir().unwrap();
         let file_store = FileStore::with_root(dir.path().join("documents"));
         let provider = ProviderConfig {
@@ -2303,7 +2303,7 @@ mod tests {
         };
 
         for requested_format in ["jpeg", "webp"] {
-            let generation = aqbot_core::repo::drawing::create_generation(
+            let generation = rustudio_core::repo::drawing::create_generation(
                 &db.conn,
                 NewDrawingGeneration {
                     parent_generation_id: None,
@@ -2331,10 +2331,10 @@ mod tests {
                 &db.conn,
                 &file_store,
                 generation,
-                Ok(aqbot_providers::openai_images::ImageApiOutput {
+                Ok(rustudio_providers::openai_images::ImageApiOutput {
                     response_id: None,
                     usage_json: None,
-                    images: vec![aqbot_providers::openai_images::ImageApiImage {
+                    images: vec![rustudio_providers::openai_images::ImageApiImage {
                         bytes: png_bytes.clone(),
                         declared_mime_type: Some("image/png".into()),
                         revised_prompt: None,
@@ -2350,7 +2350,7 @@ mod tests {
             assert_eq!(persisted.images[0].mime_type, "image/png");
             assert!(persisted.images[0].storage_path.ends_with(".png"));
 
-            let stored = aqbot_core::repo::stored_file::get_stored_file(
+            let stored = rustudio_core::repo::stored_file::get_stored_file(
                 &db.conn,
                 &persisted.images[0].stored_file_id,
             )
@@ -2363,7 +2363,7 @@ mod tests {
                 png_bytes
             );
 
-            let fetched = aqbot_core::repo::drawing::get_generation(&db.conn, &persisted.id)
+            let fetched = rustudio_core::repo::drawing::get_generation(&db.conn, &persisted.id)
                 .await
                 .unwrap();
             assert_eq!(fetched.status, "succeeded");
@@ -2735,8 +2735,8 @@ mod tests {
         let saved = file_store
             .save_file(b"drawing-bytes", "drawing.png", "image/png")
             .unwrap();
-        let db = aqbot_core::db::create_test_pool().await.unwrap();
-        let stored = aqbot_core::repo::stored_file::create_stored_file(
+        let db = rustudio_core::db::create_test_pool().await.unwrap();
+        let stored = rustudio_core::repo::stored_file::create_stored_file(
             &db.conn,
             "stored-a",
             &saved.hash,
@@ -2748,7 +2748,7 @@ mod tests {
         )
         .await
         .unwrap();
-        let generation_a = aqbot_core::repo::drawing::create_generation(
+        let generation_a = rustudio_core::repo::drawing::create_generation(
             &db.conn,
             NewDrawingGeneration {
                 parent_generation_id: None,
@@ -2768,7 +2768,7 @@ mod tests {
         )
         .await
         .unwrap();
-        let image_a = aqbot_core::repo::drawing::add_image(
+        let image_a = rustudio_core::repo::drawing::add_image(
             &db.conn,
             NewDrawingImage {
                 generation_id: generation_a.id.clone(),
@@ -2782,7 +2782,7 @@ mod tests {
         )
         .await
         .unwrap();
-        let generation_b = aqbot_core::repo::drawing::create_generation(
+        let generation_b = rustudio_core::repo::drawing::create_generation(
             &db.conn,
             NewDrawingGeneration {
                 parent_generation_id: None,
@@ -2815,11 +2815,11 @@ mod tests {
             assert!(error.contains(&generation_b.id));
         }
 
-        let fetched_a = aqbot_core::repo::drawing::get_generation(&db.conn, &generation_a.id)
+        let fetched_a = rustudio_core::repo::drawing::get_generation(&db.conn, &generation_a.id)
             .await
             .unwrap();
         assert_eq!(fetched_a.images.len(), 1);
-        let fetched_b = aqbot_core::repo::drawing::get_generation(&db.conn, &generation_b.id)
+        let fetched_b = rustudio_core::repo::drawing::get_generation(&db.conn, &generation_b.id)
             .await
             .unwrap();
         assert_eq!(fetched_b.reference_files.len(), 1);
@@ -2838,8 +2838,8 @@ mod tests {
         let saved = file_store
             .save_file(b"shared-drawing", "shared.png", "image/png")
             .unwrap();
-        let db = aqbot_core::db::create_test_pool().await.unwrap();
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let db = rustudio_core::db::create_test_pool().await.unwrap();
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db.conn,
             "Shared drawing",
             "model",
@@ -2848,7 +2848,7 @@ mod tests {
         )
         .await
         .unwrap();
-        let stored = aqbot_core::repo::stored_file::create_stored_file(
+        let stored = rustudio_core::repo::stored_file::create_stored_file(
             &db.conn,
             "shared-stored-file",
             &saved.hash,
@@ -2860,18 +2860,18 @@ mod tests {
         )
         .await
         .unwrap();
-        aqbot_core::repo::message::create_message(
+        rustudio_core::repo::message::create_message(
             &db.conn,
             &conversation.id,
-            aqbot_core::types::MessageRole::Assistant,
-            &format!("![shared](aqbot-media://stored/{})", stored.id),
+            rustudio_core::types::MessageRole::Assistant,
+            &format!("![shared](rustudio-media://stored/{})", stored.id),
             &[],
             None,
             0,
         )
         .await
         .unwrap();
-        let generation = aqbot_core::repo::drawing::create_generation(
+        let generation = rustudio_core::repo::drawing::create_generation(
             &db.conn,
             NewDrawingGeneration {
                 parent_generation_id: None,
@@ -2891,7 +2891,7 @@ mod tests {
         )
         .await
         .unwrap();
-        aqbot_core::repo::drawing::add_image(
+        rustudio_core::repo::drawing::add_image(
             &db.conn,
             NewDrawingImage {
                 generation_id: generation.id.clone(),
@@ -2911,12 +2911,12 @@ mod tests {
             .unwrap();
 
         assert!(
-            aqbot_core::repo::drawing::get_generation(&db.conn, &generation.id)
+            rustudio_core::repo::drawing::get_generation(&db.conn, &generation.id)
                 .await
                 .is_err()
         );
         assert!(
-            aqbot_core::repo::stored_file::get_stored_file(&db.conn, &stored.id)
+            rustudio_core::repo::stored_file::get_stored_file(&db.conn, &stored.id)
                 .await
                 .is_ok()
         );

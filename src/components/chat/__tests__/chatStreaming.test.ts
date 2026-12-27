@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getStreamingLoadingState,
   getStreamingStatusPresentation,
-  hasAqbotDisplayContent,
+  hasRustudioDisplayContent,
   hasModelVisibleContent,
   THINKING_LOADING_MARKER,
   closeStreamingThinkBlock,
@@ -10,8 +10,8 @@ import {
   shouldRenderAssistantMarkdownFromContent,
   shouldShowInitialStreamingDots,
   shouldShowInlineStreamingStatus,
-  splitLeadingAqbotDisplayContent,
-  stripLeadingAqbotDisplayTags,
+  splitLeadingRustudioDisplayContent,
+  stripLeadingRustudioDisplayTags,
 } from '../chatStreaming';
 
 describe('chat streaming helpers', () => {
@@ -40,11 +40,11 @@ describe('chat streaming helpers', () => {
 
   it('shows initial streaming dots for empty model content', () => {
     const stripDisplayTags = (content: string) => content
-      .replace(/<knowledge-retrieval [^>]*data-aqbot="1"[^>]*>[\s\S]*?<\/knowledge-retrieval>\s*/g, '')
+      .replace(/<knowledge-retrieval [^>]*data-rustudio="1"[^>]*>[\s\S]*?<\/knowledge-retrieval>\s*/g, '')
       .trim();
 
     expect(shouldShowInitialStreamingDots(true, '', stripDisplayTags)).toBe(true);
-    expect(shouldShowInitialStreamingDots(true, '<knowledge-retrieval status="done" data-aqbot="1">[]</knowledge-retrieval>', stripDisplayTags)).toBe(true);
+    expect(shouldShowInitialStreamingDots(true, '<knowledge-retrieval status="done" data-rustudio="1">[]</knowledge-retrieval>', stripDisplayTags)).toBe(true);
     expect(shouldShowInitialStreamingDots(true, 'answer', stripDisplayTags)).toBe(false);
     expect(shouldShowInitialStreamingDots(false, '', stripDisplayTags)).toBe(false);
   });
@@ -127,47 +127,47 @@ describe('chat streaming helpers', () => {
 
   it('ignores display-only tags when deciding whether model text exists', () => {
     const stripDisplayTags = (content: string) => content
-      .replace(/<knowledge-retrieval [^>]*data-aqbot="1"[^>]*>[\s\S]*?<\/knowledge-retrieval>\s*/g, '')
+      .replace(/<knowledge-retrieval [^>]*data-rustudio="1"[^>]*>[\s\S]*?<\/knowledge-retrieval>\s*/g, '')
       .replace(/<think[^>]*>[\s\S]*?<\/think>\s*/g, '')
       .trim();
 
     expect(hasModelVisibleContent(
-      '<knowledge-retrieval status="done" data-aqbot="1">[]</knowledge-retrieval>',
+      '<knowledge-retrieval status="done" data-rustudio="1">[]</knowledge-retrieval>',
       stripDisplayTags,
     )).toBe(false);
     expect(hasModelVisibleContent(
-      '<knowledge-retrieval status="done" data-aqbot="1">[]</knowledge-retrieval>\n\nanswer',
+      '<knowledge-retrieval status="done" data-rustudio="1">[]</knowledge-retrieval>\n\nanswer',
       stripDisplayTags,
     )).toBe(true);
   });
 
-  it('detects AQBot display tags independently from model text', () => {
-    expect(hasAqbotDisplayContent(
-      '<knowledge-retrieval status="done" data-aqbot="1">[]</knowledge-retrieval>',
+  it('detects Rustudio display tags independently from model text', () => {
+    expect(hasRustudioDisplayContent(
+      '<knowledge-retrieval status="done" data-rustudio="1">[]</knowledge-retrieval>',
     )).toBe(true);
-    expect(hasAqbotDisplayContent('answer')).toBe(false);
+    expect(hasRustudioDisplayContent('answer')).toBe(false);
   });
 
-  it('splits leading AQBot display tags from streamed model text', () => {
-    const knowledge = '<knowledge-retrieval status="done" data-aqbot="1">[]</knowledge-retrieval>\n\n';
-    const memory = '<memory-retrieval status="done" data-aqbot="1">[]</memory-retrieval>\n\n';
+  it('splits leading Rustudio display tags from streamed model text', () => {
+    const knowledge = '<knowledge-retrieval status="done" data-rustudio="1">[]</knowledge-retrieval>\n\n';
+    const memory = '<memory-retrieval status="done" data-rustudio="1">[]</memory-retrieval>\n\n';
 
-    expect(splitLeadingAqbotDisplayContent(`${knowledge}${memory}answer`)).toEqual({
+    expect(splitLeadingRustudioDisplayContent(`${knowledge}${memory}answer`)).toEqual({
       prefix: `${knowledge}${memory}`,
       body: 'answer',
     });
-    expect(splitLeadingAqbotDisplayContent(`answer\n${knowledge}`)).toEqual({
+    expect(splitLeadingRustudioDisplayContent(`answer\n${knowledge}`)).toEqual({
       prefix: '',
       body: `answer\n${knowledge}`,
     });
   });
 
   it('strips selected leading display tags while preserving other display prefixes', () => {
-    const web = '<web-search status="done" data-aqbot="1">[]</web-search>\n\n';
-    const query = '<web-search-query status="done" data-aqbot="1">query</web-search-query>\n\n';
-    const knowledge = '<knowledge-retrieval status="done" data-aqbot="1">[]</knowledge-retrieval>\n\n';
+    const web = '<web-search status="done" data-rustudio="1">[]</web-search>\n\n';
+    const query = '<web-search-query status="done" data-rustudio="1">query</web-search-query>\n\n';
+    const knowledge = '<knowledge-retrieval status="done" data-rustudio="1">[]</knowledge-retrieval>\n\n';
 
-    expect(stripLeadingAqbotDisplayTags(
+    expect(stripLeadingRustudioDisplayTags(
       `${query}${web}${knowledge}answer`,
       ['knowledge-retrieval', 'memory-retrieval'],
     )).toBe(`${query}${web}answer`);
@@ -188,8 +188,8 @@ describe('chat streaming helpers', () => {
   });
 
   it('temporarily closes streamed think blocks with attributes', () => {
-    expect(closeStreamingThinkBlock('<think data-aqbot="1">\nreasoning', true)).toBe(
-      `<think data-aqbot="1">\nreasoning${THINKING_LOADING_MARKER}\n</think>\n\n`,
+    expect(closeStreamingThinkBlock('<think data-rustudio="1">\nreasoning', true)).toBe(
+      `<think data-rustudio="1">\nreasoning${THINKING_LOADING_MARKER}\n</think>\n\n`,
     );
     expect(closeStreamingThinkBlock('<think totalMs="123">done</think>\n\nanswer', true)).toBe(
       '<think totalMs="123">done</think>\n\nanswer',

@@ -12,7 +12,7 @@ use crate::crypto::{decrypt_key, encrypt_key};
 use crate::entity::{
     conversations, import_jobs, messages, models, provider_keys, providers, stored_files,
 };
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::file_store::FileStore;
 use crate::repo::settings::get_settings;
 use crate::types::{
@@ -448,7 +448,7 @@ pub async fn import_kelivo_backup_from_path_with_root(
                     completion_tokens: Set(materialized.completion_tokens),
                     attachments: Set(serde_json::to_string(&materialized.attachments).map_err(
                         |e| {
-                            AQBotError::Validation(format!(
+                            RustudioError::Validation(format!(
                                 "Failed to serialize Kelivo attachments: {e}"
                             ))
                         },
@@ -484,7 +484,7 @@ pub async fn import_kelivo_backup_from_path_with_root(
         .insert(&txn)
         .await?;
 
-        Ok::<(), AQBotError>(())
+        Ok::<(), RustudioError>(())
     }
     .await;
     if let Err(error) = operation {
@@ -506,13 +506,13 @@ fn parse_kelivo_backup(path: &Path) -> Result<ParsedKelivoBackup> {
 
     let chats_bytes = file_source
         .read_entry("chats.json")
-        .map_err(|_| AQBotError::Validation("Kelivo backup is missing chats.json".into()))?;
+        .map_err(|_| RustudioError::Validation("Kelivo backup is missing chats.json".into()))?;
     let chats = serde_json::from_slice::<KelivoChats>(&chats_bytes)
-        .map_err(|e| AQBotError::Validation(format!("Invalid Kelivo chats.json: {e}")))?;
+        .map_err(|e| RustudioError::Validation(format!("Invalid Kelivo chats.json: {e}")))?;
     let settings =
         match file_source.read_entry("settings.json") {
             Ok(bytes) => Some(serde_json::from_slice::<Value>(&bytes).map_err(|e| {
-                AQBotError::Validation(format!("Invalid Kelivo settings.json: {e}"))
+                RustudioError::Validation(format!("Invalid Kelivo settings.json: {e}"))
             })?),
             Err(_) => None,
         };
@@ -544,7 +544,7 @@ fn detect_kelivo_backup_kind(path: &Path) -> Result<KelivoBackupKind> {
     {
         return Ok(KelivoBackupKind::Zip);
     }
-    Err(AQBotError::Validation(
+    Err(RustudioError::Validation(
         "Kelivo import requires a zip backup or an extracted backup directory containing chats.json"
             .into(),
     ))
@@ -555,7 +555,7 @@ fn open_kelivo_source(path: &Path, kind: KelivoBackupKind) -> Result<KelivoFileS
         KelivoBackupKind::Zip => {
             let file = File::open(path)?;
             let archive = zip::ZipArchive::new(file)
-                .map_err(|e| AQBotError::Validation(format!("Invalid Kelivo zip backup: {e}")))?;
+                .map_err(|e| RustudioError::Validation(format!("Invalid Kelivo zip backup: {e}")))?;
             Ok(KelivoFileSource::Zip(archive))
         }
         KelivoBackupKind::Directory => Ok(KelivoFileSource::Directory(path.to_path_buf())),
@@ -569,7 +569,7 @@ impl KelivoFileSource {
                 let mut entries = HashSet::new();
                 for index in 0..archive.len() {
                     let entry = archive.by_index(index).map_err(|e| {
-                        AQBotError::Validation(format!("Invalid Kelivo zip backup entry: {e}"))
+                        RustudioError::Validation(format!("Invalid Kelivo zip backup entry: {e}"))
                     })?;
                     let name = entry.name().replace('\\', "/");
                     if !name.ends_with('/') {
@@ -587,7 +587,7 @@ impl KelivoFileSource {
         match self {
             KelivoFileSource::Zip(archive) => {
                 let mut entry = archive.by_name(&normalized).map_err(|_| {
-                    AQBotError::Validation(format!("Kelivo backup is missing {normalized}"))
+                    RustudioError::Validation(format!("Kelivo backup is missing {normalized}"))
                 })?;
                 let mut data = Vec::new();
                 entry.read_to_end(&mut data)?;
@@ -596,12 +596,12 @@ impl KelivoFileSource {
             KelivoFileSource::Directory(root) => {
                 let path = root.join(&normalized);
                 if !path.is_file() {
-                    return Err(AQBotError::Validation(format!(
+                    return Err(RustudioError::Validation(format!(
                         "Kelivo backup is missing {normalized}"
                     )));
                 }
                 std::fs::read(&path).map_err(|e| {
-                    AQBotError::Validation(format!(
+                    RustudioError::Validation(format!(
                         "Failed to read Kelivo backup file {normalized}: {e}"
                     ))
                 })
@@ -615,14 +615,14 @@ fn list_directory_entries(root: &Path) -> Result<HashSet<String>> {
     let mut stack = vec![root.to_path_buf()];
     while let Some(dir) = stack.pop() {
         let read_dir = std::fs::read_dir(&dir).map_err(|e| {
-            AQBotError::Validation(format!(
+            RustudioError::Validation(format!(
                 "Failed to read Kelivo backup directory {}: {e}",
                 dir.display()
             ))
         })?;
         for entry in read_dir {
             let entry = entry.map_err(|e| {
-                AQBotError::Validation(format!("Failed to read Kelivo backup directory entry: {e}"))
+                RustudioError::Validation(format!("Failed to read Kelivo backup directory entry: {e}"))
             })?;
             let path = entry.path();
             if path.is_dir() {
@@ -635,7 +635,7 @@ fn list_directory_entries(root: &Path) -> Result<HashSet<String>> {
             let relative = path
                 .strip_prefix(root)
                 .map_err(|e| {
-                    AQBotError::Validation(format!(
+                    RustudioError::Validation(format!(
                         "Failed to resolve Kelivo backup relative path: {e}"
                     ))
                 })?
@@ -1537,14 +1537,14 @@ async fn cleanup_import_created_paths(
 }
 
 fn import_failure(
-    primary: AQBotError,
+    primary: RustudioError,
     rollback: Option<sea_orm::DbErr>,
     cleanup: Vec<String>,
-) -> AQBotError {
+) -> RustudioError {
     if rollback.is_none() && cleanup.is_empty() {
         return primary;
     }
-    AQBotError::Validation(format!(
+    RustudioError::Validation(format!(
         "{primary}; rollback error: {}; cleanup errors: {}",
         rollback
             .map(|error| error.to_string())
@@ -2297,7 +2297,7 @@ mod tests {
     async fn import_kelivo_zip_materializes_history_files_thinking_and_providers() {
         let dir = tempdir().unwrap();
         let zip_path = dir.path().join("kelivo.zip");
-        let docs_root = dir.path().join("aqbot-docs");
+        let docs_root = dir.path().join("rustudio-docs");
         write_kelivo_zip(
             &zip_path,
             Some(sample_settings_json()),
@@ -2440,7 +2440,7 @@ mod tests {
     async fn import_failure_rolls_back_rows_and_removes_new_physical_files() {
         let dir = tempdir().unwrap();
         let zip_path = dir.path().join("kelivo.zip");
-        let docs_root = dir.path().join("aqbot-docs");
+        let docs_root = dir.path().join("rustudio-docs");
         write_kelivo_zip(
             &zip_path,
             Some(sample_settings_json()),

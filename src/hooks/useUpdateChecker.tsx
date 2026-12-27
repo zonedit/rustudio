@@ -7,6 +7,7 @@ import {
   getChatCodeThemes,
 } from '@/components/chat/chatMarkdownShared';
 import { isTauri } from '@/lib/invoke';
+import { updatesConfigured } from '@/lib/updateAvailability';
 import { useResolvedDarkMode } from '@/hooks/useResolvedDarkMode';
 import { useSettingsStore } from '@/stores';
 
@@ -26,7 +27,7 @@ export function UpdateReleaseNotes({ content }: { content: string }) {
 
   return (
     <div
-      className="aqbot-chat-markdown"
+      className="rustudio-chat-markdown"
       style={{ maxHeight: 300, overflow: 'auto', marginTop: 8 }}
     >
       <ChatMarkdownRenderer
@@ -53,7 +54,7 @@ export function useUpdateChecker() {
   const { modal, message } = App.useApp();
 
   const checkForUpdate = useCallback(async (options?: { silent?: boolean }) => {
-    if (!isTauri()) return false;
+    if (!isTauri() || !updatesConfigured) return false;
     const silent = options?.silent ?? false;
     try {
       const { check } = await import('@tauri-apps/plugin-updater');

@@ -4,7 +4,7 @@ use super::types::{
     MultiModelRunSnapshot, MultiModelTargetSnapshot, MultiModelTargetState, MultiModelTurnAdapter,
     PersistUserTurnInput, StartMultiModelInput, StartTargetRequest, StreamHandle, StreamTerminal,
 };
-use aqbot_core::types::{
+use rustudio_core::types::{
     resolve_target_thinking, validate_multi_model_targets, MultiModelExecutionMode,
     MultiModelTarget,
 };
@@ -107,7 +107,7 @@ impl MultiModelRunManager {
             }
         };
 
-        let run_id = aqbot_core::utils::gen_id();
+        let run_id = rustudio_core::utils::gen_id();
         let targets = input
             .targets
             .iter()
@@ -321,10 +321,10 @@ fn validate_start_input(input: &StartMultiModelInput) -> Result<(), String> {
         return Err("multi_model_targets must not be empty".to_string());
     }
     validate_multi_model_targets(&input.targets)?;
-    if input.interval_seconds > aqbot_core::types::MAX_MULTI_MODEL_SEQUENTIAL_INTERVAL_SECONDS {
+    if input.interval_seconds > rustudio_core::types::MAX_MULTI_MODEL_SEQUENTIAL_INTERVAL_SECONDS {
         return Err(format!(
             "multi_model_sequential_interval_seconds must be 0..={}",
-            aqbot_core::types::MAX_MULTI_MODEL_SEQUENTIAL_INTERVAL_SECONDS
+            rustudio_core::types::MAX_MULTI_MODEL_SEQUENTIAL_INTERVAL_SECONDS
         ));
     }
     Ok(())

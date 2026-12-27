@@ -1,4 +1,4 @@
-//! SeaORM entity definitions for AQBot database tables.
+//! SeaORM entity definitions for Rustudio database tables.
 
 pub mod builtin_model_deletions;
 pub mod conversation_categories;

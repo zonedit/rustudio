@@ -1,4 +1,4 @@
-use aqbot_core::types::{
+use rustudio_core::types::{
     AttachmentInput, MultiModelContinuationMode, MultiModelExecutionMode, MultiModelTarget,
 };
 use serde::{Deserialize, Serialize};

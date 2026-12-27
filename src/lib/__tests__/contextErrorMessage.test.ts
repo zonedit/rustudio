@@ -9,7 +9,7 @@ describe('parseCodedError', () => {
     });
   });
 
-  it('strips the validation prefix used by AQBotError::Validation', () => {
+  it('strips the validation prefix used by RustudioError::Validation', () => {
     expect(parseCodedError('Validation error: {"code":"TOOL_CAPABILITY_REQUIRED","args":{}}')?.code)
       .toBe('TOOL_CAPABILITY_REQUIRED');
   });

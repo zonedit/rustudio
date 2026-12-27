@@ -3,9 +3,9 @@
 // ---------- Registry & config ----------
 
 /// Re-read the login-shell PATH before a user-initiated lookup so an Agent CLI
-/// installed while AQBot is running is found without restarting the app.
+/// installed while Rustudio is running is found without restarting the app.
 async fn refresh_acp_command_search_path() {
-    if let Err(error) = tokio::task::spawn_blocking(aqbot_acp_client::refresh_shell_path).await {
+    if let Err(error) = tokio::task::spawn_blocking(rustudio_acp_client::refresh_shell_path).await {
         tracing::warn!(%error, "failed to refresh login-shell PATH for ACP lookups");
     }
 }
@@ -120,7 +120,7 @@ pub async fn acp_add_agent_from_registry(
     .map_err(|e| e.to_string())?;
     if matches!(
         outcome,
-        aqbot_acp_client::RegistryPlanOutcome::AlreadyConfigured
+        rustudio_acp_client::RegistryPlanOutcome::AlreadyConfigured
     ) {
         return Ok(file);
     }
@@ -177,7 +177,7 @@ pub async fn acp_set_agent_enabled(
             .find(|agent| agent.id == agent_id)
             .is_some_and(|agent| {
                 agent.source == "registry"
-                    && aqbot_acp_client::registry::official_quarantine_reason(&agent.id).is_some()
+                    && rustudio_acp_client::registry::official_quarantine_reason(&agent.id).is_some()
             })
     {
         return Err(format!(

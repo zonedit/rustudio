@@ -8,7 +8,7 @@ const SKILL_CONTAINERS: &[&str] = &[
     ".agents/skills",
     ".claude/skills",
     ".codex/skills",
-    ".aqbot/skills",
+    ".rustudio/skills",
     ".cursor/skills",
 ];
 
@@ -465,7 +465,7 @@ async fn install_from_github(
     let client = reqwest::Client::new();
     let response = client
         .get(&url)
-        .header("User-Agent", "AQBot")
+        .header("User-Agent", "Rustudio")
         .header("Accept", "application/vnd.github+json")
         .send()
         .await

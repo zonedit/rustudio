@@ -9,7 +9,7 @@ use crate::openai_images::{
     OpenAIImagesClient,
 };
 use crate::{apply_request_headers, build_default_http_client, ProviderRequestContext};
-use aqbot_core::error::{AQBotError, Result};
+use rustudio_core::error::{RustudioError, Result};
 
 pub async fn submit_profile(
     adapter_id: &str,
@@ -29,7 +29,7 @@ pub async fn submit_profile(
         .send()
         .await
         .map_err(|error| {
-            AQBotError::Provider(redact_message(
+            RustudioError::Provider(redact_message(
                 format!("Image submission failed: {error}"),
                 &ctx.api_key,
             ))
@@ -47,7 +47,7 @@ pub async fn poll_profile(
     config: &ImageAdapterConfig,
 ) -> Result<ImagePollResult> {
     let endpoint = config.poll_endpoint.as_deref().ok_or_else(|| {
-        AQBotError::Provider(format!("{adapter_id} does not define a polling endpoint"))
+        RustudioError::Provider(format!("{adapter_id} does not define a polling endpoint"))
     })?;
     let client = build_default_http_client()?;
     let url = endpoint_url(ctx, &endpoint.replace("{task_id}", &task.remote_task_id));
@@ -56,7 +56,7 @@ pub async fn poll_profile(
         .send()
         .await
         .map_err(|error| {
-            AQBotError::Provider(redact_message(
+            RustudioError::Provider(redact_message(
                 format!("Image polling failed: {error}"),
                 &ctx.api_key,
             ))
@@ -74,7 +74,7 @@ pub async fn poll_profile(
 fn redact_result<T>(result: Result<T>, secret: &str) -> Result<T> {
     result.map_err(|error| {
         let message = redact_message(error.to_string(), secret);
-        AQBotError::Provider(message)
+        RustudioError::Provider(message)
     })
 }
 
@@ -101,10 +101,10 @@ pub async fn cancel_profile(
     let result = apply_request_headers(builder, ctx)
         .send()
         .await
-        .map_err(|error| AQBotError::Provider(format!("Image cancellation failed: {error}")))
+        .map_err(|error| RustudioError::Provider(format!("Image cancellation failed: {error}")))
         .and_then(|response| {
             response.error_for_status().map_err(|error| {
-                AQBotError::Provider(format!("Image cancellation failed: {error}"))
+                RustudioError::Provider(format!("Image cancellation failed: {error}"))
             })
         })
         .map(|_| ());
@@ -156,7 +156,7 @@ async fn submit_openai(
             } else {
                 match request
                     .parameters
-                    .get("_aqbot_reference_mode")
+                    .get("_rustudio_reference_mode")
                     .and_then(serde_json::Value::as_str)
                 {
                     Some("multipart") => ImageEditTransferMode::Multipart,
@@ -165,7 +165,7 @@ async fn submit_openai(
             };
             let image_format = match request
                 .parameters
-                .get("_aqbot_reference_format")
+                .get("_rustudio_reference_format")
                 .and_then(serde_json::Value::as_str)
             {
                 Some("string") => ImageEditImageFormat::String,
@@ -178,7 +178,7 @@ async fn submit_openai(
                 }
                 _ => request
                     .parameters
-                    .get("_aqbot_reference_param")
+                    .get("_rustudio_reference_param")
                     .and_then(serde_json::Value::as_str)
                     .unwrap_or("images")
                     .to_string(),

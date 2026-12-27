@@ -9,7 +9,7 @@ use axum::{
 use sea_orm::DatabaseConnection;
 use serde_json::json;
 
-use aqbot_core::types::GatewayKey;
+use rustudio_core::types::GatewayKey;
 
 /// Authenticated key injected into request extensions after auth middleware.
 #[derive(Clone, Debug)]
@@ -43,13 +43,13 @@ pub async fn auth_middleware(
         }
     };
 
-    match aqbot_core::repo::gateway::verify_key(&pool, token).await {
+    match rustudio_core::repo::gateway::verify_key(&pool, token).await {
         Ok(key) => {
             // Update last_used_at in background (non-blocking)
             let pool_bg = pool.clone();
             let key_id = key.id.clone();
             tokio::spawn(async move {
-                let _ = aqbot_core::repo::gateway::update_last_used(&pool_bg, &key_id).await;
+                let _ = rustudio_core::repo::gateway::update_last_used(&pool_bg, &key_id).await;
             });
 
             request.extensions_mut().insert(AuthenticatedKey(key));

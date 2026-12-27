@@ -1,5 +1,5 @@
-use aqbot_core::error::{AQBotError, Result};
-use aqbot_core::types::*;
+use rustudio_core::error::{RustudioError, Result};
+use rustudio_core::types::*;
 use async_trait::async_trait;
 use futures::Stream;
 use serde::Deserialize;
@@ -84,17 +84,17 @@ impl XAIAdapter {
         .send()
         .await
         .map_err(|error| {
-            AQBotError::Provider(format!("xAI image model discovery failed: {error}"))
+            RustudioError::Provider(format!("xAI image model discovery failed: {error}"))
         })?;
         if !response.status().is_success() {
             let status = response.status();
             let body = response.text().await.unwrap_or_default();
-            return Err(AQBotError::Provider(format!(
+            return Err(RustudioError::Provider(format!(
                 "xAI image model discovery failed ({status}): {body}"
             )));
         }
         let body = response.text().await.map_err(|error| {
-            AQBotError::Provider(format!(
+            RustudioError::Provider(format!(
                 "xAI image model discovery response was unreadable: {error}"
             ))
         })?;
@@ -131,7 +131,7 @@ fn parse_xai_image_models_body(provider_id: &str, body: &str) -> Result<Vec<Mode
         ));
     }
     let preview = if body.len() > 200 { &body[..200] } else { body };
-    Err(AQBotError::Provider(format!(
+    Err(RustudioError::Provider(format!(
         "xAI image model discovery response was invalid: {preview}"
     )))
 }

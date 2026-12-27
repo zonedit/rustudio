@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 #[derive(Debug, Error)]
-pub enum AQBotError {
+pub enum RustudioError {
     #[error("Database error: {0}")]
     Database(#[from] sea_orm::DbErr),
     #[error("Provider error: {0}")]
@@ -21,7 +21,7 @@ pub enum AQBotError {
     Io(#[from] std::io::Error),
 }
 
-impl serde::Serialize for AQBotError {
+impl serde::Serialize for RustudioError {
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
     where
         S: serde::Serializer,
@@ -30,17 +30,17 @@ impl serde::Serialize for AQBotError {
     }
 }
 
-impl From<sea_orm::TransactionError<sea_orm::DbErr>> for AQBotError {
+impl From<sea_orm::TransactionError<sea_orm::DbErr>> for RustudioError {
     fn from(err: sea_orm::TransactionError<sea_orm::DbErr>) -> Self {
         match err {
-            sea_orm::TransactionError::Connection(e) => AQBotError::Database(e),
-            sea_orm::TransactionError::Transaction(e) => AQBotError::Database(e),
+            sea_orm::TransactionError::Connection(e) => RustudioError::Database(e),
+            sea_orm::TransactionError::Transaction(e) => RustudioError::Database(e),
         }
     }
 }
 
-pub type Result<T> = std::result::Result<T, AQBotError>;
+pub type Result<T> = std::result::Result<T, RustudioError>;
 
-pub fn coded_error(code: &str, args: serde_json::Value) -> AQBotError {
-    AQBotError::Coded(serde_json::json!({ "code": code, "args": args }).to_string())
+pub fn coded_error(code: &str, args: serde_json::Value) -> RustudioError {
+    RustudioError::Coded(serde_json::json!({ "code": code, "args": args }).to_string())
 }

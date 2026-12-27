@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use base64::Engine;
 
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 
 const DATA_IMAGE_PREFIX: &[u8] = b"data:image/";
 const PENDING_PLACEHOLDER: &str = "[图片接收中]";
@@ -235,7 +235,7 @@ pub struct InlineDataStreamCapture {
 
 impl Default for InlineDataStreamCapture {
     fn default() -> Self {
-        Self::new(std::env::temp_dir().join("aqbot-inline-media"))
+        Self::new(std::env::temp_dir().join("rustudio-inline-media"))
     }
 }
 
@@ -252,7 +252,7 @@ impl InlineDataStreamCapture {
 
     pub fn push(&mut self, chunk: &str) -> Result<InlineDataCaptureDelta> {
         if matches!(self.state, CaptureState::Failed) {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Inline media capture is already failed".to_string(),
             ));
         }
@@ -276,7 +276,7 @@ impl InlineDataStreamCapture {
                             self.state = CaptureState::CodeHeader { header_len: 0 };
                             continue;
                         }
-                        let token = format!("aqbot-inline://pending/{}", crate::utils::gen_id());
+                        let token = format!("rustudio-inline://pending/{}", crate::utils::gen_id());
                         delta.content.push_str(&token);
                         delta.event_content.push_str(PENDING_PLACEHOLDER);
                         self.state = CaptureState::Header {
@@ -469,7 +469,7 @@ impl InlineDataStreamCapture {
                 }
                 CaptureState::Failed => {
                     self.state = CaptureState::Failed;
-                    return Err(AQBotError::Validation(
+                    return Err(RustudioError::Validation(
                         "Inline media capture is already failed".to_string(),
                     ));
                 }
@@ -581,7 +581,7 @@ impl InlineDataStreamCapture {
             }
             CaptureState::Failed => {
                 self.state = CaptureState::Failed;
-                Err(AQBotError::Validation(
+                Err(RustudioError::Validation(
                     "Inline media capture is already failed".to_string(),
                 ))
             }
@@ -628,7 +628,7 @@ impl InlineDataStreamCapture {
         self.pending.clear();
         self.completed.clear();
         self.state = CaptureState::Failed;
-        Err(AQBotError::Validation(message.to_string()))
+        Err(RustudioError::Validation(message.to_string()))
     }
 }
 
@@ -651,7 +651,7 @@ fn stage_base64_chunk(
         return Ok(());
     }
     if *padding_seen {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Inline image base64 data continues after padding".to_string(),
         ));
     }
@@ -661,7 +661,7 @@ fn stage_base64_chunk(
     for (index, quartet) in encoded_carry[..complete_len].chunks_exact(4).enumerate() {
         let has_padding = quartet.contains(&b'=');
         if has_padding && (index + 1) * 4 != complete_len {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Inline image base64 padding is not terminal".to_string(),
             ));
         }
@@ -669,14 +669,14 @@ fn stage_base64_chunk(
         let written = base64::engine::general_purpose::STANDARD
             .decode_slice(quartet, &mut decoded)
             .map_err(|_| {
-                AQBotError::Validation("Inline image base64 payload is invalid".to_string())
+                RustudioError::Validation("Inline image base64 payload is invalid".to_string())
             })?;
         file.write_all(&decoded[..written])?;
         *decoded_bytes = decoded_bytes.checked_add(written as u64).ok_or_else(|| {
-            AQBotError::Validation("Inline image decoded size overflow".to_string())
+            RustudioError::Validation("Inline image decoded size overflow".to_string())
         })?;
         if *decoded_bytes > MAX_DECODED_IMAGE_BYTES {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Inline image exceeds the 32 MiB limit".to_string(),
             ));
         }
@@ -707,7 +707,7 @@ fn is_base64_byte(byte: u8) -> bool {
 }
 
 pub fn replace_pending_inline_media_tokens(value: &str, replacement: &str) -> String {
-    const PREFIX: &str = "aqbot-inline://pending/";
+    const PREFIX: &str = "rustudio-inline://pending/";
     let mut output = String::with_capacity(value.len());
     let mut offset = 0;
     while let Some(relative) = value[offset..].find(PREFIX) {

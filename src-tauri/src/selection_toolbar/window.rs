@@ -1,4 +1,4 @@
-use aqbot_core::types::SelectionToolbarPlacement;
+use rustudio_core::types::SelectionToolbarPlacement;
 #[cfg(target_os = "macos")]
 use tauri::LogicalPosition;
 use tauri::{
@@ -31,7 +31,7 @@ pub fn ensure_window(app: &AppHandle) -> Result<WebviewWindow, String> {
         SELECTION_TOOLBAR_WINDOW_LABEL,
         WebviewUrl::App("index.html".into()),
     )
-    .title("AQBot Selection Toolbar")
+    .title("Rustudio Selection Toolbar")
     .inner_size(TOOLBAR_WIDTH, TOOLBAR_HEIGHT)
     .visible(false)
     .focused(false)
@@ -310,7 +310,7 @@ fn set_window_frame(
 
 /// Give the toolbar window keyboard/click focus so the result surface's
 /// controls respond to the very first click. On macOS the nonactivating panel
-/// becomes key without activating AQBot; elsewhere the window takes focus.
+/// becomes key without activating Rustudio; elsewhere the window takes focus.
 pub fn focus_surface(app: &AppHandle) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
@@ -341,7 +341,7 @@ pub fn release_surface_focus(app: &AppHandle) -> Result<(), String> {
     }
 }
 
-/// Show the toolbar without making AQBot the frontmost application when possible.
+/// Show the toolbar without making Rustudio the frontmost application when possible.
 fn show_without_activating(app: &AppHandle, window: &WebviewWindow) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {

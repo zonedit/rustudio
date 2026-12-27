@@ -2,54 +2,54 @@
 
 ## Installation
 
-Download the latest installer from the [Download page](/download) or the [GitHub Releases](https://github.com/AQBot-Desktop/AQBot/releases).
+Rustudio · Pre-release
 
 ### macOS
 
 | Chip | File |
 |------|------|
-| Apple Silicon (M1 / M2 / M3 / M4) | `AQBot_x.x.x_aarch64.dmg` |
-| Intel | `AQBot_x.x.x_x64.dmg` |
+| Apple Silicon (M1 / M2 / M3 / M4) | `Rustudio_x.x.x_aarch64.dmg` |
+| Intel | `Rustudio_x.x.x_x64.dmg` |
 
-1. Open the `.dmg` and drag **AQBot** into the **Applications** folder.
-2. Launch AQBot from the **Applications** folder.
+1. Open the `.dmg` and drag **Rustudio** into the **Applications** folder.
+2. Launch Rustudio from the **Applications** folder.
 
 ::: tip Signed and notarized
-AQBot for macOS is signed with an Apple Developer ID certificate and notarized by Apple, so it opens directly without changing Gatekeeper settings.
+Rustudio for macOS is signed with an Apple Developer ID certificate and notarized by Apple, so it opens directly without changing Gatekeeper settings.
 
-To use the text-selection toolbar, also enable AQBot under **System Settings → Privacy & Security → Accessibility** when prompted in the app. If the toolbar stops working after upgrading from an older version, remove the old AQBot entry from that list and grant access again.
+To use the text-selection toolbar, also enable Rustudio under **System Settings → Privacy & Security → Accessibility** when prompted in the app. If the toolbar stops working after upgrading from an older version, remove the old Rustudio entry from that list and grant access again.
 :::
 
 ### Windows
 
 | Architecture | File |
 |--------------|------|
-| x64 (most PCs) | `AQBot_x.x.x_x64-setup.exe` |
-| ARM64 | `AQBot_x.x.x_arm64-setup.exe` |
+| x64 (most PCs) | `Rustudio_x.x.x_x64-setup.exe` |
+| ARM64 | `Rustudio_x.x.x_arm64-setup.exe` |
 
-Run the installer and follow the wizard. Launch AQBot from the Start Menu or the desktop shortcut.
+Run the installer and follow the wizard. Launch Rustudio from the Start Menu or the desktop shortcut.
 
 ### Linux
 
 | Format | Architecture | File |
 |--------|--------------|------|
-| Debian / Ubuntu | x64 | `AQBot_x.x.x_amd64.deb` |
-| Debian / Ubuntu | ARM64 | `AQBot_x.x.x_arm64.deb` |
-| Fedora / openSUSE | x64 | `AQBot_x.x.x_x86_64.rpm` |
-| Fedora / openSUSE | ARM64 | `AQBot_x.x.x_aarch64.rpm` |
-| Any distro | x64 | `AQBot_x.x.x_amd64.AppImage` |
-| Any distro | ARM64 | `AQBot_x.x.x_aarch64.AppImage` |
+| Debian / Ubuntu | x64 | `Rustudio_x.x.x_amd64.deb` |
+| Debian / Ubuntu | ARM64 | `Rustudio_x.x.x_arm64.deb` |
+| Fedora / openSUSE | x64 | `Rustudio_x.x.x_x86_64.rpm` |
+| Fedora / openSUSE | ARM64 | `Rustudio_x.x.x_aarch64.rpm` |
+| Any distro | x64 | `Rustudio_x.x.x_amd64.AppImage` |
+| Any distro | ARM64 | `Rustudio_x.x.x_aarch64.AppImage` |
 
 ```bash
 # Debian / Ubuntu
-sudo dpkg -i AQBot_x.x.x_amd64.deb
+sudo dpkg -i Rustudio_x.x.x_amd64.deb
 
 # Fedora / openSUSE
-sudo rpm -i AQBot_x.x.x_x86_64.rpm
+sudo rpm -i Rustudio_x.x.x_x86_64.rpm
 
 # AppImage (any distro)
-chmod +x AQBot_x.x.x_amd64.AppImage
-./AQBot_x.x.x_amd64.AppImage
+chmod +x Rustudio_x.x.x_amd64.AppImage
+./Rustudio_x.x.x_amd64.AppImage
 ```
 
 ---
@@ -58,7 +58,7 @@ chmod +x AQBot_x.x.x_amd64.AppImage
 
 ### 1. Open Settings
 
-Launch AQBot and click the **gear icon** at the bottom of the sidebar, or press <kbd>Cmd/Ctrl</kbd>+<kbd>,</kbd>.
+Launch Rustudio and click the **gear icon** at the bottom of the sidebar, or press <kbd>Cmd/Ctrl</kbd>+<kbd>,</kbd>.
 
 ### 2. Add a Provider
 
@@ -88,7 +88,7 @@ Go to **Settings → Default Model** and choose the provider and model that new 
 1. Click **New Chat** in the sidebar (or press <kbd>Cmd/Ctrl</kbd>+<kbd>N</kbd>).
 2. Select a model from the model selector at the top of the chat.
 3. Type a message and press <kbd>Enter</kbd>.
-4. AQBot streams the response in real time. Models that support thinking blocks (e.g. Claude, DeepSeek R1) display the reasoning process in a collapsible section above the answer.
+4. Rustudio streams the response in real time. Models that support thinking blocks (e.g. Claude, DeepSeek R1) display the reasoning process in a collapsible section above the answer.
 
 ---
 
@@ -129,7 +129,7 @@ Below are the default keyboard shortcuts. All shortcuts can be customized in **S
 | <kbd>Cmd/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> | Toggle API Gateway |
 
 ::: info
-Global shortcuts (show/hide window) work system-wide even when AQBot is in the background. AQBot detects conflicts with shortcuts from other applications and warns you in Settings.
+Global shortcuts (show/hide window) work system-wide even when Rustudio is in the background. Rustudio detects conflicts with shortcuts from other applications and warns you in Settings.
 :::
 
 ---
@@ -143,7 +143,7 @@ Open **Settings** to configure the desktop experience.
 | **Theme** | Dark, Light, or System (auto) |
 | **Language** | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Deutsch, Español, Русский, हिन्दी, العربية |
 | **System tray** | Minimize to tray, close to tray |
-| **Auto-start** | Launch AQBot when your computer starts |
+| **Auto-start** | Launch Rustudio when your computer starts |
 | **Always on top** | Keep the window above other applications |
 | **Proxy** | HTTP or SOCKS5 proxy with host and port |
 
@@ -153,15 +153,15 @@ Open **Settings** to configure the desktop experience.
 
 ### Data Directories
 
-AQBot stores data in two locations:
+Rustudio stores data in two locations:
 
 | Path | Contents |
 |------|----------|
-| `~/.aqbot/` | Application state — database, encryption keys, vector DB, SSL certificates |
-| `~/Documents/aqbot/` | User-visible files — images, documents, backups |
+| `~/.rustudio/` | Application state — database, encryption keys, vector DB, SSL certificates |
+| `~/Documents/rustudio/` | User-visible files — images, documents, backups |
 
 ::: tip
-On Windows the paths are `%USERPROFILE%\.aqbot\` and `%USERPROFILE%\Documents\aqbot\`.
+On Windows the paths are `%USERPROFILE%\.rustudio\` and `%USERPROFILE%\Documents\rustudio\`.
 :::
 
 ### Auto Backup
@@ -171,7 +171,7 @@ Go to **Settings → Backup** to configure automatic backups:
 - **Enabled** — toggle automatic backups on or off.
 - **Interval** — how often to back up (in hours).
 - **Max count** — number of backups to keep before the oldest is deleted.
-- **Storage target** — local directory (default: `~/Documents/aqbot/backups/`) or WebDAV server.
+- **Storage target** — local directory (default: `~/Documents/rustudio/backups/`) or WebDAV server.
 
 ### Manual Backup & Restore
 

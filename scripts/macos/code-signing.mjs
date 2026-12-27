@@ -9,7 +9,7 @@ import {
   findDeveloperIdIdentities,
 } from "./signing-identity.mjs";
 
-const repository = "AQBot-Desktop/AQBot";
+const repository = "Rustudio-Desktop/Rustudio";
 const requiredSecrets = [
   "MACOS_CERTIFICATE_P12_BASE64",
   "MACOS_CERTIFICATE_PASSWORD",
@@ -124,7 +124,7 @@ async function importP12(keychain) {
 }
 
 function verifyIdentity(identity) {
-  const temporary = mkdtempSync(path.join(os.tmpdir(), "aqbot-codesign-check-"));
+  const temporary = mkdtempSync(path.join(os.tmpdir(), "rustudio-codesign-check-"));
   const executable = path.join(temporary, "codesign-check");
   try {
     copyFileSync("/usr/bin/true", executable);
@@ -134,7 +134,7 @@ function verifyIdentity(identity) {
       "--sign",
       identity.hash,
       "--identifier",
-      "top.aqbot.desktop.codesign-check",
+      "top.rustudio.desktop.codesign-check",
       "--timestamp=none",
       executable,
     ]);

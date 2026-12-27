@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use aqbot_core::error::Result;
+use rustudio_core::error::Result;
 use sea_orm::DatabaseConnection;
 use tauri::Manager;
 
@@ -13,12 +13,12 @@ struct MediaAsset {
 
 pub fn register(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
     builder.register_asynchronous_uri_scheme_protocol(
-        "aqbot-media",
+        "rustudio-media",
         |context, request, responder| {
             let app = context.app_handle().clone();
             tauri::async_runtime::spawn(async move {
                 let db = app.state::<crate::AppState>().sea_db.clone();
-                let root = aqbot_core::storage_paths::documents_root();
+                let root = rustudio_core::storage_paths::documents_root();
                 responder.respond(build_media_response(&db, &root, &request).await);
             });
         },
@@ -33,7 +33,7 @@ fn stored_file_id_from_uri(uri: &tauri::http::Uri) -> Option<String> {
     let path = uri.path().trim_matches('/');
     let id = if authority.eq_ignore_ascii_case("stored") {
         path
-    } else if authority.eq_ignore_ascii_case("aqbot-media.localhost")
+    } else if authority.eq_ignore_ascii_case("rustudio-media.localhost")
         || authority.eq_ignore_ascii_case("localhost")
     {
         path.strip_prefix("stored/")?
@@ -56,18 +56,18 @@ async fn load_media_asset(
     documents_root: &Path,
     stored_file_id: &str,
 ) -> Result<MediaAsset> {
-    let stored = aqbot_core::repo::stored_file::get_stored_file(db, stored_file_id).await?;
+    let stored = rustudio_core::repo::stored_file::get_stored_file(db, stored_file_id).await?;
     if !matches!(
         stored.mime_type.as_str(),
         "image/png" | "image/jpeg" | "image/webp" | "image/gif"
     ) {
-        return Err(aqbot_core::error::AQBotError::Validation(format!(
+        return Err(rustudio_core::error::RustudioError::Validation(format!(
             "Stored file {} is not a supported image",
             stored.id
         )));
     }
-    aqbot_core::storage_paths::validate_relative_path(&stored.storage_path)
-        .map_err(aqbot_core::error::AQBotError::Validation)?;
+    rustudio_core::storage_paths::validate_relative_path(&stored.storage_path)
+        .map_err(rustudio_core::error::RustudioError::Validation)?;
     let relative = Path::new(&stored.storage_path);
     if relative
         .components()
@@ -78,7 +78,7 @@ async fn load_media_asset(
             .and_then(|component| component.as_os_str().to_str())
             != Some("images")
     {
-        return Err(aqbot_core::error::AQBotError::Validation(
+        return Err(rustudio_core::error::RustudioError::Validation(
             "Stored image path must be a relative path under images/".to_string(),
         ));
     }
@@ -86,19 +86,19 @@ async fn load_media_asset(
     let canonical_images_root = documents_root.join("images").canonicalize()?;
     let canonical_path = documents_root.join(relative).canonicalize()?;
     if !canonical_path.starts_with(&canonical_images_root) || !canonical_path.is_file() {
-        return Err(aqbot_core::error::AQBotError::Validation(
+        return Err(rustudio_core::error::RustudioError::Validation(
             "Stored image resolves outside the documents images directory".to_string(),
         ));
     }
     let bytes = std::fs::read(canonical_path)?;
-    let actual_hash = aqbot_core::file_store::FileStore::hash_bytes(&bytes);
+    let actual_hash = rustudio_core::file_store::FileStore::hash_bytes(&bytes);
     if actual_hash != stored.hash {
-        return Err(aqbot_core::error::AQBotError::Validation(format!(
+        return Err(rustudio_core::error::RustudioError::Validation(format!(
             "Stored image hash mismatch for {}",
             stored.id
         )));
     }
-    aqbot_core::inline_media::validate_image_bytes(&stored.mime_type, &bytes)?;
+    rustudio_core::inline_media::validate_image_bytes(&stored.mime_type, &bytes)?;
     Ok(MediaAsset {
         bytes,
         mime_type: stored.mime_type,
@@ -124,10 +124,10 @@ async fn build_media_response(
     };
     let asset = match load_media_asset(db, documents_root, &stored_file_id).await {
         Ok(asset) => asset,
-        Err(aqbot_core::error::AQBotError::NotFound(_)) => {
+        Err(rustudio_core::error::RustudioError::NotFound(_)) => {
             return error_response(StatusCode::NOT_FOUND, "media not found")
         }
-        Err(aqbot_core::error::AQBotError::Validation(_)) => {
+        Err(rustudio_core::error::RustudioError::Validation(_)) => {
             return error_response(StatusCode::FORBIDDEN, "media rejected")
         }
         Err(error) => {
@@ -194,15 +194,15 @@ fn error_response(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aqbot_core::file_store::FileStore;
+    use rustudio_core::file_store::FileStore;
 
     #[test]
     fn protocol_uri_accepts_only_stored_file_ids() {
-        let native: tauri::http::Uri = "aqbot-media://stored/file-123".parse().unwrap();
-        let windows: tauri::http::Uri = "http://aqbot-media.localhost/stored/file-123"
+        let native: tauri::http::Uri = "rustudio-media://stored/file-123".parse().unwrap();
+        let windows: tauri::http::Uri = "http://rustudio-media.localhost/stored/file-123"
             .parse()
             .unwrap();
-        let traversal: tauri::http::Uri = "aqbot-media://stored/../master.key".parse().unwrap();
+        let traversal: tauri::http::Uri = "rustudio-media://stored/../master.key".parse().unwrap();
 
         assert_eq!(
             stored_file_id_from_uri(&native).as_deref(),
@@ -217,13 +217,13 @@ mod tests {
 
     #[tokio::test]
     async fn media_asset_is_loaded_from_a_verified_documents_path() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let root = tempfile::tempdir().unwrap();
         let store = FileStore::with_root(root.path().to_path_buf());
         let saved = store
             .save_file(b"\x89PNG\r\n\x1a\n", "preview.png", "image/png")
             .unwrap();
-        aqbot_core::repo::stored_file::create_stored_file(
+        rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "file-123",
             &saved.hash,
@@ -247,9 +247,9 @@ mod tests {
 
     #[tokio::test]
     async fn media_asset_rejects_paths_outside_documents_images() {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let root = tempfile::tempdir().unwrap();
-        aqbot_core::repo::stored_file::create_stored_file(
+        rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "escape",
             "unused",
@@ -276,14 +276,14 @@ mod tests {
     async fn media_asset_rejects_symlinks_that_leave_images_directory() {
         use std::os::unix::fs::symlink;
 
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let root = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(root.path().join("images")).unwrap();
         let outside = root.path().join("outside.png");
         let bytes = b"\x89PNG\r\n\x1a\n";
         std::fs::write(&outside, bytes).unwrap();
         symlink(&outside, root.path().join("images/link.png")).unwrap();
-        aqbot_core::repo::stored_file::create_stored_file(
+        rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "symlink",
             &FileStore::hash_bytes(bytes),
@@ -307,13 +307,13 @@ mod tests {
     async fn protocol_response_supports_head_and_etag_revalidation() {
         use tauri::http::{header, Method, Request, StatusCode};
 
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
         let root = tempfile::tempdir().unwrap();
         let store = FileStore::with_root(root.path().to_path_buf());
         let saved = store
             .save_file(b"\x89PNG\r\n\x1a\n", "preview.png", "image/png")
             .unwrap();
-        aqbot_core::repo::stored_file::create_stored_file(
+        rustudio_core::repo::stored_file::create_stored_file(
             &db,
             "cached",
             &saved.hash,
@@ -327,7 +327,7 @@ mod tests {
         .unwrap();
         let head = Request::builder()
             .method(Method::HEAD)
-            .uri("aqbot-media://stored/cached")
+            .uri("rustudio-media://stored/cached")
             .body(Vec::new())
             .unwrap();
 
@@ -339,7 +339,7 @@ mod tests {
         assert_eq!(head_response.headers()[header::CONTENT_TYPE], "image/png");
         let etag = head_response.headers()[header::ETAG].clone();
         let cached = Request::builder()
-            .uri("aqbot-media://stored/cached")
+            .uri("rustudio-media://stored/cached")
             .header(header::IF_NONE_MATCH, etag)
             .body(Vec::new())
             .unwrap();

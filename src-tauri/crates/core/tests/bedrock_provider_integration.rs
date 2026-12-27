@@ -1,6 +1,6 @@
-use aqbot_core::db::create_test_pool;
-use aqbot_core::repo::provider;
-use aqbot_core::types::{CreateProviderInput, ProviderType, UpdateProviderInput};
+use rustudio_core::db::create_test_pool;
+use rustudio_core::repo::provider;
+use rustudio_core::types::{CreateProviderInput, ProviderType, UpdateProviderInput};
 
 #[tokio::test]
 async fn bedrock_provider_requires_and_persists_region() {

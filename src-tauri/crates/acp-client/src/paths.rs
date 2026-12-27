@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 
-/// Config/cache root: `~/.aqbot/acp/`
+/// Config/cache root: `~/.rustudio/acp/`
 pub fn acp_home() -> PathBuf {
     dirs::home_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join(".aqbot")
+        .join(".rustudio")
         .join("acp")
 }
 

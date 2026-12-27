@@ -26,7 +26,7 @@ export function shouldRenderAssistantMarkdownFromContent(
   return isStreaming || streamedInCurrentSession;
 }
 
-export const THINKING_LOADING_MARKER = '<!--aqbot-thinking-loading-->';
+export const THINKING_LOADING_MARKER = '<!--rustudio-thinking-loading-->';
 
 export function closeStreamingThinkBlock(content: string, isStreaming: boolean): string {
   if (!isStreaming || content.includes(THINKING_LOADING_MARKER)) {
@@ -90,19 +90,19 @@ export function shouldShowInlineStreamingStatus(input: {
     && (input.hasDisplayContent || input.hasActiveThinkingOnly);
 }
 
-export function hasAqbotDisplayContent(content: unknown): boolean {
+export function hasRustudioDisplayContent(content: unknown): boolean {
   return typeof content === 'string'
-    && /<(?:knowledge-retrieval|memory-retrieval|web-search-query|web-search)\b[^>]*data-aqbot=["']1["'][^>]*>/i.test(content);
+    && /<(?:knowledge-retrieval|memory-retrieval|web-search-query|web-search)\b[^>]*data-rustudio=["']1["'][^>]*>/i.test(content);
 }
 
-const LEADING_AQBOT_DISPLAY_TAG_RE = /^\s*<(knowledge-retrieval|memory-retrieval|web-search-query|web-search)\b[^>]*data-aqbot=["']1["'][^>]*>[\s\S]*?<\/\1>\s*/i;
+const LEADING_RUSTUDIO_DISPLAY_TAG_RE = /^\s*<(knowledge-retrieval|memory-retrieval|web-search-query|web-search)\b[^>]*data-rustudio=["']1["'][^>]*>[\s\S]*?<\/\1>\s*/i;
 
-export function splitLeadingAqbotDisplayContent(content: string): { prefix: string; body: string } {
+export function splitLeadingRustudioDisplayContent(content: string): { prefix: string; body: string } {
   let body = content;
   let prefix = '';
 
   for (;;) {
-    const match = body.match(LEADING_AQBOT_DISPLAY_TAG_RE);
+    const match = body.match(LEADING_RUSTUDIO_DISPLAY_TAG_RE);
     if (!match) break;
     prefix += match[0];
     body = body.slice(match[0].length);
@@ -111,13 +111,13 @@ export function splitLeadingAqbotDisplayContent(content: string): { prefix: stri
   return { prefix, body };
 }
 
-export function stripLeadingAqbotDisplayTags(content: string, tagNames: string[]): string {
+export function stripLeadingRustudioDisplayTags(content: string, tagNames: string[]): string {
   const tagSet = new Set(tagNames);
   let body = content;
   let keptPrefix = '';
 
   for (;;) {
-    const match = body.match(LEADING_AQBOT_DISPLAY_TAG_RE);
+    const match = body.match(LEADING_RUSTUDIO_DISPLAY_TAG_RE);
     if (!match) break;
     const tagName = match[1]?.toLowerCase();
     if (!tagName || !tagSet.has(tagName)) {

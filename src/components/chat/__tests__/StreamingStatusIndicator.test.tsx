@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useConversationStore } from '@/stores/conversationStore';
 import { StreamingStatusIndicator } from '../StreamingStatusIndicator';
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
@@ -11,6 +12,9 @@ describe('StreamingStatusIndicator', () => {
   beforeEach(() => {
     useConversationStore.setState({
       streaming: true,
+      activeConversationId: 'live-conversation',
+      streamingConversationId: 'live-conversation',
+      streamingMessageId: 'live',
       streamActivityByMessageId: {
         live: {
           startedAt: Date.now(),

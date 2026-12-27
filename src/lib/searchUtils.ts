@@ -114,7 +114,7 @@ function buildSearchTagAttrs(status: SearchTagStatus, options?: BuildSearchTagOp
     : '';
   const queryError = options?.queryError?.trim();
   const queryErrorAttr = queryError ? ` query-error="${escapeHtmlAttr(queryError)}"` : '';
-  return `status="${status}" data-aqbot="1"${queryAttr}${queryStatusAttr}${queryErrorAttr}`;
+  return `status="${status}" data-rustudio="1"${queryAttr}${queryStatusAttr}${queryErrorAttr}`;
 }
 
 export function buildSearchTag(
@@ -141,7 +141,7 @@ export function buildSearchQueryTag(
   message?: string,
 ): string {
   const queryAttr = query?.trim() ? ` query="${escapeHtmlAttr(query.trim())}"` : '';
-  return `<web-search-query status="${status}" data-aqbot="1"${queryAttr}>${message ? escapeHtmlText(message) : ''}</web-search-query>\n\n`;
+  return `<web-search-query status="${status}" data-rustudio="1"${queryAttr}>${message ? escapeHtmlText(message) : ''}</web-search-query>\n\n`;
 }
 
 function truncateChars(text: string, limit: number): string {
@@ -170,10 +170,10 @@ function stripSearchEnrichment(content: string): string {
   return afterMarker.substring(separatorIdx + SEARCH_SEPARATOR.length);
 }
 
-function stripAqbotDisplayTags(content: string): string {
+function stripRustudioDisplayTags(content: string): string {
   return ['web-search-query', 'web-search', 'knowledge-retrieval', 'memory-retrieval'].reduce((next, tagName) => {
     const tagPattern = new RegExp(
-      `<${tagName}\\b[^>]*data-aqbot=["']?1["']?[^>]*>[\\s\\S]*?<\\/${tagName}>`,
+      `<${tagName}\\b[^>]*data-rustudio=["']?1["']?[^>]*>[\\s\\S]*?<\\/${tagName}>`,
       'gi',
     );
     return next.replace(tagPattern, '\n');
@@ -185,7 +185,7 @@ function stripMcpBlocks(content: string): string {
 }
 
 function normalizeSearchText(content: string): string {
-  return stripMcpBlocks(stripAqbotDisplayTags(stripSearchEnrichment(content)))
+  return stripMcpBlocks(stripRustudioDisplayTags(stripSearchEnrichment(content)))
     .replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi, '\n')
     .replace(/\s+/g, ' ')
     .trim();

@@ -1,7 +1,7 @@
 //! Checks the shared text path after native capture, not OS selection delivery.
 use super::*;
 use crate::selection_toolbar::{ScreenRect, SelectionAnchorKind};
-use aqbot_core::types::{ChatContent, ChatRequest};
+use rustudio_core::types::{ChatContent, ChatRequest};
 
 fn code_selection(lines: usize) -> SelectionObservation {
     let text = (0..lines)
@@ -156,10 +156,10 @@ async fn late_long_selection_survives_clear_and_preserves_pointer_anchor() {
 async fn diagnostic_events_include_decisions_without_selected_text() {
     // Tracing callsite registration is process-global; isolate the local subscriber
     // from parallel tests that exercise the same callsites without a subscriber.
-    if std::env::var_os("AQBOT_TEST_SELECTION_LOG_CAPTURE").is_none() {
+    if std::env::var_os("RUSTUDIO_TEST_SELECTION_LOG_CAPTURE").is_none() {
         let output = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "selection_toolbar::controller::long_text_tests::diagnostic_events_include_decisions_without_selected_text"])
-            .env("AQBOT_TEST_SELECTION_LOG_CAPTURE", "1")
+            .env("RUSTUDIO_TEST_SELECTION_LOG_CAPTURE", "1")
             .output()
             .unwrap();
         assert!(

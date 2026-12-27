@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 use crate::types::RoleOpeningQuestion;
 
 pub struct OpeningQuestionColumns {
@@ -54,18 +54,18 @@ pub fn prepare_opening_questions(
         }
         if let Some(title) = title.as_deref() {
             if has_newline(title) {
-                return Err(AQBotError::Validation(
+                return Err(RustudioError::Validation(
                     "opening question title cannot contain newlines".into(),
                 ));
             }
             if char_count(title) > RoleOpeningQuestion::TITLE_MAX_CHARS {
-                return Err(AQBotError::Validation(
+                return Err(RustudioError::Validation(
                     "opening question title is too long".into(),
                 ));
             }
         }
         if content.is_empty() {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "opening question content cannot be empty".into(),
             ));
         }
@@ -82,9 +82,9 @@ pub fn encode_columns(items: &[RoleOpeningQuestion]) -> Result<OpeningQuestionCo
     };
     Ok(OpeningQuestionColumns {
         legacy_json: serde_json::to_string(&legacy)
-            .map_err(|err| AQBotError::Validation(format!("Invalid role list JSON: {err}")))?,
+            .map_err(|err| RustudioError::Validation(format!("Invalid role list JSON: {err}")))?,
         v2_json: serde_json::to_string(&v2)
-            .map_err(|err| AQBotError::Validation(format!("Invalid role list JSON: {err}")))?,
+            .map_err(|err| RustudioError::Validation(format!("Invalid role list JSON: {err}")))?,
     })
 }
 
@@ -161,7 +161,7 @@ pub fn decode_columns(
         (ParsedField::Absent, ParsedField::Absent) => Ok(Vec::new()),
         (ParsedField::Invalid, ParsedField::Invalid)
         | (ParsedField::Invalid, ParsedField::Absent)
-        | (ParsedField::Absent, ParsedField::Invalid) => Err(AQBotError::Validation(
+        | (ParsedField::Absent, ParsedField::Invalid) => Err(RustudioError::Validation(
             "opening questions JSON is invalid".into(),
         )),
     }

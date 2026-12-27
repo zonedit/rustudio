@@ -4,7 +4,7 @@ use sea_orm::*;
 use serde_json::json;
 
 use crate::entity::{models, providers, roles};
-use crate::error::{coded_error, AQBotError, Result};
+use crate::error::{coded_error, RustudioError, Result};
 use crate::repo::opening_questions::{decode_columns, encode_columns, prepare_opening_questions};
 use crate::types::{CreateRoleInput, Role, RoleModelBinding, RoleOpeningQuestion, UpdateRoleInput};
 use crate::utils::{gen_id, now_ts};
@@ -17,12 +17,12 @@ fn parse_string_list(raw: &str) -> Vec<String> {
 
 fn parse_required_string_list(raw: &str, field: &str) -> Result<Vec<String>> {
     serde_json::from_str(raw)
-        .map_err(|err| AQBotError::Validation(format!("Invalid role {field} JSON: {err}")))
+        .map_err(|err| RustudioError::Validation(format!("Invalid role {field} JSON: {err}")))
 }
 
 fn stringify_string_list(values: &[String]) -> Result<String> {
     serde_json::to_string(values)
-        .map_err(|err| AQBotError::Validation(format!("Invalid role list JSON: {err}")))
+        .map_err(|err| RustudioError::Validation(format!("Invalid role list JSON: {err}")))
 }
 
 fn clean_optional_text(value: Option<String>) -> Option<String> {
@@ -60,14 +60,14 @@ async fn validate_context_bindings(
     for id in knowledge_base_ids {
         match knowledge::get_knowledge_base(db, id).await {
             Ok(_) => {}
-            Err(AQBotError::NotFound(_)) => missing_knowledge_base_ids.push(id.clone()),
+            Err(RustudioError::NotFound(_)) => missing_knowledge_base_ids.push(id.clone()),
             Err(err) => return Err(err),
         }
     }
     for id in memory_namespace_ids {
         match memory::get_namespace(db, id).await {
             Ok(_) => {}
-            Err(AQBotError::NotFound(_)) => missing_memory_namespace_ids.push(id.clone()),
+            Err(RustudioError::NotFound(_)) => missing_memory_namespace_ids.push(id.clone()),
             Err(err) => return Err(err),
         }
     }
@@ -86,7 +86,7 @@ async fn validate_context_bindings(
 
 fn encode_model_bindings(bindings: &[RoleModelBinding]) -> Result<String> {
     serde_json::to_string(bindings)
-        .map_err(|err| AQBotError::Validation(format!("Invalid role model_bindings JSON: {err}")))
+        .map_err(|err| RustudioError::Validation(format!("Invalid role model_bindings JSON: {err}")))
 }
 
 async fn validate_model_bindings(
@@ -143,7 +143,7 @@ fn infer_avatar_type(value: &str) -> String {
 fn required_text(value: String, field: &str) -> Result<String> {
     let value = value.trim().to_string();
     if value.is_empty() {
-        return Err(AQBotError::Validation(format!("{field} cannot be empty")));
+        return Err(RustudioError::Validation(format!("{field} cannot be empty")));
     }
     Ok(value)
 }
@@ -159,7 +159,7 @@ fn role_from_entity(m: roles::Model) -> Result<Role> {
     let fallback_avatar_value = m.avatar.clone();
     Ok(Role {
         model_bindings: serde_json::from_str(&m.model_bindings_json).map_err(|err| {
-            AQBotError::Validation(format!("Invalid role model_bindings JSON: {err}"))
+            RustudioError::Validation(format!("Invalid role model_bindings JSON: {err}"))
         })?,
         id: m.id,
         name: m.name,
@@ -205,7 +205,7 @@ pub async fn get_role(db: &DatabaseConnection, id: &str) -> Result<Role> {
     let row = roles::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Role {id}")))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Role {id}")))?;
     role_from_entity(row)
 }
 
@@ -274,7 +274,7 @@ pub async fn update_role(
     let row = roles::Entity::find_by_id(id)
         .one(db)
         .await?
-        .ok_or_else(|| AQBotError::NotFound(format!("Role {id}")))?;
+        .ok_or_else(|| RustudioError::NotFound(format!("Role {id}")))?;
 
     let mut model: roles::ActiveModel = row.into();
     if let Some(bindings) = input.model_bindings {
@@ -351,7 +351,7 @@ pub async fn update_role(
 pub async fn delete_role(db: &DatabaseConnection, id: &str) -> Result<()> {
     let result = roles::Entity::delete_by_id(id).exec(db).await?;
     if result.rows_affected == 0 {
-        return Err(AQBotError::NotFound(format!("Role {id}")));
+        return Err(RustudioError::NotFound(format!("Role {id}")));
     }
     Ok(())
 }
@@ -360,7 +360,7 @@ pub async fn delete_role(db: &DatabaseConnection, id: &str) -> Result<()> {
 mod tests {
     use crate::db::create_test_pool;
     use crate::entity::roles;
-    use crate::error::AQBotError;
+    use crate::error::RustudioError;
     use crate::types::{
         CreateKnowledgeBaseInput, CreateMemoryNamespaceInput, CreateRoleInput, RoleOpeningQuestion,
         UpdateRoleInput,
@@ -513,7 +513,7 @@ mod tests {
 
     #[tokio::test]
     async fn list_roles_reads_repaired_legacy_roles() {
-        use aqbot_migration::{Migrator, MigratorTrait};
+        use rustudio_migration::{Migrator, MigratorTrait};
 
         let h = create_test_pool().await.unwrap();
         h.conn
@@ -675,7 +675,7 @@ mod tests {
 
         let err = super::get_role(&h.conn, &created.id).await.unwrap_err();
         match err {
-            AQBotError::Validation(message) => {
+            RustudioError::Validation(message) => {
                 assert!(message.contains("enabled_knowledge_base_ids"));
             }
             other => panic!("expected validation error, got {other:?}"),
@@ -694,7 +694,7 @@ mod tests {
         assert!(text.contains("ROLE_CONTEXT_BINDINGS_MISSING"));
         assert!(text.contains("missing-kb"));
         assert!(text.contains("missing-ns"));
-        assert!(!matches!(err, AQBotError::NotFound(_)));
+        assert!(!matches!(err, RustudioError::NotFound(_)));
     }
 
     #[tokio::test]
@@ -713,7 +713,7 @@ mod tests {
             !text.contains("ROLE_CONTEXT_BINDINGS_MISSING"),
             "database errors must not be disguised as missing bindings: {text}"
         );
-        assert!(matches!(err, AQBotError::Database(_)));
+        assert!(matches!(err, RustudioError::Database(_)));
     }
 }
 

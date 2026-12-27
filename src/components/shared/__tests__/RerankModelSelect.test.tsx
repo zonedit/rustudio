@@ -61,7 +61,7 @@ vi.mock('@/stores', () => ({
 }));
 
 vi.mock('../ModelSelect', () => ({
-  MODEL_SELECT_CLASS: 'aqbot-model-select',
+  MODEL_SELECT_CLASS: 'rustudio-model-select',
   parseModelValue: (value: string) => {
     const [providerId, modelId] = value.split('::');
     return providerId && modelId ? { providerId, modelId } : null;

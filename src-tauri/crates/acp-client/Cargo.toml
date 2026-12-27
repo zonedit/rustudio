@@ -1,5 +1,5 @@
 [package]
-name = "aqbot-acp-client"
+name = "rustudio-acp-client"
 version = "0.1.0"
 edition = "2021"
 
@@ -23,7 +23,7 @@ semver = "1"
 sha2 = "0.10"
 url = "2"
 regex = "1"
-aqbot-process = { path = "../process" }
+rustudio-process = { path = "../process" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 system-configuration = "0.7"

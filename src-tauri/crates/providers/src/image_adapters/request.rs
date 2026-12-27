@@ -2,7 +2,7 @@ use super::{
     image_model_profile, resolved_gemini_api_mode, ImageAdapterConfig, ImageAdapterRequest,
     ImageApiMode, ImageModelFamily,
 };
-use aqbot_core::error::{AQBotError, Result};
+use rustudio_core::error::{RustudioError, Result};
 use base64::Engine;
 use serde_json::{Map, Value};
 
@@ -20,7 +20,7 @@ pub fn build_request_body(
         "gemini_images" => gemini_body(request, config),
         "generic_json" => generic_body(request, config)?,
         other => {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Unknown image adapter: {other}"
             )))
         }
@@ -244,7 +244,7 @@ fn semantic_values(request: &ImageAdapterRequest) -> Map<String, Value> {
         request
             .parameters
             .iter()
-            .filter(|(key, _)| !key.starts_with("_aqbot_"))
+            .filter(|(key, _)| !key.starts_with("_rustudio_"))
             .map(|(key, value)| (key.clone(), value.clone())),
     );
     values
@@ -304,7 +304,7 @@ fn output_format_to_mime(output_format: &str) -> &'static str {
 fn set_dotted_path(root: &mut Value, path: &str, value: Value) -> Result<()> {
     let segments = path.split('.').collect::<Vec<_>>();
     if segments.is_empty() || segments.iter().any(|segment| segment.is_empty()) {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Invalid generic image field mapping: {path}"
         )));
     }
@@ -312,13 +312,13 @@ fn set_dotted_path(root: &mut Value, path: &str, value: Value) -> Result<()> {
     for segment in &segments[..segments.len() - 1] {
         current = current
             .as_object_mut()
-            .ok_or_else(|| AQBotError::Validation("Image mapping target is not an object".into()))?
+            .ok_or_else(|| RustudioError::Validation("Image mapping target is not an object".into()))?
             .entry((*segment).to_string())
             .or_insert_with(|| Value::Object(Map::new()));
     }
     current
         .as_object_mut()
-        .ok_or_else(|| AQBotError::Validation("Image mapping target is not an object".into()))?
+        .ok_or_else(|| RustudioError::Validation("Image mapping target is not an object".into()))?
         .insert(segments[segments.len() - 1].to_string(), value);
     Ok(())
 }
@@ -326,7 +326,7 @@ fn set_dotted_path(root: &mut Value, path: &str, value: Value) -> Result<()> {
 fn merge_extra_body(body: &mut Value, extra: &Map<String, Value>) -> Result<()> {
     let target = body
         .as_object_mut()
-        .ok_or_else(|| AQBotError::Validation("Image request body must be an object".into()))?;
+        .ok_or_else(|| RustudioError::Validation("Image request body must be an object".into()))?;
     target.extend(extra.clone());
     Ok(())
 }

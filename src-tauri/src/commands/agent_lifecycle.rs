@@ -3,7 +3,7 @@ use super::conversations::{
     ChatStreamTerminalOutcome,
 };
 use crate::conversation_run::ConversationRunGuard;
-use aqbot_core::repo::{agent_session, message};
+use rustudio_core::repo::{agent_session, message};
 
 pub(crate) fn agent_terminal_outcome(
     cancelled: bool,
@@ -23,7 +23,7 @@ pub(crate) fn agent_terminal_outcome(
     (ChatStreamTerminalOutcome::Complete, None)
 }
 
-/// Agent usage in AQBot's normalized shape, where `prompt_tokens` includes
+/// Agent usage in Rustudio's normalized shape, where `prompt_tokens` includes
 /// cached input (the SDK tracks uncached input and cache reads/writes apart).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct NormalizedAgentUsage {
@@ -256,11 +256,11 @@ mod tests {
 
     async fn fixture() -> (
         sea_orm::DatabaseConnection,
-        aqbot_core::types::AgentSession,
-        aqbot_core::types::Message,
+        rustudio_core::types::AgentSession,
+        rustudio_core::types::Message,
     ) {
-        let db = aqbot_core::db::create_test_pool().await.unwrap().conn;
-        let conversation = aqbot_core::repo::conversation::create_conversation(
+        let db = rustudio_core::db::create_test_pool().await.unwrap().conn;
+        let conversation = rustudio_core::repo::conversation::create_conversation(
             &db,
             "agent lifecycle",
             "model",
@@ -285,7 +285,7 @@ mod tests {
         let message = message::create_message(
             &db,
             &conversation.id,
-            aqbot_core::types::MessageRole::Assistant,
+            rustudio_core::types::MessageRole::Assistant,
             "Already streamed",
             &[],
             None,
@@ -509,7 +509,7 @@ mod tests {
                 assert_eq!(saved.status, "error");
                 assert_eq!(
                     saved.content,
-                    format!("Already streamed\n\n<!-- aqbot-stream-error -->\n{sdk_error}")
+                    format!("Already streamed\n\n<!-- rustudio-stream-error -->\n{sdk_error}")
                 );
             } else {
                 assert!(error.is_none());
@@ -555,7 +555,7 @@ mod tests {
         assert_eq!(saved.status, "error");
         assert!(saved
             .content
-            .starts_with("Already streamed\n\n<!-- aqbot-stream-error -->"));
+            .starts_with("Already streamed\n\n<!-- rustudio-stream-error -->"));
         assert!(saved.content.contains("Failed to save Agent session"));
         assert!(registry.list_active().is_empty());
     }

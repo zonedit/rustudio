@@ -3,7 +3,7 @@ use super::types::{
     CatalogLoadResult, ModelMetadataChange, ModelSyncCandidate, ModelSyncStatus,
     RemoteModelSyncResult,
 };
-use aqbot_core::types::{
+use rustudio_core::types::{
     default_capabilities_for_model_type, infer_chat_capabilities,
     infer_model_type_and_capabilities, Model, ModelCapability, ModelMetadataSource,
     ModelMetadataState, ModelParamOverrides, ModelType, ProviderConfig,

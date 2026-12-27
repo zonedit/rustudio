@@ -34,7 +34,7 @@ import {
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "..", "..");
 const tauriDir = path.join(repoRoot, "src-tauri");
-const identity = process.env.AQBOT_DEV_SIGNING_IDENTITY;
+const identity = process.env.RUSTUDIO_DEV_SIGNING_IDENTITY;
 const bundleIdentifier = DEV_BUNDLE_IDENTIFIER;
 
 function fail(message) {
@@ -83,15 +83,15 @@ function cargoTargetDir(args) {
 }
 
 function diagnosticLogPath() {
-  return process.env.AQBOT_LOG_FILE
-    ? path.resolve(process.env.AQBOT_LOG_FILE)
-    : path.join(os.homedir(), ".aqbot", "logs", "aqbot.log");
+  return process.env.RUSTUDIO_LOG_FILE
+    ? path.resolve(process.env.RUSTUDIO_LOG_FILE)
+    : path.join(os.homedir(), ".rustudio", "logs", "rustudio.log");
 }
 
 function sessionMarkerPath() {
   return path.join(
     os.homedir(),
-    ".aqbot",
+    ".rustudio",
     "diagnostics",
     `current-session-${bundleIdentifier}.json`,
   );
@@ -102,7 +102,7 @@ function matchingCrashReport(pid, launchedAt) {
   if (!existsSync(directory)) return undefined;
 
   const candidates = readdirSync(directory)
-    .filter((name) => name.startsWith("AQBot-") && name.endsWith(".ips"))
+    .filter((name) => name.startsWith("Rustudio-") && name.endsWith(".ips"))
     .map((name) => path.join(directory, name))
     .filter((candidate) => statSync(candidate).mtimeMs >= launchedAt - 2_000)
     .sort((left, right) => statSync(right).mtimeMs - statSync(left).mtimeMs);
@@ -135,7 +135,7 @@ async function waitForCrashReport(pid, launchedAt) {
 function showCrashAlert(detail) {
   const script = [
     "on run argv",
-    'display alert "AQBot Dev 异常退出" message (item 1 of argv) as critical buttons {"知道了"} default button "知道了"',
+    'display alert "Rustudio Dev 异常退出" message (item 1 of argv) as critical buttons {"知道了"} default button "知道了"',
     "end run",
   ];
   const args = script.flatMap((line) => ["-e", line]);
@@ -143,7 +143,7 @@ function showCrashAlert(detail) {
 }
 
 async function assembleBundle(binary, bundle) {
-  const executable = path.join(bundle, "Contents", "MacOS", "AQBot");
+  const executable = path.join(bundle, "Contents", "MacOS", "Rustudio");
   const resources = path.join(bundle, "Contents", "Resources");
   await stopExistingApp({
     executable,
@@ -174,7 +174,7 @@ function registerBundle(bundlePath, { quiet = false } = {}) {
 }
 
 function restoreInstalledUrlHandler() {
-  registerBundle("/Applications/AQBot.app", { quiet: true });
+  registerBundle("/Applications/Rustudio.app", { quiet: true });
   try {
     restoreInstalledUrlSchemeHandler(DEV_URL_SCHEME);
   } catch (error) {
@@ -187,7 +187,7 @@ function claimDevUrlScheme() {
     setDefaultUrlSchemeHandler(DEV_URL_SCHEME, bundleIdentifier);
   } catch (error) {
     console.warn(error.message);
-    console.warn("aqbot:// may still open the installed AQBot.app instead of AQBot Dev.");
+    console.warn("rustudio:// may still open the installed Rustudio.app instead of Rustudio Dev.");
   }
 }
 
@@ -218,13 +218,13 @@ function launch(bundle, executable, appArgs) {
     );
     forceTimer = setTimeout(() => {
       if (child.exitCode !== null || child.signalCode !== null) return;
-      console.warn(`AQBot Dev did not quit within 3 seconds; terminating PID ${child.pid}.`);
+      console.warn(`Rustudio Dev did not quit within 3 seconds; terminating PID ${child.pid}.`);
       child.kill("SIGTERM");
     }, 3_000);
   };
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
-  child.on("error", (error) => fail(`Could not launch AQBot Dev.app: ${error.message}`));
+  child.on("error", (error) => fail(`Could not launch Rustudio Dev.app: ${error.message}`));
   child.on("exit", async (code, signal) => {
     restoreInstalledUrlHandler();
     if (forceTimer) clearTimeout(forceTimer);
@@ -242,24 +242,24 @@ function launch(bundle, executable, appArgs) {
 
     const exitReason = signal ? `signal ${signal}` : `exit code ${code ?? 1}`;
     const logPath = diagnosticLogPath();
-    console.error(`AQBot Dev exited unexpectedly (${exitReason}).`);
-    console.error(`AQBot log: ${logPath}`);
+    console.error(`Rustudio Dev exited unexpectedly (${exitReason}).`);
+    console.error(`Rustudio log: ${logPath}`);
     console.error("Waiting up to 15 seconds for a matching macOS crash report...");
     const report = await waitForCrashReport(child.pid, launchedAt);
     if (report) console.error(`macOS crash report: ${report}`);
     else console.error("macOS crash report: no matching .ips report was found within 15 seconds.");
     showCrashAlert([
       `退出原因：${exitReason}`,
-      `AQBot 日志：${logPath}`,
+      `Rustudio 日志：${logPath}`,
       report ? `系统报告：${report}` : "系统报告：暂未生成",
     ].join("\n"));
     process.exit(code ?? 1);
   });
 }
 
-if (process.platform !== "darwin") fail("The AQBot development runner only supports macOS.");
+if (process.platform !== "darwin") fail("The Rustudio development runner only supports macOS.");
 if (!identity) {
-  fail("AQBOT_DEV_SIGNING_IDENTITY is not set; start the app with `pnpm dev`.");
+  fail("RUSTUDIO_DEV_SIGNING_IDENTITY is not set; start the app with `pnpm dev`.");
 }
 
 const runnerArgs = process.argv.slice(2);
@@ -271,15 +271,15 @@ const cargoArgs = (separator >= 0 ? runnerArgs.slice(0, separator) : runnerArgs)
 const appArgs = separator >= 0 ? runnerArgs.slice(separator + 1) : [];
 cargoArgs[0] = "build";
 if (!cargoArgs.some((arg) => arg === "--bin" || arg.startsWith("--bin="))) {
-  cargoArgs.push("--bin", "AQBot");
+  cargoArgs.push("--bin", "Rustudio");
 }
 
 run("cargo", cargoArgs);
 
 const profile = profileName(cargoArgs);
 const buildRoot = cargoTargetDir(cargoArgs);
-const binary = path.join(buildRoot, profile, "AQBot");
-const bundle = path.join(buildRoot, profile, "dev-bundle", "AQBot Dev.app");
+const binary = path.join(buildRoot, profile, "Rustudio");
+const bundle = path.join(buildRoot, profile, "dev-bundle", "Rustudio Dev.app");
 const executable = await assembleBundle(binary, bundle);
 
 run("codesign", [

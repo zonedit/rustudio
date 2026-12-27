@@ -44,7 +44,7 @@ export const ConversationModelIcon = memo(function ConversationModelIcon({
   if (parseProviderIcon(icon)) {
     return (
       <span
-        className="aqbot-conversation-model-icon"
+        className="rustudio-conversation-model-icon"
         style={{
           width: size,
           height: size,
@@ -65,7 +65,7 @@ export const ConversationModelIcon = memo(function ConversationModelIcon({
   if (shouldUseFallbackIcon(model)) {
     return (
       <span
-        className="aqbot-conversation-model-icon"
+        className="rustudio-conversation-model-icon"
         style={{
           width: size,
           height: size,
@@ -88,7 +88,7 @@ export const ConversationModelIcon = memo(function ConversationModelIcon({
 
   return (
     <span
-      className="aqbot-conversation-model-icon"
+      className="rustudio-conversation-model-icon"
       style={{
         width: size,
         height: size,

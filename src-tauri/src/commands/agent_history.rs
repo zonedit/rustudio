@@ -14,7 +14,7 @@ struct StoredMessage<T> {
     #[serde(flatten)]
     message: T,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    aqbot_user_message_id: Option<String>,
+    rustudio_user_message_id: Option<String>,
 }
 
 fn is_prompt(message: &Message) -> bool {
@@ -34,7 +34,7 @@ pub(super) fn load_history(json: Option<&str>) -> Result<AgentHistory, String> {
     let prompt_ids = stored
         .iter()
         .filter(|entry| is_prompt(&entry.message))
-        .map(|entry| entry.aqbot_user_message_id.clone())
+        .map(|entry| entry.rustudio_user_message_id.clone())
         .collect();
     Ok(AgentHistory {
         messages: stored.into_iter().map(|entry| entry.message).collect(),
@@ -57,7 +57,7 @@ pub(super) fn serialize_history(
         .iter()
         .map(|message| StoredMessage {
             message,
-            aqbot_user_message_id: if is_prompt(message) {
+            rustudio_user_message_id: if is_prompt(message) {
                 ids.next().cloned().flatten()
             } else {
                 None

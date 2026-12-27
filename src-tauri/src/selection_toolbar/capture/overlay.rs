@@ -65,7 +65,7 @@ pub(super) async fn choose(
 ) -> CaptureResult {
     target.ensure_current(app)?;
     let database = app.state::<crate::AppState>().sea_db.clone();
-    let language = aqbot_core::repo::settings::get_settings(&database)
+    let language = rustudio_core::repo::settings::get_settings(&database)
         .await
         .map_err(CaptureError::failed)?
         .language;
@@ -99,7 +99,7 @@ pub(super) async fn choose(
 fn open_window(app: &AppHandle, target: &CaptureTarget, id: String) -> Result<(), CaptureError> {
     let window =
         WebviewWindowBuilder::new(app, OVERLAY_LABEL, WebviewUrl::App("index.html".into()))
-            .title("AQBot")
+            .title("Rustudio")
             .visible(false)
             .focused(true)
             .decorations(false)

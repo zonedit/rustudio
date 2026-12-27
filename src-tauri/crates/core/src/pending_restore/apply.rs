@@ -9,7 +9,7 @@ use super::{
     verify_payload, PendingRestoreManifest, COMMITTED_MARKER_NAME, JOURNAL_FILE_NAME,
     PAYLOAD_DIR_NAME,
 };
-use crate::error::{AQBotError, Result};
+use crate::error::{RustudioError, Result};
 
 const JOURNAL_VERSION: u32 = 1;
 
@@ -62,7 +62,7 @@ fn apply_pending_restore_with_options(
         return Ok(false);
     }
     if !pending_dir.is_dir() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Pending restore path is not a directory".to_string(),
         ));
     }
@@ -93,7 +93,7 @@ fn apply_pending_restore_with_options(
     let publish_result = publish_operations(&operations, fail_after_published)
         .and_then(|()| {
             sqlite::finalize_restored_database(
-                &app_dir.join("aqbot.db"),
+                &app_dir.join("rustudio.db"),
                 manifest.documents_root_override.as_deref(),
             )
         })
@@ -125,10 +125,10 @@ fn build_desired_operations(
     for file in &manifest.files {
         let relative_path = Path::new(&file.path);
         let source = payload.join(&file.path);
-        if file.path == "aqbot.db" {
+        if file.path == "rustudio.db" {
             database = Some(DesiredOperation {
                 source: Some(source),
-                target: app_dir.join("aqbot.db"),
+                target: app_dir.join("rustudio.db"),
                 containment_root: None,
             });
         } else if file.path == "master.key" {
@@ -161,7 +161,7 @@ fn build_desired_operations(
     }
 
     let database = database.ok_or_else(|| {
-        AQBotError::Validation("Pending restore database payload is missing".to_string())
+        RustudioError::Validation("Pending restore database payload is missing".to_string())
     })?;
     documents.sort_by(|left, right| left.target.cmp(&right.target));
     workspace.sort_by(|left, right| left.target.cmp(&right.target));
@@ -171,7 +171,7 @@ fn build_desired_operations(
     for suffix in ["wal", "shm", "journal"] {
         desired.push(DesiredOperation {
             source: None,
-            target: app_dir.join(format!("aqbot.db-{suffix}")),
+            target: app_dir.join(format!("rustudio.db-{suffix}")),
             containment_root: None,
         });
     }
@@ -181,7 +181,7 @@ fn build_desired_operations(
     for operation in &desired {
         validate_target_chain(operation)?;
         if !targets.insert(operation.target.clone()) {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Pending restore contains conflicting target: {}",
                 operation.target.display()
             )));
@@ -196,13 +196,13 @@ fn validate_target_chain(operation: &DesiredOperation) -> Result<()> {
     };
     match std::fs::symlink_metadata(root) {
         Ok(metadata) if metadata.file_type().is_symlink() => {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Pending restore target root is a symlink: {}",
                 root.display()
             )));
         }
         Ok(metadata) if !metadata.is_dir() => {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Pending restore target root is not a directory: {}",
                 root.display()
             )));
@@ -210,14 +210,14 @@ fn validate_target_chain(operation: &DesiredOperation) -> Result<()> {
         Ok(_) => {}
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
         Err(error) => {
-            return Err(AQBotError::Gateway(format!(
+            return Err(RustudioError::Gateway(format!(
                 "Failed to inspect pending restore target root {}: {error}",
                 root.display()
             )));
         }
     }
     let relative = operation.target.strip_prefix(root).map_err(|error| {
-        AQBotError::Validation(format!(
+        RustudioError::Validation(format!(
             "Pending restore target {} escapes {}: {error}",
             operation.target.display(),
             root.display()
@@ -229,7 +229,7 @@ fn validate_target_chain(operation: &DesiredOperation) -> Result<()> {
             .iter()
             .any(|component| !matches!(component, std::path::Component::Normal(_)))
     {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Pending restore target is unsafe: {}",
             operation.target.display()
         )));
@@ -240,13 +240,13 @@ fn validate_target_chain(operation: &DesiredOperation) -> Result<()> {
         current.push(component.as_os_str());
         match std::fs::symlink_metadata(&current) {
             Ok(metadata) if metadata.file_type().is_symlink() => {
-                return Err(AQBotError::Validation(format!(
+                return Err(RustudioError::Validation(format!(
                     "Pending restore target traverses a symlink: {}",
                     current.display()
                 )));
             }
             Ok(metadata) if index + 1 < components.len() && !metadata.is_dir() => {
-                return Err(AQBotError::Validation(format!(
+                return Err(RustudioError::Validation(format!(
                     "Pending restore target parent is not a directory: {}",
                     current.display()
                 )));
@@ -254,7 +254,7 @@ fn validate_target_chain(operation: &DesiredOperation) -> Result<()> {
             Ok(_) => {}
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => break,
             Err(error) => {
-                return Err(AQBotError::Gateway(format!(
+                return Err(RustudioError::Gateway(format!(
                     "Failed to inspect pending restore target {}: {error}",
                     current.display()
                 )));
@@ -264,18 +264,18 @@ fn validate_target_chain(operation: &DesiredOperation) -> Result<()> {
     Ok(())
 }
 
-fn unsupported_payload_path(path: &str) -> AQBotError {
-    AQBotError::Validation(format!("Unsupported pending restore payload path: {path}"))
+fn unsupported_payload_path(path: &str) -> RustudioError {
+    RustudioError::Validation(format!("Unsupported pending restore payload path: {path}"))
 }
 
 fn sync_restored_database(app_dir: &Path) -> Result<()> {
     for suffix in ["", "-wal", "-shm", "-journal"] {
-        let path = app_dir.join(format!("aqbot.db{suffix}"));
+        let path = app_dir.join(format!("rustudio.db{suffix}"));
         if !path.exists() {
             continue;
         }
         if !path.is_file() {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Restored SQLite artifact is not a file: {}",
                 path.display()
             )));
@@ -299,7 +299,7 @@ mod tests {
     #[test]
     fn database_artifact_sync_handle_has_write_access() {
         let temp = tempfile::tempdir().unwrap();
-        let path = temp.path().join("aqbot.db");
+        let path = temp.path().join("rustudio.db");
         std::fs::write(&path, b"database").unwrap();
 
         let mut file = open_database_artifact_for_sync(&path).unwrap();
@@ -319,7 +319,7 @@ fn recover_interrupted_apply(
     let journal_path = pending_dir.join(JOURNAL_FILE_NAME);
     if !journal_path.exists() {
         if pending_dir.join(COMMITTED_MARKER_NAME).exists() {
-            return Err(AQBotError::Validation(
+            return Err(RustudioError::Validation(
                 "Pending restore has a committed marker without a journal".to_string(),
             ));
         }
@@ -338,7 +338,7 @@ fn recover_interrupted_apply(
 
     rollback_operations(&operations)?;
     std::fs::remove_file(&journal_path).map_err(|error| {
-        AQBotError::Gateway(format!(
+        RustudioError::Gateway(format!(
             "Failed to clear recovered restore journal: {error}"
         ))
     })?;
@@ -391,13 +391,13 @@ fn prepare_operation(
     validate_target_chain(desired)?;
     let parent = desired.target.parent().unwrap_or_else(|| Path::new("."));
     std::fs::create_dir_all(parent).map_err(|error| {
-        AQBotError::Gateway(format!(
+        RustudioError::Gateway(format!(
             "Failed to create restore target directory {}: {error}",
             parent.display()
         ))
     })?;
     if desired.target.exists() && !desired.target.is_file() {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Restore target is not a file: {}",
             desired.target.display()
         )));
@@ -408,7 +408,7 @@ fn prepare_operation(
         .map(|_| artifact_path(&desired.target, restore_id, index, "migrating"));
     let rollback = artifact_path(&desired.target, restore_id, index, "rollback");
     if rollback.exists() {
-        return Err(AQBotError::Validation(format!(
+        return Err(RustudioError::Validation(format!(
             "Unexpected restore rollback artifact: {}",
             rollback.display()
         )));
@@ -421,7 +421,7 @@ fn prepare_operation(
                 let cleanup = std::fs::remove_file(staging);
                 return match cleanup {
                     Ok(()) => Err(error),
-                    Err(cleanup) => Err(AQBotError::Gateway(format!(
+                    Err(cleanup) => Err(RustudioError::Gateway(format!(
                         "Failed to secure restore staging: {error}; cleanup failed: {cleanup}"
                     ))),
                 };
@@ -438,8 +438,8 @@ fn prepare_operation(
 
 fn cleanup_prepared_staging(
     operations: &[TransactionOperation],
-    primary: AQBotError,
-) -> AQBotError {
+    primary: RustudioError,
+) -> RustudioError {
     let failures = operations
         .iter()
         .filter_map(|operation| operation.staging.as_ref())
@@ -452,7 +452,7 @@ fn cleanup_prepared_staging(
     if failures.is_empty() {
         primary
     } else {
-        AQBotError::Gateway(format!(
+        RustudioError::Gateway(format!(
             "Pending restore preparation failed: {primary}; staging cleanup failed: {}",
             failures.join("; ")
         ))
@@ -490,19 +490,19 @@ fn publish_operations(
         validate_target_chain(&operation.desired)?;
         if operation.target_existed {
             if !operation.desired.target.is_file() {
-                return Err(AQBotError::Validation(format!(
+                return Err(RustudioError::Validation(format!(
                     "Restore target changed before publication: {}",
                     operation.desired.target.display()
                 )));
             }
             std::fs::rename(&operation.desired.target, &operation.rollback).map_err(|error| {
-                AQBotError::Gateway(format!(
+                RustudioError::Gateway(format!(
                     "Failed to preserve restore target {}: {error}",
                     operation.desired.target.display()
                 ))
             })?;
         } else if operation.desired.target.exists() {
-            return Err(AQBotError::Validation(format!(
+            return Err(RustudioError::Validation(format!(
                 "Restore target appeared during publication: {}",
                 operation.desired.target.display()
             )));
@@ -510,7 +510,7 @@ fn publish_operations(
 
         if let Some(staging) = &operation.staging {
             std::fs::rename(staging, &operation.desired.target).map_err(|error| {
-                AQBotError::Gateway(format!(
+                RustudioError::Gateway(format!(
                     "Failed to publish restore target {}: {error}",
                     operation.desired.target.display()
                 ))
@@ -525,7 +525,7 @@ fn publish_operations(
         )?;
         published += 1;
         if fail_after_published == Some(published) {
-            return Err(AQBotError::Gateway(format!(
+            return Err(RustudioError::Gateway(format!(
                 "injected pending restore failure after {published} published files"
             )));
         }
@@ -536,17 +536,17 @@ fn publish_operations(
 fn rollback_after_error(
     pending_dir: &Path,
     operations: &[TransactionOperation],
-    primary: AQBotError,
+    primary: RustudioError,
 ) -> Result<bool> {
     if let Err(rollback) = rollback_operations(operations) {
-        return Err(AQBotError::Gateway(format!(
+        return Err(RustudioError::Gateway(format!(
             "Pending restore failed: {primary}; rollback also failed: {rollback}"
         )));
     }
     let journal_path = pending_dir.join(JOURNAL_FILE_NAME);
     if journal_path.exists() {
         std::fs::remove_file(&journal_path).map_err(|error| {
-            AQBotError::Gateway(format!(
+            RustudioError::Gateway(format!(
                 "Pending restore failed: {primary}; rollback succeeded but journal cleanup failed: {error}"
             ))
         })?;
@@ -632,7 +632,7 @@ fn rollback_operations(operations: &[TransactionOperation]) -> Result<()> {
     if failures.is_empty() {
         Ok(())
     } else {
-        Err(AQBotError::Gateway(failures.join("; ")))
+        Err(RustudioError::Gateway(failures.join("; ")))
     }
 }
 
@@ -677,7 +677,7 @@ fn validate_journal(
         || journal.restore_id != manifest.restore_id
         || journal.target_existed.len() != operation_count
     {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Pending restore apply journal is inconsistent".to_string(),
         ));
     }
@@ -687,21 +687,21 @@ fn validate_journal(
 fn read_journal(path: &Path) -> Result<ApplyJournal> {
     let bytes = std::fs::read(path)?;
     serde_json::from_slice(&bytes).map_err(|error| {
-        AQBotError::Validation(format!("Pending restore apply journal is invalid: {error}"))
+        RustudioError::Validation(format!("Pending restore apply journal is invalid: {error}"))
     })
 }
 
 fn write_journal(pending_dir: &Path, journal: &ApplyJournal) -> Result<()> {
     let path = pending_dir.join(JOURNAL_FILE_NAME);
     if path.exists() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Pending restore apply journal already exists".to_string(),
         ));
     }
     let migrating = pending_dir.join(format!("{JOURNAL_FILE_NAME}.migrating"));
     remove_file_if_exists(&migrating)?;
     let bytes = serde_json::to_vec_pretty(journal).map_err(|error| {
-        AQBotError::Validation(format!("Failed to serialize restore journal: {error}"))
+        RustudioError::Validation(format!("Failed to serialize restore journal: {error}"))
     })?;
     let mut file = std::fs::OpenOptions::new()
         .write(true)
@@ -715,7 +715,7 @@ fn write_journal(pending_dir: &Path, journal: &ApplyJournal) -> Result<()> {
 
 fn write_marker(path: &Path) -> Result<()> {
     if path.exists() {
-        return Err(AQBotError::Validation(
+        return Err(RustudioError::Validation(
             "Pending restore committed marker already exists".to_string(),
         ));
     }
@@ -749,6 +749,6 @@ fn artifact_path(target: &Path, restore_id: &str, index: usize, suffix: &str) ->
         .and_then(|name| name.to_str())
         .unwrap_or("restore-target");
     parent.join(format!(
-        ".{name}.aqbot-restore-{restore_id}-{index}.{suffix}"
+        ".{name}.rustudio-restore-{restore_id}-{index}.{suffix}"
     ))
 }

@@ -5,7 +5,7 @@ export interface AcpProjectIcon {
   value: string;
 }
 
-export const ACP_PROJECT_ICON_KEY = (id: string) => `aqbot_acp_project_icon_${id}`;
+export const ACP_PROJECT_ICON_KEY = (id: string) => `rustudio_acp_project_icon_${id}`;
 
 export function getAcpProjectIcon(projectId: string): AcpProjectIcon | null {
   try {
